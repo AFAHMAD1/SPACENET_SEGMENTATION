@@ -14,7 +14,7 @@ IMAGENET_STD = (0.229, 0.224, 0.225)
 CROP = 512
 
 
-def get_transforms(train):
+def get_transforms(train, seed=C.SEED):
     if train:
         spatial = [A.RandomCrop(CROP, CROP),
                    A.HorizontalFlip(p=0.5),
@@ -24,17 +24,21 @@ def get_transforms(train):
                    A.RandomBrightnessContrast(brightness_limit=0.1, contrast_limit=0.1, p=0.5)]
     else:
         spatial = [A.CenterCrop(CROP, CROP)]
-    return A.Compose(spatial + [A.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD), ToTensorV2()])
+    return A.Compose(spatial + [A.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD), ToTensorV2()], seed=seed)
 
 
 class SpaceNetDataset(Dataset):
     """Image/mask pairs for one split. Mask values: 0 land, 1 road, 2 building, 255 ignore."""
 
-    def __init__(self, split, transform=None, data_dir=None):
+    def __init__(self, split, transform=None, data_dir=None, seed=C.SEED):
         self.data_dir = Path(data_dir) if data_dir else C.ROOT / "data"  # holds images/, masks/, splits.csv
         df = pd.read_csv(self.data_dir / "splits.csv")
-        self.ids = list(df.tile_id[df.split == split])
-        self.transform = transform if transform is not None else get_transforms(split == "train")
+        if df.tile_id.duplicated().any() or not set(df.split).issubset({"train", "val", "test"}):
+            raise ValueError("Invalid or duplicate split assignments")
+        self.ids = sorted(df.tile_id[df.split == split])
+        if not self.ids:
+            raise ValueError(f"Empty split: {split}")
+        self.transform = transform if transform is not None else get_transforms(split == "train", seed)
 
     def __len__(self):
         return len(self.ids)

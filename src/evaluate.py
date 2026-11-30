@@ -1,233 +1,260 @@
+"""Evaluate all proposal runs, report seed variability and paired bootstrap CIs."""
+import argparse
+import json
 import time
+from itertools import combinations
+from pathlib import Path
 
 import matplotlib
-
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import segmentation_models_pytorch as smp
 import torch
-from PIL import Image
 from torch.utils.data import DataLoader
 
 import config as C
 from check_masks import overlay
-from dataset import SpaceNetDataset
+from dataset import IMAGENET_MEAN, IMAGENET_STD, SpaceNetDataset
+from experiments import matrix
+from modeling import NAMES, build_model
+from provenance import dataset_identity
+from segmentation_metrics import CLASSES, cm_of, metrics, paired_bootstrap, summarize
 
-RES = C.ROOT / "results"
-MODELS_DIR = C.ROOT / "models"
-NAMES = {"unet": "U-Net", "deeplabv3plus": "DeepLabV3+", "segformer": "SegFormer"}
-CLASSES = list(C.CLASS_NAMES.values())
-BUILD = {  # same architectures as train.py, but no pretrained download: weights come from the checkpoint
-    "unet": lambda: smp.Unet("resnet34", encoder_weights=None, classes=3),
-    "deeplabv3plus": lambda: smp.DeepLabV3Plus("resnet34", encoder_weights=None, classes=3),
-    "segformer": lambda: smp.Segformer("mit_b1", encoder_weights=None, classes=3),
-}
-MEAN, STD = np.array([0.485, 0.456, 0.406]), np.array([0.229, 0.224, 0.225])
+MEAN, STD = np.array(IMAGENET_MEAN), np.array(IMAGENET_STD)
 
 
-def find_ckpt(name):
-    for ext in (".pth", ".zip"):  # Kaggle download renamed them to .zip; torch.load doesn't care
-        p = MODELS_DIR / f"{name}_best{ext}"
-        if p.exists():
-            return p
-    raise FileNotFoundError(name)
+def load_model(name, run_dir, data_dir=None, allow_smoke=False):
+    run_dir = Path(run_dir)
+    checkpoint = torch.load(run_dir / "models" / f"{name}_best.pth", map_location="cpu", weights_only=True)
+    if checkpoint.get("model") != name or checkpoint.get("dataset", {}).get("protocol") != C.PROTOCOL_VERSION:
+        raise ValueError("Checkpoint is not from the proposal protocol")
+    if checkpoint.get("smoke_test") and not allow_smoke:
+        raise ValueError("Smoke-test checkpoints cannot be used for final evaluation")
+    if data_dir is not None and checkpoint["dataset"] != dataset_identity(data_dir):
+        raise ValueError("Checkpoint was trained with a different dataset manifest")
+    model = build_model(name)
+    model.load_state_dict(checkpoint["state_dict"])
+    return model.eval(), checkpoint
 
 
-def load_model(name):
-    ck = torch.load(find_ckpt(name), map_location="cpu", weights_only=True)
-    m = BUILD[name]()
-    m.load_state_dict(ck["state_dict"])
-    return m.eval(), ck
+def predict_dataset(model, ds):
+    cms, predictions, targets = [], [], []
+    with torch.no_grad():
+        for x, y in DataLoader(ds, batch_size=4, shuffle=False):
+            pred = model(x).argmax(1).numpy().astype("uint8")
+            gt = y.numpy().astype("uint8")
+            cms.extend(cm_of(p, g) for p, g in zip(pred, gt))
+            predictions.extend(pred)
+            targets.extend(gt)
+    return np.asarray(cms), np.asarray(predictions), np.asarray(targets)
 
 
-def cm_of(pred, gt):
-    v = gt != C.IGNORE
-    return np.bincount(gt[v].astype(int) * 3 + pred[v], minlength=9).reshape(3, 3)
+def efficiency(model, ds):
+    with torch.no_grad():
+        x = ds[0][0][None]
+        for _ in range(2):
+            model(x)
+        timings = []
+        for i in range(min(15, len(ds))):
+            x = ds[i][0][None]
+            t0 = time.perf_counter()
+            model(x)
+            timings.append(1000 * (time.perf_counter() - t0))
+    return {"params_M": sum(p.numel() for p in model.parameters()) / 1e6,
+            "cpu_ms_per_image": float(np.mean(timings))}
 
 
-def summarize(cm):
-    cm = cm.astype("float64")
-    tp, fp, fn = np.diag(cm), cm.sum(0) - np.diag(cm), cm.sum(1) - np.diag(cm)
-    with np.errstate(all="ignore"):
-        iou, dice = tp / (tp + fp + fn), 2 * tp / (2 * tp + fp + fn)
-        prec, rec = tp / (tp + fp), tp / (tp + fn)
-    return iou, dice, prec, rec, tp.sum() / cm.sum()
-
-
-def training_log_summary(name):
-    log = pd.read_csv(RES / f"{name}_log.csv")
-    b = log.loc[log.miou.idxmax()]
-    return {"best_val_mIoU": b.miou, "best_epoch": int(b.epoch), "epochs_run": len(log),
-            "train_time_min": log.epoch_time_s.sum() / 60}, log
-
-
-def plot_curves(logs):
-    fig, ax = plt.subplots(1, 3, figsize=(17, 4.5))
-    for name, log in logs.items():
-        ax[0].plot(log.epoch, log.train_loss, label=NAMES[name])
-        ax[1].plot(log.epoch, log.val_loss, label=NAMES[name])
-        ax[2].plot(log.epoch, log.miou, label=NAMES[name])
-    for a, t in zip(ax, ["Train loss", "Val loss", "Val mIoU"]):
-        a.set_title(t)
+def plot_log(log_path, output):
+    log = pd.read_csv(log_path)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    axes[0].plot(log.epoch, log.train_loss, label="train")
+    axes[0].plot(log.epoch, log.val_loss, label="validation")
+    axes[1].plot(log.epoch, log.miou, label="validation mIoU")
+    for a in axes:
         a.set_xlabel("epoch")
-        a.grid(alpha=0.3)
+        a.grid(alpha=.3)
         a.legend()
     fig.tight_layout()
-    fig.savefig(RES / "training_curves.png", dpi=110)
+    fig.savefig(output, dpi=110)
     plt.close(fig)
 
 
+def qualitative(ds, targets, predictions, out):
+    # Fixed reference seed; select ten distinct tiles for subsequent HUMAN analysis.
+    scores = np.array([[float(metrics(cm_of(p, g))["mIoU"]) for p, g in zip(predictions[n], targets)]
+                       for n in NAMES])
+    density = np.array([np.isin(g, [1, 2]).sum() / max((g != C.IGNORE).sum(), 1) for g in targets])
+    disagreement = []
+    for i, gt in enumerate(targets):
+        valid = gt != C.IGNORE
+        disagreement.append(np.mean([(predictions[a][i][valid] != predictions[b][i][valid]).mean()
+                                     for a, b in combinations(NAMES, 2)]))
+    chosen, reasons = [], {}
+    for order, count, why in ((np.argsort(-np.array(disagreement)), 3, "largest model disagreement"),
+                              (np.argsort(np.nanmean(scores, axis=0)), 3, "lowest mean tile mIoU"),
+                              (np.argsort(-density), 2, "dense labels"), (np.argsort(density), 2, "sparse labels")):
+        for i in [j for j in order if j not in reasons][:count]:
+            chosen.append(i)
+            reasons[i] = why
+    out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for i in chosen:
+        x = ds[i][0].numpy().transpose(1, 2, 0)
+        image = (np.clip(x * STD + MEAN, 0, 1) * 255).round().astype("uint8")
+        fig, axes = plt.subplots(1, 5, figsize=(20, 4))
+        axes[0].imshow(image)
+        axes[0].set_title(ds.ids[i])
+        axes[1].imshow(overlay(image, targets[i]))
+        axes[1].set_title("Ground truth")
+        for ax, n in zip(axes[2:], NAMES):
+            ax.imshow(overlay(image, predictions[n][i]))
+            ax.set_title(NAMES[n])
+        for ax in axes:
+            ax.axis("off")
+        fig.tight_layout()
+        fig.savefig(out / f"{ds.ids[i]}.png", dpi=90)
+        plt.close(fig)
+        rows.append({"tile_id": ds.ids[i], "selection_reason": reasons[i], "reviewed": False,
+                     "error_description": "", "likely_cause": ""})
+    pd.DataFrame(rows).to_csv(out / "error_analysis.csv", index=False)
+
+
+def write_report(summary, differences, output, seeds, n_bootstrap):
+    lines = ["# Proposal-protocol evaluation", "",
+             f"Seeds: {seeds}. Tile-paired bootstrap: {n_bootstrap} resamples, percentile 95% CIs.",
+             "Seed standard deviation uses ddof=1. Differences are A minus B.",
+             "CIs resample tiles conditional on these trained seeds; residual spatial correlation may remain.",
+             "They are unadjusted for multiple comparisons; absence of significance does not establish equivalence.", "",
+             "| Experiment | Model | mIoU mean +/- SD | Road IoU | Building IoU | Targets met* |",
+             "|---|---|---|---|---|---|"]
+    for _, r in summary.iterrows():
+        lines.append(f"| {r.experiment} | {r.model} | {r.mIoU_mean:.4f} +/- {r.mIoU_std:.4f} | "
+                     f"{r.IoU_road_mean:.4f} | {r.IoU_building_mean:.4f} | {r.targets_met} |")
+    lines += ["", "*Targets: mean mIoU >=0.65, road IoU >=0.50, building IoU >=0.60.",
+              "All per-class IoU/Dice/precision/recall, seed SDs and CPU timings are in summary.csv and per_run.csv.",
+              "", "## Paired mIoU differences", "",
+              "| A | B | Difference | 95% CI | Excludes zero |", "|---|---|---|---|---|"]
+    for _, r in differences[differences.metric == "mIoU"].iterrows():
+        lines.append(f"| {r.A} | {r.B} | {r.delta:.4f} | [{r.ci95_low:.4f}, {r.ci95_high:.4f}] | {r.significant} |")
+    lines += ["", "## Still requiring review",
+              "- Complete predictions/error_analysis.csv for at least ten test images.",
+              "- Run evaluate_external.py on at least five independently annotated non-Paris images.",
+              "- Measure benchmark_demo.py on the target CPU (all three models in under ten seconds).",
+              "- Compare the findings with the SpaceNet literature; no external benchmark is claimed here."]
+    output.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main():
-    RES.mkdir(exist_ok=True)
-    (RES / "predictions").mkdir(exist_ok=True)
-    torch.manual_seed(C.SEED)
-
-    # ---- 1. training logs
-    train_info, logs = {}, {}
-    for n in NAMES:
-        train_info[n], logs[n] = training_log_summary(n)
-    plot_curves(logs)
-
-    # ---- 2. test-set predictions (center crop 512, as in dataset.py)
-    ds = SpaceNetDataset("test")
-    ids = ds.ids
-    dl = DataLoader(ds, batch_size=4, shuffle=False)
-    gts = np.concatenate([y.numpy().astype("uint8") for _, y in dl])
-    preds, rows, cms = {}, [], {}
-    for n in NAMES:
-        model, ck = load_model(n)
-        out = []
-        with torch.no_grad():
-            for x, _ in dl:
-                out.append(model(x).argmax(1).numpy().astype("uint8"))
-        preds[n] = np.concatenate(out)
-        cm = sum(cm_of(p, g) for p, g in zip(preds[n], gts))
-        cms[n] = cm
-        iou, dice, prec, rec, acc = summarize(cm)
-        r = {"model": NAMES[n]}
-        for i, c in enumerate(CLASSES):
-            r.update({f"IoU_{c}": iou[i], f"Dice_{c}": dice[i], f"Precision_{c}": prec[i], f"Recall_{c}": rec[i]})
-        r.update({"test_mIoU": iou.mean(), "test_mean_Dice": dice.mean(), "pixel_acc": acc})
-
-        # ---- 3. efficiency
-        r["params_M"] = sum(p.numel() for p in model.parameters()) / 1e6
-        r["ckpt_MB"] = find_ckpt(n).stat().st_size / 1e6
-        x1 = ds[0][0][None]
-        with torch.no_grad():
-            for _ in range(2):
-                model(x1)  # warm-up
-            t = []
-            for i in range(15):
-                x1 = ds[i][0][None]
-                t0 = time.perf_counter()
-                model(x1)
-                t.append(time.perf_counter() - t0)
-        r["cpu_ms_per_image"] = 1000 * float(np.mean(t))
-        r.update(train_info[n])
-        rows.append(r)
-
-        # confusion matrix figure (rows = ground truth, normalized)
-        norm = cm / cm.sum(1, keepdims=True)
-        fig, a = plt.subplots(figsize=(4.5, 4))
-        a.imshow(norm, cmap="Blues", vmin=0, vmax=1)
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--runs_dir", type=Path, default=C.ROOT / "runs")
+    ap.add_argument("--data_dir", type=Path, default=C.ROOT / "data")
+    ap.add_argument("--random_data_dir", type=Path, default=C.ROOT / "data_random")
+    ap.add_argument("--out_dir", type=Path, default=C.ROOT / "results" / "final")
+    ap.add_argument("--seeds", type=int, nargs=3, default=list(C.TRAIN_SEEDS))
+    ap.add_argument("--bootstrap", type=int, default=1000)
+    a = ap.parse_args()
+    if len(set(a.seeds)) != 3 or a.bootstrap != 1000:
+        ap.error("The final protocol requires three distinct seeds and 1000 bootstrap resamples")
+    if a.out_dir.exists() and any(a.out_dir.iterdir()):
+        raise FileExistsError("Use an empty evaluation output directory to preserve reports and human reviews")
+    main_id, random_id = dataset_identity(a.data_dir), dataset_identity(a.random_data_dir)
+    if main_id["method"] != "spatial" or random_id["method"] != "random":
+        raise ValueError("Expected spatial main dataset and random ablation dataset")
+    random_manifest = json.loads((a.random_data_dir / "manifest.json").read_text(encoding="utf-8"))
+    if random_manifest["split_report"]["reference_manifest_sha256"] != main_id["manifest_sha256"]:
+        raise ValueError("Random ablation references a different spatial dataset")
+    datasets = {"main": SpaceNetDataset("test", data_dir=a.data_dir),
+                "random_split": SpaceNetDataset("test", data_dir=a.random_data_dir)}
+    if datasets["main"].ids != datasets["random_split"].ids or len(datasets["main"]) < 10:
+        raise ValueError("Require at least ten identical test tile IDs for every comparison")
+    # Preflight all 18 checkpoints before writing any report.
+    runs = matrix("all", a.seeds)
+    for experiment, name, seed, _, _ in runs:
+        path = a.runs_dir / experiment / name / f"seed_{seed}"
+        if not (path / "models" / f"{name}_best.pth").exists():
+            raise FileNotFoundError(path)
+    # All non-ablated training settings must agree across the comparison.
+    settings = None
+    for experiment, name, seed, _, _ in runs:
+        path = a.runs_dir / experiment / name / f"seed_{seed}"
+        run = json.loads((path / "run.json").read_text(encoding="utf-8"))
+        arguments = run["arguments"]
+        common = {k: arguments[k] for k in ("epochs", "batch_size", "lr", "weight_decay", "patience", "num_workers")}
+        if run.get("smoke_test") or arguments.get("limit") is not None:
+            raise ValueError(f"Smoke run cannot be evaluated as final: {path}")
+        if settings is None:
+            settings = common
+        elif common != settings:
+            raise ValueError(f"Training settings differ between experiments: {path}")
+    a.out_dir.mkdir(parents=True, exist_ok=True)
+    (a.out_dir / "curves").mkdir()
+    per_run, arrays, preview, reference_gt = [], {}, {}, None
+    for experiment, name, seed, _, _ in runs:
+        path = a.runs_dir / experiment / name / f"seed_{seed}"
+        data = a.random_data_dir if experiment == "random_split" else a.data_dir
+        ds = datasets["random_split" if experiment == "random_split" else "main"]
+        model, ckpt = load_model(name, path, data)
+        if ckpt.get("seed") != seed or ckpt.get("experiment") != experiment:
+            raise ValueError(f"Run identity mismatch: {path}")
+        cms, preds, targets = predict_dataset(model, ds)
+        if reference_gt is None:
+            reference_gt = targets
+        elif not np.array_equal(reference_gt, targets):
+            raise ValueError("Paired comparisons require identical ground truth on the common test set")
+        key = f"{experiment}/{name}"
+        arrays.setdefault(key, []).append(cms)
+        np.savez_compressed(a.out_dir / f"{experiment}_{name}_seed_{seed}.npz",
+                            tile_ids=np.array(ds.ids), confusion_matrices=cms)
+        m = {k: float(v) for k, v in metrics(cms.sum(axis=0)).items()}
+        per_run.append({"experiment": experiment, "model": name, "seed": seed, **m,
+                        **efficiency(model, ds), "best_epoch": ckpt["epoch"], "val_mIoU": ckpt["val_miou"]})
+        plot_log(path / "results" / f"{name}_log.csv",
+                 a.out_dir / "curves" / f"{experiment}_{name}_seed_{seed}.png")
+        cm = cms.sum(axis=0)
+        fig, ax = plt.subplots(figsize=(4, 4))
+        norm = cm / np.maximum(cm.sum(axis=1, keepdims=True), 1)
+        ax.imshow(norm, vmin=0, vmax=1, cmap="Blues")
         for i in range(3):
             for j in range(3):
-                a.text(j, i, f"{norm[i, j]:.2f}", ha="center", va="center", color="white" if norm[i, j] > 0.5 else "black")
-        a.set_xticks(range(3), CLASSES)
-        a.set_yticks(range(3), CLASSES)
-        a.set_xlabel("predicted")
-        a.set_ylabel("ground truth")
-        a.set_title(f"{NAMES[n]} (test, row-normalized)")
+                ax.text(j, i, f"{norm[i, j]:.2f}", ha="center", va="center")
+        ax.set_xticks(range(3), CLASSES)
+        ax.set_yticks(range(3), CLASSES)
+        ax.set(xlabel="predicted", ylabel="ground truth", title=f"{key}, seed {seed}")
         fig.tight_layout()
-        fig.savefig(RES / f"confusion_{n}.png", dpi=110)
+        fig.savefig(a.out_dir / f"confusion_{experiment}_{name}_seed_{seed}.png", dpi=110)
         plt.close(fig)
-        print(n, "done", flush=True)
-
-    df = pd.DataFrame(rows)
-    df.to_csv(RES / "metrics.csv", index=False, float_format="%.4f")
-    write_md(df)
-
-    # ---- 5. prediction figures
-    per_tile = pd.DataFrame({"tile_id": ids})
-    valid = gts != C.IGNORE
-    for n in NAMES:
-        m = []
-        for p, g in zip(preds[n], gts):
-            iou = summarize(cm_of(p, g))[0]
-            m.append(np.nanmean(iou) if np.isfinite(iou).any() else np.nan)
-        per_tile[f"mIoU_{n}"] = m
-    pairs = [("unet", "deeplabv3plus"), ("unet", "segformer"), ("deeplabv3plus", "segformer")]
-    dis = np.zeros(len(ids))
-    for i in range(len(ids)):
-        v = valid[i]
-        dis[i] = np.mean([(preds[a][i][v] != preds[b][i][v]).mean() for a, b in pairs]) if v.any() else 0
-    per_tile["disagreement"] = dis
-    lab = np.array([((g == 1) | (g == 2)).sum() / max((g != C.IGNORE).sum(), 1) for g in gts])
-    per_tile["labelled_frac"] = lab
-    best = df.loc[df.test_mIoU.idxmax(), "model"]
-    best_key = [k for k, v in NAMES.items() if v == best][0]
-    per_tile.to_csv(RES / "per_tile_test.csv", index=False, float_format="%.4f")
-
-    chosen, reasons = [], {}
-
-    def take(order, k, why):
-        got = 0
-        for i in order:
-            if i not in reasons and got < k:
-                reasons[i] = why
-                chosen.append(i)
-                got += 1
-
-    take(np.argsort(-dis), 3, "models disagree most")
-    take(np.argsort(per_tile[f"mIoU_{best_key}"].fillna(9).values), 3, f"{best} does worst")
-    take(np.argsort(-lab), 2, "dense")
-    take(np.argsort(lab), 2, "sparse")
-
-    for i in chosen:
-        img = denorm_img(ds, i)
-        g = gts[i]
-        fig, ax = plt.subplots(1, 5, figsize=(25, 5.4))
-        ax[0].imshow(img)
-        ax[0].set_title(f"{ids[i]}\n({reasons[i]})")
-        ax[1].imshow(overlay(img, g))
-        ax[1].set_title("ground truth")
-        for k, n in enumerate(NAMES):
-            ax[2 + k].imshow(overlay(img, preds[n][i]))
-            ax[2 + k].set_title(f"{NAMES[n]}  mIoU {per_tile.loc[i, f'mIoU_{n}']:.2f}")
-        for a in ax:
-            a.axis("off")
-        fig.tight_layout()
-        fig.savefig(RES / "predictions" / f"{ids[i]}.png", dpi=60)
-        plt.close(fig)
-    print(pd.DataFrame({"tile": [ids[i] for i in chosen], "why": [reasons[i] for i in chosen]}).to_string())
-
-
-def denorm_img(ds, i):
-    x = ds[i][0].numpy().transpose(1, 2, 0)
-    return (np.clip(x * STD + MEAN, 0, 1) * 255).astype("uint8")
-
-
-def write_md(df):
-    def f(v, nd=3):
-        return f"{v:.{nd}f}"
-
-    L = ["# Test-set comparison (92 tiles, 512x512 center crop, 255 ignored)\n",
-         "| Model | mIoU | mean Dice | Pixel acc | IoU land | IoU road | IoU building |", "|---|---|---|---|---|---|---|"]
-    for _, r in df.iterrows():
-        L.append(f"| {r.model} | {f(r.test_mIoU)} | {f(r.test_mean_Dice)} | {f(r.pixel_acc)} | {f(r.IoU_land)} | {f(r.IoU_road)} | {f(r.IoU_building)} |")
-    L += ["\n## Per-class Dice / precision / recall\n", "| Model | Class | Dice | Precision | Recall |", "|---|---|---|---|---|"]
-    for _, r in df.iterrows():
-        for c in CLASSES:
-            L.append(f"| {r.model} | {c} | {f(r[f'Dice_{c}'])} | {f(r[f'Precision_{c}'])} | {f(r[f'Recall_{c}'])} |")
-    L += ["\n## Training and efficiency\n",
-          "| Model | Best val mIoU | Best epoch | Epochs run | Train time (min, Kaggle T4) | Params (M) | Checkpoint (MB) | CPU ms/image* |",
-          "|---|---|---|---|---|---|---|---|"]
-    for _, r in df.iterrows():
-        L.append(f"| {r.model} | {f(r.best_val_mIoU, 4)} | {int(r.best_epoch)} | {int(r.epochs_run)} | {f(r.train_time_min, 1)} | {f(r.params_M, 2)} | {f(r.ckpt_MB, 1)} | {f(r.cpu_ms_per_image, 0)} |")
-    L.append("\n*Inference time is on this machine's CPU (batch of 1, 512x512, mean of 15 images, after warm-up), not GPU time.")
-    (RES / "metrics.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+        if experiment == "main" and seed == a.seeds[0]:
+            preview[name] = preds
+        print(key, seed, m["mIoU"], flush=True)
+    frame = pd.DataFrame(per_run)
+    frame.to_csv(a.out_dir / "per_run.csv", index=False)
+    summaries = []
+    metric_names = list(metrics(np.eye(3)))
+    for (experiment, name), group in frame.groupby(["experiment", "model"], sort=False):
+        row = {"experiment": experiment, "model": name, "seeds": len(group)}
+        for m in metric_names + ["params_M", "cpu_ms_per_image"]:
+            row[f"{m}_mean"], row[f"{m}_std"] = group[m].mean(), group[m].std(ddof=1)
+        row["targets_met"] = row["mIoU_mean"] >= .65 and row["IoU_road_mean"] >= .50 and row["IoU_building_mean"] >= .60
+        summaries.append(row)
+    summary = pd.DataFrame(summaries)
+    summary.to_csv(a.out_dir / "summary.csv", index=False)
+    pairs = list(combinations([f"main/{name}" for name in NAMES], 2))
+    pairs += [(f"{variant}/unet", "main/unet") for variant in ("scratch", "ce_only", "random_split")]
+    differences = []
+    for key_a, key_b in pairs:
+        for row in paired_bootstrap(np.array(arrays[key_a]), np.array(arrays[key_b]), a.bootstrap, C.SEED):
+            differences.append({"A": key_a, "B": key_b, **row})
+    diffs = pd.DataFrame(differences)
+    diffs.to_csv(a.out_dir / "paired_bootstrap.csv", index=False)
+    qualitative(datasets["main"], reference_gt, preview, a.out_dir / "predictions")
+    write_report(summary, diffs, a.out_dir / "metrics.md", a.seeds, a.bootstrap)
+    (a.out_dir / "evaluation.json").write_text(json.dumps({
+        "protocol": C.PROTOCOL_VERSION, "seeds": a.seeds, "bootstrap": a.bootstrap,
+        "training_settings": settings,
+        "dataset": main_id, "random_dataset": random_id, "test_ids": datasets["main"].ids,
+        "human_error_analysis": "pending", "external_evaluation": "pending", "demo_benchmark": "pending",
+    }, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

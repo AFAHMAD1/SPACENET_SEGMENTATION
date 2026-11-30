@@ -1,0 +1,67 @@
+"""Metrics from confusion matrices and paired tile bootstrap.
+
+The unit resampled is a tile, never a pixel. Every seed and both models use the
+same sampled tile indices. Seed variability is reported separately, not as a
+confidence interval derived from independent pixels or seeds.
+"""
+import numpy as np
+
+CLASSES = ("land", "road", "building")
+
+
+def cm_of(pred, gt):
+    if pred.shape != gt.shape:
+        raise ValueError("Prediction and ground-truth shapes differ")
+    valid = gt != 255
+    if not np.isin(gt[valid], (0, 1, 2)).all() or not np.isin(pred, (0, 1, 2)).all():
+        raise ValueError("Expected classes 0/1/2 and ground-truth ignore=255")
+    return np.bincount(gt[valid].astype(np.int64) * 3 + pred[valid], minlength=9).reshape(3, 3)
+
+
+def metrics(cm):
+    cm = np.asarray(cm, dtype=np.float64)
+    tp = np.diagonal(cm, axis1=-2, axis2=-1)
+    actual, predicted = cm.sum(axis=-1), cm.sum(axis=-2)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        iou = tp / (actual + predicted - tp)
+        dice = 2 * tp / (actual + predicted)
+        precision, recall = tp / predicted, tp / actual
+        accuracy = tp.sum(axis=-1) / cm.sum(axis=(-2, -1))
+    out = {"mIoU": np.nanmean(iou, axis=-1), "mean_Dice": np.nanmean(dice, axis=-1),
+           "pixel_acc": accuracy}
+    for i, name in enumerate(CLASSES):
+        for prefix, values in (("IoU", iou), ("Dice", dice), ("Precision", precision), ("Recall", recall)):
+            out[f"{prefix}_{name}"] = values[..., i]
+    return out
+
+
+def summarize(cm):
+    m = metrics(cm)
+    return tuple(np.array([m[f"{prefix}_{c}"] for c in CLASSES])
+                 for prefix in ("IoU", "Dice", "Precision", "Recall")) + (m["pixel_acc"],)
+
+
+def paired_bootstrap(a, b, n_bootstrap=1000, seed=42):
+    """Inputs: (seeds, common_test_tiles, 3, 3); differences are a minus b."""
+    a, b = np.asarray(a), np.asarray(b)
+    if a.shape != b.shape or a.ndim != 4 or a.shape[-2:] != (3, 3) or a.shape[1] == 0:
+        raise ValueError("Require aligned seed x tile x 3 x 3 confusion matrices")
+    if n_bootstrap < 1:
+        raise ValueError("n_bootstrap must be positive")
+    ma, mb = metrics(a.sum(axis=1)), metrics(b.sum(axis=1))
+    delta = {k: float(np.nanmean(ma[k] - mb[k])) for k in ma}
+    samples = {k: [] for k in ma}
+    rng = np.random.default_rng(seed)
+    for _ in range(n_bootstrap):
+        idx = rng.integers(0, a.shape[1], size=a.shape[1])
+        aa, bb = metrics(a[:, idx].sum(axis=1)), metrics(b[:, idx].sum(axis=1))
+        for key in samples:
+            samples[key].append(float(np.nanmean(aa[key] - bb[key])))
+    rows = []
+    for key, values in samples.items():
+        values = np.asarray(values)
+        finite = values[np.isfinite(values)]
+        low, high = np.percentile(finite, [2.5, 97.5]) if len(finite) else (np.nan, np.nan)
+        rows.append({"metric": key, "delta": delta[key], "ci95_low": float(low), "ci95_high": float(high),
+                     "significant": bool(low > 0 or high < 0), "finite_resamples": len(finite)})
+    return rows

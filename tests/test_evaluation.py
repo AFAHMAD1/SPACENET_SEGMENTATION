@@ -1,0 +1,114 @@
+"""Exercise report orchestration with cheap synthetic predictions, not fake science."""
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import numpy as np
+import pandas as pd
+import torch
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import config as C
+import dataset
+import evaluate
+import evaluate_external
+from experiments import matrix
+from provenance import sha256
+
+
+class StripeModel(torch.nn.Module):
+    def forward(self, x):
+        _, _, h, w = x.shape
+        labels = (torch.arange(w) * 3 // w).expand(h, w)
+        return torch.nn.functional.one_hot(labels, 3).permute(2, 0, 1)[None].float().expand(x.size(0), -1, -1, -1) * 10
+
+
+class EvaluationTests(unittest.TestCase):
+    def test_all_run_reports_bootstrap_and_ten_review_images(self):
+        torch.set_num_threads(1)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            main, random, runs, out = (root / p for p in ("data", "random", "runs", "reports"))
+            for data, method in ((main, "spatial"), (random, "random")):
+                (data / "images").mkdir(parents=True)
+                (data / "masks").mkdir()
+                rows = []
+                for i in range(12):
+                    tid = f"tile_{i:02}"
+                    rows.append({"tile_id": tid, "split": "test"})
+                    image = np.full((64, 64, 3), 100, dtype="uint8")
+                    mask = np.broadcast_to((np.arange(64) * 3 // 64).astype("uint8"), (64, 64))
+                    Image.fromarray(image).save(data / "images" / f"{tid}.png")
+                    Image.fromarray(mask).save(data / "masks" / f"{tid}.png")
+                pd.DataFrame(rows).to_csv(data / "splits.csv", index=False)
+                (data / "stretch.json").write_text("{}")
+                manifest = {"protocol": C.PROTOCOL_VERSION, "method": method,
+                            "files": {s: sha256(data / s) for s in ("splits.csv", "stretch.json")}}
+                if method == "random":
+                    manifest["split_report"] = {"reference_manifest_sha256": sha256(main / "manifest.json")}
+                (data / "manifest.json").write_text(json.dumps(manifest))
+            for experiment, model, seed, _, _ in matrix():
+                run = runs / experiment / model / f"seed_{seed}"
+                (run / "models").mkdir(parents=True)
+                (run / "results").mkdir()
+                (run / "models" / f"{model}_best.pth").touch()
+                args = dict(epochs=100, batch_size=8, lr=.0003, weight_decay=.0001, patience=10, num_workers=0, limit=None)
+                (run / "run.json").write_text(json.dumps({"arguments": args, "smoke_test": False}))
+                pd.DataFrame([dict(epoch=1, train_loss=1, val_loss=1, miou=.5)]).to_csv(
+                    run / "results" / f"{model}_log.csv", index=False)
+
+            def fake_load(name, run_dir, data_dir):
+                return StripeModel(), {"seed": int(run_dir.name.split("_")[1]),
+                                       "experiment": run_dir.parent.parent.name, "epoch": 1, "val_miou": .5}
+
+            args = ["evaluate.py", "--data_dir", str(main), "--random_data_dir", str(random),
+                    "--runs_dir", str(runs), "--out_dir", str(out)]
+            with patch.object(sys, "argv", args), patch.object(dataset, "CROP", 32), \
+                    patch.object(evaluate, "load_model", side_effect=fake_load):
+                evaluate.main()
+                with self.assertRaises(FileExistsError):
+                    evaluate.main()
+            summary = pd.read_csv(out / "summary.csv")
+            self.assertEqual(len(summary), 6)
+            self.assertTrue((summary.seeds == 3).all())
+            self.assertTrue(np.allclose(summary.mIoU_std, 0))
+            self.assertEqual(len(pd.read_csv(out / "per_run.csv")), 18)
+            diffs = pd.read_csv(out / "paired_bootstrap.csv")
+            self.assertEqual(len(diffs), 6 * 15)
+            self.assertTrue((diffs.delta == 0).all())
+            self.assertTrue((diffs.ci95_low == 0).all())
+            self.assertEqual(len(list((out / "predictions").glob("*.png"))), 10)
+            self.assertEqual(len(pd.read_csv(out / "predictions" / "error_analysis.csv")), 10)
+            provenance = json.loads((out / "evaluation.json").read_text())
+            self.assertEqual(provenance["human_error_analysis"], "pending")
+            external = root / "external_images"
+            external.mkdir()
+            manifest = []
+            for i in range(5):
+                image = np.full((512, 512, 3), 100, dtype="uint8")
+                mask = np.broadcast_to((np.arange(512) * 3 // 512).astype("uint8"), (512, 512))
+                Image.fromarray(image).save(external / f"image_{i}.png")
+                Image.fromarray(mask).save(external / f"mask_{i}.png")
+                manifest.append({"tile_id": f"external_{i}", "image_path": f"image_{i}.png",
+                                 "mask_path": f"mask_{i}.png", "region": "synthetic non-Paris AOI"})
+            # The region declaration must actually exclude the training AOI.
+            for row in manifest:
+                row["region"] = "Lyon (synthetic test fixture)"
+            pd.DataFrame(manifest).to_csv(external / "manifest.csv", index=False)
+            external_out = root / "external_reports"
+            args = ["evaluate_external.py", "--manifest", str(external / "manifest.csv"),
+                    "--runs_dir", str(runs), "--data_dir", str(main),
+                    "--in_domain_summary", str(out / "summary.csv"), "--out_dir", str(external_out)]
+            with patch.object(sys, "argv", args), patch.object(evaluate_external, "load_model", side_effect=fake_load):
+                evaluate_external.main()
+            drops = pd.read_csv(external_out / "generalization_drop.csv")
+            self.assertEqual(len(drops), 3)
+            self.assertTrue(np.allclose(drops.external_mIoU, 1))
+
+
+if __name__ == "__main__":
+    unittest.main()

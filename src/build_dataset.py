@@ -1,52 +1,113 @@
+"""Filter raw tiles, split geographically, then fit the stretch on train only."""
+import argparse
+import json
+from collections import Counter
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
-from PIL import Image
+import rasterio
 
-import check_masks
 import config as C
 import make_masks
-from coverage import road_coverage
+from road_coverage import road_coverage
+from provenance import dataset_identity, sha256
+from spatial_split import random_ablation, spatial_split, verify_separation
 
 
-def clear_outputs():
-    for d in (C.IMAGES_DIR, C.MASKS_DIR, C.CHECK_DIR):
-        if d.exists():
-            for f in d.glob("*.png"):
-                f.unlink()
+def write_json(path, value):
+    path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def drop_mostly_nodata(df):
-    """Mark tiles with > MAX_NODATA % no-data as dropped and delete their PNGs."""
-    bad = df.kept & (df["nodata_pixels_%"] > C.MAX_NODATA)
-    df.loc[bad, "kept"] = False
-    df.loc[bad, "drop_reason"] = f"nodata>{C.MAX_NODATA:g}%"
-    for tid in df.tile_id[bad]:
-        (C.IMAGES_DIR / f"{tid}.png").unlink(missing_ok=True)
-        (C.MASKS_DIR / f"{tid}.png").unlink(missing_ok=True)
-    return df
-
-
-if __name__ == "__main__":
+def prepare(data_dir, method="spatial", reference_dir=None,
+            block_size_m=C.BLOCK_SIZE_M, buffer_m=C.SPLIT_BUFFER_M):
+    data_dir = Path(data_dir)
+    # Existing datasets are immutable: prevents mixing PNGs and manifests.
+    if any((data_dir / n).exists() for n in ("manifest.json", "splits.csv", "images", "masks")):
+        raise FileExistsError(f"Use an empty output directory: {data_dir}")
     cov = road_coverage()
     cov["kept"] = cov["road_coverage_%"] >= C.MIN_ROAD_COVERAGE
     cov["drop_reason"] = np.where(cov.kept, "", f"road_coverage<{C.MIN_ROAD_COVERAGE:g}%")
-    keep = set(cov.tile_id[cov.kept])
-    print("kept", len(keep), "of", len(cov))
+    paths = {make_masks.tile_id(p): p for p in sorted(C.RGB_DIR.glob("*.tif"))}
+    for i, row in cov[cov.kept].iterrows():
+        with rasterio.open(paths[row.tile_id]) as r:
+            nodata = 100 * (~r.read().any(axis=0)).mean()
+        cov.loc[i, "nodata_pixels_%"] = nodata
+        if nodata > C.MAX_NODATA:
+            cov.loc[i, ["kept", "drop_reason"]] = [False, f"nodata>{C.MAX_NODATA:g}%"]
+    eligible = cov[cov.kept].to_dict("records")
+    for row in eligible:
+        p = C.BUILDING_DIR / f"buildings_{row['tile_id']}.geojson"
+        if not p.exists():
+            raise FileNotFoundError(f"Missing building annotation: {p}")
+    if method == "spatial":
+        assignments, report = spatial_split(eligible, block_size_m, buffer_m, C.SEED)
+    else:
+        reference_dir = Path(reference_dir)
+        if dataset_identity(reference_dir)["method"] != "spatial":
+            raise ValueError("Random ablation requires a prepared spatial reference")
+        reference = pd.read_csv(reference_dir / "split_assignments.csv").to_dict("records")
+        if {r["tile_id"] for r in reference} != {r["tile_id"] for r in eligible}:
+            raise ValueError("Random ablation and spatial reference must use the same raw tile population")
+        assignments = random_ablation(eligible, reference, C.SEED)
+        report = {"seed": C.SEED, "reference_manifest_sha256": sha256(reference_dir / "manifest.json"),
+                  "fixed_test_set": True, "counts": dict(Counter(r["split"] for r in assignments))}
+    active = [r for r in assignments if r["split"] in ("train", "val", "test")]
+    if len(active) < 500:
+        raise ValueError(f"Only {len(active)} tiles remain: proposal requires >=500; inspect blocks before training")
+    counts = Counter(r["split"] for r in active)
+    if any(counts[s] == 0 for s in ("train", "val", "test")):
+        raise ValueError("All three splits must be nonempty")
+    train_ids = sorted(r["tile_id"] for r in active if r["split"] == "train")
+    lo, hi = make_masks.percentile_stretch([paths[tid] for tid in train_ids])
+    stretch = {"lo": lo.tolist(), "hi": hi.tolist(), "percentiles": list(C.STRETCH_PCT),
+               "fit_split": "train", "train_ids": train_ids, "seed": C.SEED,
+               "sample_size": min(C.N_SAMPLE_TILES, len(train_ids))}
+    data_dir.mkdir(parents=True, exist_ok=True)
+    # A failed build never publishes manifest.json and cannot be trained.
+    stats = make_masks.run({r["tile_id"] for r in active}, stretch, data_dir)
+    cov["eligible_before_buffer"] = cov.kept
+    cov["kept"] = cov.tile_id.isin({r["tile_id"] for r in active})
+    excluded = {r["tile_id"]: r["split"] for r in assignments if r["split"] not in ("train", "val", "test")}
+    for tid, reason in excluded.items():
+        cov.loc[cov.tile_id == tid, "drop_reason"] = reason
+    cov.merge(stats.drop(columns="nodata_pixels_%"), on="tile_id", how="left").to_csv(data_dir / "tiles.csv", index=False)
+    pd.DataFrame(assignments).to_csv(data_dir / "split_assignments.csv", index=False)
+    pd.DataFrame(active)[["tile_id", "split"]].sort_values("tile_id").to_csv(data_dir / "splits.csv", index=False)
+    write_json(data_dir / "stretch.json", stretch)
+    if method == "spatial":
+        report["minimum_cross_split_distance_m"] = verify_separation(assignments, buffer_m)
+    write_json(data_dir / "split_report.json", report)
+    sources = ("build_dataset.py", "make_masks.py", "road_coverage.py", "spatial_split.py", "config.py")
+    write_json(data_dir / "manifest.json", {
+        "protocol": C.PROTOCOL_VERSION, "method": method, "crs": C.METRIC_CRS,
+        "split_seed": C.SEED, "counts": dict(counts), "split_report": report,
+        "road_min_coverage_pct": C.MIN_ROAD_COVERAGE, "max_nodata_pct": C.MAX_NODATA,
+        "source_sha256": {s: sha256(Path(__file__).parent / s) for s in sources},
+        "files": {s: sha256(data_dir / s) for s in ("splits.csv", "stretch.json")},
+    })
+    from split import class_percentages
+    distribution = [{"split": s, "tiles": counts[s],
+                     **class_percentages([r["tile_id"] for r in active if r["split"] == s], data_dir)}
+                    for s in ("train", "val", "test")]
+    pd.DataFrame(distribution).to_csv(data_dir / "class_distribution.csv", index=False)
+    print(pd.DataFrame(distribution).to_string(index=False))
+    if method == "spatial":
+        import check_masks
+        check_masks.run(data_dir=data_dir)
+        check_masks.run_no_roads(data_dir=data_dir)
 
-    clear_outputs()
-    stats = make_masks.run(keep_ids=keep)
-    out = drop_mostly_nodata(cov.merge(stats, on="tile_id", how="left"))
-    out.to_csv(C.TILES_CSV, index=False)
-    keep = set(out.tile_id[out.kept])
-    print("kept after no-data filter:", len(keep))
 
-    # class percentages over all kept masks, 255 excluded
-    counts = np.zeros(3, dtype="int64")
-    for tid in keep:
-        m = np.array(Image.open(C.MASKS_DIR / f"{tid}.png"))
-        counts += np.bincount(m[m != C.IGNORE], minlength=3)[:3]
-    pct = 100 * counts / counts.sum()
-    print("class % (excl. 255):", dict(zip(C.CLASS_NAMES.values(), pct.round(2))))
-    print("tiles with no-data pixels:", int((stats["nodata_pixels_%"] > 0).sum()), "of", len(stats))
-    check_masks.run()
-    check_masks.run_no_roads()
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--out_dir", type=Path, default=C.ROOT / "data")
+    ap.add_argument("--method", choices=("spatial", "random"), default="spatial")
+    ap.add_argument("--reference_dir", type=Path, default=C.ROOT / "data")
+    ap.add_argument("--block_size_m", type=float, default=C.BLOCK_SIZE_M)
+    ap.add_argument("--buffer_m", type=float, default=C.SPLIT_BUFFER_M)
+    a = ap.parse_args()
+    prepare(a.out_dir, a.method, a.reference_dir, a.block_size_m, a.buffer_m)
+
+
+if __name__ == "__main__":
+    main()

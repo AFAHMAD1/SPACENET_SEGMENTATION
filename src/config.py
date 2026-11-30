@@ -16,7 +16,7 @@ LAND, ROAD, BUILDING = 0, 1, 2
 IGNORE = 255  # no-data pixels (all RGB bands 0)
 
 # Roads
-METRIC_CRS = "EPSG:32631"  # UTM 31N, used only for buffering
+METRIC_CRS = "EPSG:32631"  # UTM 31N: road widths, blocks and separation checks
 LANE_WIDTH_M = 3.5
 DEFAULT_LANES = 2
 MIN_WIDTH_M, MAX_WIDTH_M = 3.0, 20.0
@@ -25,6 +25,11 @@ MIN_WIDTH_M, MAX_WIDTH_M = 3.0, 20.0
 STRETCH_PCT = (2, 98)
 N_SAMPLE_TILES = 100
 SEED = 42
+TRAIN_SEEDS = (42, 43, 44)
+MAX_EPOCHS = 100
+BLOCK_SIZE_M = 1000.0
+SPLIT_BUFFER_M = 30.0
+PROTOCOL_VERSION = "proposal-v1"
 
 # Road label coverage
 MIN_ROAD_COVERAGE = 98.0  # % of SN2 tile area inside the SN3 footprint union

@@ -4,6 +4,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from pathlib import Path
 from PIL import Image
 
 import config as C
@@ -28,11 +29,12 @@ def pick_tiles(df, n=10):
     return pick[:n]
 
 
-def save_overlays(tile_ids, out_dir):
+def save_overlays(tile_ids, out_dir, data_dir=None):
+    data = Path(data_dir) if data_dir else C.ROOT / "data"
     out_dir.mkdir(parents=True, exist_ok=True)
     for tid in tile_ids:
-        img = np.array(Image.open(C.IMAGES_DIR / f"{tid}.png"))
-        mask = np.array(Image.open(C.MASKS_DIR / f"{tid}.png"))
+        img = np.array(Image.open(data / "images" / f"{tid}.png"))
+        mask = np.array(Image.open(data / "masks" / f"{tid}.png"))
         fig, ax = plt.subplots(1, 2, figsize=(12, 6))
         ax[0].imshow(img)
         ax[1].imshow(overlay(img, mask))
@@ -45,17 +47,21 @@ def save_overlays(tile_ids, out_dir):
         plt.close(fig)
 
 
-def run():
-    df = pd.read_csv(C.TILES_CSV)
-    save_overlays(pick_tiles(df[df.kept]), C.CHECK_DIR)
+def run(data_dir=None):
+    data = Path(data_dir) if data_dir else C.ROOT / "data"
+    df = pd.read_csv(data / "tiles.csv")
+    active = pd.read_csv(data / "splits.csv").tile_id
+    save_overlays(pick_tiles(df[df.tile_id.isin(active)]), C.CHECK_DIR, data)
 
 
-def run_no_roads(n=3):
-    """Overlays of kept tiles with 0 road pixels, to verify they really have no roads."""
-    df = pd.read_csv(C.TILES_CSV)
-    df = df[df.kept & (df["road_pixels_%"] == 0)]
+def run_no_roads(n=3, data_dir=None):
+    """Overlays of up to n active tiles with no annotated roads."""
+    data = Path(data_dir) if data_dir else C.ROOT / "data"
+    df = pd.read_csv(data / "tiles.csv")
+    active = pd.read_csv(data / "splits.csv").tile_id
+    df = df[df.tile_id.isin(active) & (df["road_pixels_%"] == 0)]
     print(len(df), "kept tiles have 0% road pixels")
-    save_overlays(list(df.sample(n, random_state=C.SEED).tile_id), C.NO_ROADS_DIR)
+    save_overlays(list(df.sample(min(n, len(df)), random_state=C.SEED).tile_id), C.NO_ROADS_DIR, data)
 
 
 if __name__ == "__main__":

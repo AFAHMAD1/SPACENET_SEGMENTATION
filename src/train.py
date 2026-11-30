@@ -1,5 +1,9 @@
 import argparse
 import csv
+import json
+import platform
+import subprocess
+import sys
 import random
 import time
 from pathlib import Path
@@ -12,13 +16,10 @@ from torch.utils.data import DataLoader, Subset
 
 import config as C
 from dataset import SpaceNetDataset
+from modeling import NAMES, build_model
+from provenance import dataset_identity
 
 NUM_CLASSES = 3
-MODELS = {
-    "unet": lambda: smp.Unet("resnet34", encoder_weights="imagenet", classes=NUM_CLASSES),
-    "deeplabv3plus": lambda: smp.DeepLabV3Plus("resnet34", encoder_weights="imagenet", classes=NUM_CLASSES),
-    "segformer": lambda: smp.Segformer("mit_b1", encoder_weights="imagenet", classes=NUM_CLASSES),
-}
 
 
 def seed_everything(seed):
@@ -26,6 +27,8 @@ def seed_everything(seed):
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
 
 
 class CombinedLoss(nn.Module):
@@ -69,10 +72,13 @@ def evaluate(model, loader, loss_fn, device):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", required=True, choices=list(MODELS))
+    ap.add_argument("--model", required=True, choices=list(NAMES))
+    ap.add_argument("--encoder_weights", choices=("imagenet", "none"), default="imagenet")
+    ap.add_argument("--loss", choices=("ce_dice", "ce"), default="ce_dice")
+    ap.add_argument("--experiment", choices=("main", "scratch", "ce_only", "random_split"), default="main")
     ap.add_argument("--data_dir", default=str(C.ROOT / "data"), help="folder with images/, masks/, splits.csv")
-    ap.add_argument("--out_dir", default=str(C.ROOT), help="models/ and results/ are created here")
-    ap.add_argument("--epochs", type=int, default=60)
+    ap.add_argument("--out_dir", default=None, help="default: runs/<experiment>/<model>/seed_<seed>")
+    ap.add_argument("--epochs", type=int, default=C.MAX_EPOCHS)
     ap.add_argument("--limit", type=int, default=None, help="use only N tiles per split (for testing)")
     ap.add_argument("--batch_size", type=int, default=8)
     ap.add_argument("--lr", type=float, default=3e-4)
@@ -81,27 +87,52 @@ def main():
     ap.add_argument("--num_workers", type=int, default=0)
     ap.add_argument("--seed", type=int, default=C.SEED)
     a = ap.parse_args()
+    if not 1 <= a.epochs <= C.MAX_EPOCHS or a.batch_size < 2 or a.patience < 1 or a.num_workers < 0:
+        ap.error("Use 1..100 epochs, batch_size >=2, patience >=1, num_workers >=0")
+    if a.limit is not None and a.limit < 2:
+        ap.error("--limit must be >=2")
+    identity = dataset_identity(a.data_dir)
+    expected = {
+        "main": ("spatial", "imagenet", "ce_dice"),
+        "scratch": ("spatial", "none", "ce_dice"),
+        "ce_only": ("spatial", "imagenet", "ce"),
+        "random_split": ("random", "imagenet", "ce_dice"),
+    }[a.experiment]
+    if (identity["method"], a.encoder_weights, a.loss) != expected:
+        ap.error(f"Experiment {a.experiment} requires split/weights/loss={expected}")
+    if a.experiment != "main" and a.model != "unet":
+        ap.error("Proposal ablations use U-Net only")
 
     seed_everything(a.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    out = Path(a.out_dir)
+    out = Path(a.out_dir) if a.out_dir else C.ROOT / "runs" / a.experiment / a.model / f"seed_{a.seed}"
+    if out.exists() and any(out.iterdir()):
+        raise FileExistsError(f"Refusing to overwrite an existing run: {out}")
     (out / "models").mkdir(parents=True, exist_ok=True)
     (out / "results").mkdir(parents=True, exist_ok=True)
     ckpt, log_path = out / "models" / f"{a.model}_best.pth", out / "results" / f"{a.model}_log.csv"
+    metadata = {"arguments": vars(a), "dataset": identity, "python": platform.python_version(),
+                "torch": torch.__version__, "device": str(device), "smoke_test": a.limit is not None}
+    (out / "run.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    frozen = subprocess.run([sys.executable, "-m", "pip", "freeze"], capture_output=True, text=True, check=True)
+    (out / "environment.txt").write_text(frozen.stdout, encoding="utf-8")
 
-    train_ds, val_ds = SpaceNetDataset("train", data_dir=a.data_dir), SpaceNetDataset("val", data_dir=a.data_dir)
+    train_ds, val_ds = SpaceNetDataset("train", data_dir=a.data_dir, seed=a.seed), SpaceNetDataset("val", data_dir=a.data_dir, seed=a.seed)
     if a.limit:
         train_ds, val_ds = Subset(train_ds, range(min(a.limit, len(train_ds)))), Subset(val_ds, range(min(a.limit, len(val_ds))))
     g = torch.Generator().manual_seed(a.seed)
-    train_dl = DataLoader(train_ds, a.batch_size, shuffle=True, drop_last=True, num_workers=a.num_workers,
+    if len(train_ds) < 2:
+        raise ValueError("Training requires at least two tiles for BatchNorm")
+    batch_size = min(a.batch_size, len(train_ds))
+    train_dl = DataLoader(train_ds, batch_size, shuffle=True, drop_last=True, num_workers=a.num_workers,
                           generator=g, pin_memory=device.type == "cuda")
     val_dl = DataLoader(val_ds, a.batch_size, shuffle=False, num_workers=a.num_workers)
 
-    model = MODELS[a.model]().to(device)
+    model = build_model(a.model, None if a.encoder_weights == "none" else a.encoder_weights).to(device)
     n_params = sum(p.numel() for p in model.parameters())
     print(f"{a.model}: {n_params / 1e6:.2f}M parameters | device {device} | train {len(train_ds)} val {len(val_ds)}")
 
-    loss_fn = CombinedLoss()
+    loss_fn = CombinedLoss() if a.loss == "ce_dice" else nn.CrossEntropyLoss(ignore_index=C.IGNORE)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=a.weight_decay)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=a.epochs)
     use_amp = device.type == "cuda"
@@ -121,6 +152,8 @@ def main():
                 opt.zero_grad(set_to_none=True)
                 with torch.autocast(device.type, enabled=use_amp):
                     loss = loss_fn(model(x), y)
+                if not torch.isfinite(loss):
+                    raise RuntimeError("Non-finite training loss; inspect no-data crops")
                 scaler.scale(loss).backward()
                 scaler.step(opt)
                 scaler.update()
@@ -136,11 +169,14 @@ def main():
             f.flush()
             print(f"ep {epoch:02d} train {train_loss:.4f} val {val_loss:.4f} IoU land/road/bldg "
                   f"{m['iou'][0]:.3f}/{m['iou'][1]:.3f}/{m['iou'][2]:.3f} mIoU {m['miou']:.4f} acc {m['acc']:.4f} {dt:.0f}s")
-            if not np.isfinite(train_loss):
-                raise RuntimeError("train loss is not finite")
+            if not all(np.isfinite(v) for v in (train_loss, val_loss, m["miou"])):
+                raise RuntimeError("Training or validation metric is not finite")
             if m["miou"] > best:
                 best, bad_epochs = m["miou"], 0
-                torch.save({"model": a.model, "state_dict": model.state_dict(), "epoch": epoch, "val_miou": best}, ckpt)
+                torch.save({"model": a.model, "state_dict": model.state_dict(), "epoch": epoch, "val_miou": best,
+                            "seed": a.seed, "experiment": a.experiment, "dataset": identity,
+                            "encoder_weights": a.encoder_weights, "loss": a.loss,
+                            "smoke_test": a.limit is not None}, ckpt)
             else:
                 bad_epochs += 1
                 if bad_epochs >= a.patience:

@@ -1,0 +1,86 @@
+"""A real miniature geospatial build: raw TIFF/GeoJSON -> both prepared datasets."""
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import numpy as np
+import pandas as pd
+import rasterio
+from rasterio.transform import from_bounds
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import config as C
+import check_masks
+from build_dataset import prepare
+from provenance import dataset_identity
+from spatial_split import spatial_split
+
+
+class PreparationTests(unittest.TestCase):
+    def test_real_build_fits_training_only_and_matches_random_test(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            raw = root / "raw"
+            rgb = raw / "sn2"
+            buildings = raw / "buildings"
+            roads = raw / "roads"
+            footprint = raw / "AOI_3_Paris" / "PS-RGB"
+            for d in (rgb, buildings, roads, footprint):
+                d.mkdir(parents=True)
+            rows = [{"tile_id": f"tile_{x:02}_{y:02}", "xmin": 500000 + x * 200.0,
+                     "xmax": 500000 + (x + 1) * 200.0, "ymin": 4490000 + y * 200.0,
+                     "ymax": 4490000 + (y + 1) * 200.0} for x in range(30) for y in range(20)]
+            reference, _ = spatial_split(rows)
+            train = {r["tile_id"] for r in reference if r["split"] == "train"}
+            crs = {"type": "name", "properties": {"name": "EPSG:32631"}}
+
+            def geojson(path, features):
+                path.write_text(json.dumps({"type": "FeatureCollection", "crs": crs, "features": features}), encoding="utf-8")
+
+            for row in rows:
+                base = 1000 if row["tile_id"] in train else 50000
+                pixels = (np.arange(192).reshape(3, 8, 8) + base).astype("uint16")
+                with rasterio.open(rgb / f"{row['tile_id']}.tif", "w", driver="GTiff", count=3,
+                                   width=8, height=8, dtype="uint16", crs=C.METRIC_CRS,
+                                   transform=from_bounds(row["xmin"], row["ymin"], row["xmax"], row["ymax"], 8, 8)) as dst:
+                    dst.write(pixels)
+                x, y = row["xmin"] + 40, row["ymin"] + 40
+                geojson(buildings / f"buildings_{row['tile_id']}.geojson", [{
+                    "type": "Feature", "properties": {}, "geometry": {"type": "Polygon", "coordinates": [
+                        [[x, y], [x+75, y], [x+75, y+75], [x, y+75], [x, y]]]} }])
+            geojson(roads / "roads.geojson", [{"type": "Feature", "properties": {"lane_number": 2},
+                    "geometry": {"type": "LineString", "coordinates": [[500000, 4490100], [506000, 4490100]]}}])
+            with rasterio.open(footprint / "coverage.tif", "w", driver="GTiff", count=1,
+                               width=1, height=1, dtype="uint8", crs=C.METRIC_CRS,
+                               transform=from_bounds(500000, 4490000, 506000, 4494000, 1, 1)) as dst:
+                dst.write(np.ones((1, 1, 1), dtype="uint8"))
+            main, random = root / "data", root / "random"
+            with patch.multiple(C, RAW=raw, RGB_DIR=rgb, BUILDING_DIR=buildings, ROAD_DIR=roads), \
+                    patch.object(check_masks, "run"), patch.object(check_masks, "run_no_roads"):
+                prepare(main)
+                prepare(random, method="random", reference_dir=main)
+                with self.assertRaises(FileExistsError):
+                    prepare(main)
+            stretch = json.loads((main / "stretch.json").read_text())
+            self.assertEqual(set(stretch["train_ids"]), train)
+            self.assertTrue(all(hi < 2000 for hi in stretch["hi"]))
+            self.assertEqual(dataset_identity(main)["method"], "spatial")
+            self.assertEqual(dataset_identity(random)["method"], "random")
+            a, b = pd.read_csv(main / "splits.csv"), pd.read_csv(random / "splits.csv")
+            self.assertEqual(set(a.query("split == 'test'").tile_id), set(b.query("split == 'test'").tile_id))
+            self.assertEqual(a.split.value_counts().to_dict(), b.split.value_counts().to_dict())
+            test_id = a.query("split == 'test'").iloc[0].tile_id
+            self.assertEqual((main / "masks" / f"{test_id}.png").read_bytes(),
+                             (random / "masks" / f"{test_id}.png").read_bytes())
+            # Changing the split after fitting must invalidate training provenance.
+            with (main / "splits.csv").open("a") as stream:
+                stream.write("tampered,train\n")
+            with self.assertRaisesRegex(ValueError, "provenance mismatch"):
+                dataset_identity(main)
+
+
+if __name__ == "__main__":
+    unittest.main()

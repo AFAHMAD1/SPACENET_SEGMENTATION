@@ -10,10 +10,15 @@ data/raw/
 data/images/
 data/masks/
 kaggle_upload/
+data_random/
+runs/
+data/external/
 
 # Trained checkpoints (each 55-98 MB; GitHub warns above 50 MB, rejects above 100 MB)
 models/*.pth
 models/*.zip
+models/**/*.pth
+models/**/*.zip
 
 # Keep small result files (metrics, logs, figures) tracked
 !results/
