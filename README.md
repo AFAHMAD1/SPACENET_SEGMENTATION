@@ -162,9 +162,18 @@ python src/train.py --model unet --limit 4 --batch_size 2 --epochs 1 --out_dir r
 
 Smoke checkpoints are marked and rejected by final evaluation and the demo.
 For Kaggle, package both prepared datasets with
-`python src/package_kaggle.py`, upload kaggle_upload/spacenet_data.bin, and use
-notebooks/03_train_kaggle.ipynb with GPU and internet enabled. The notebook keeps
-Kaggle's preinstalled torch/torchvision and pip-installs only missing packages.
+`python src/package_kaggle.py`, upload kaggle_upload/spacenet_data.bin as a
+Kaggle dataset, and run with GPU and internet enabled:
+
+- notebooks/03_train_kaggle_main.ipynb: the 9 main runs (3 models x seeds 42/43/44)
+- notebooks/03_train_kaggle_ablations.ipynb: U-Net scratch, ce_only and
+  random_split, seed 42 (the full protocol uses seeds 42/43/44; edit SEEDS)
+
+Both unpack the package, check the GPU, segmentation-models-pytorch >= 0.5 and
+every image/mask hash, never reinstall torch, skip runs that already finished
+(checkpoint + log ending in early stopping or epoch 100), reuse finished runs
+from an attached earlier output, and zip all run folders into
+/kaggle/working/spacenet_runs_<main|ablations>.zip. Unzip into runs/ locally.
 
 ## Evaluate and review
 
