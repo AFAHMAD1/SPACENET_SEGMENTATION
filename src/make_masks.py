@@ -1,4 +1,3 @@
-import random
 
 import geopandas as gpd
 import numpy as np
@@ -33,19 +32,38 @@ def load_roads():
     return metric[["geometry"]]
 
 
-def percentile_stretch(tiles, rng_seed=C.SEED):
-    """Global per-band (lo, hi) from a random sample of tiles; zero (nodata) pixels ignored."""
+def _hist_percentile(hist, q):
+    """numpy-style linear-interpolated percentile from an integer-value histogram."""
+    cum = np.cumsum(hist)
+    rank = q / 100 * (cum[-1] - 1)
+    lo_v = np.searchsorted(cum, np.floor(rank) + 1)
+    hi_v = np.searchsorted(cum, np.ceil(rank) + 1)
+    return lo_v + (hi_v - lo_v) * (rank - np.floor(rank))
+
+
+def percentile_stretch(tiles):
+    """Global per-band (lo, hi) over EVERY pixel of the given (training) tiles; zero (nodata) pixels ignored.
+
+    Exact percentiles from per-band integer histograms, so all training tiles fit in little memory.
+    """
     if not tiles:
         raise ValueError("No training tiles available for fitting the stretch")
-    sample = random.Random(rng_seed).sample(sorted(tiles), min(C.N_SAMPLE_TILES, len(tiles)))
-    px = []
-    for p in sample:
+    hist = None
+    for p in sorted(tiles):
         with rasterio.open(p) as r:
             a = r.read().reshape(3, -1)
-        px.append(a[:, a.any(axis=0)])
-    px = np.concatenate(px, axis=1)
-    lo = np.percentile(px, C.STRETCH_PCT[0], axis=1)
-    hi = np.percentile(px, C.STRETCH_PCT[1], axis=1)
+        if not np.issubdtype(a.dtype, np.integer) or a.min() < 0:
+            raise ValueError(f"Expected non-negative integer imagery: {p}")
+        a = a[:, a.any(axis=0)]
+        if hist is None:
+            hist = [np.zeros(1, dtype="int64") for _ in range(3)]
+        for b in range(3):
+            h = np.bincount(a[b], minlength=len(hist[b]))
+            if len(h) > len(hist[b]):
+                hist[b] = np.pad(hist[b], (0, len(h) - len(hist[b])))
+            hist[b][:len(h)] += h
+    lo = np.array([_hist_percentile(h, C.STRETCH_PCT[0]) for h in hist], dtype="float64")
+    hi = np.array([_hist_percentile(h, C.STRETCH_PCT[1]) for h in hist], dtype="float64")
     if not np.all(np.isfinite(lo)) or not np.all(hi > lo):
         raise ValueError("Degenerate training percentiles; inspect the raw imagery")
     return lo, hi
@@ -71,14 +89,20 @@ def build_mask(shape, transform, roads, buildings, nodata=None):
 
 
 def run(keep_ids, stretch, data_dir):
-    """Write selected tiles with the stretch fitted by build_dataset on train only."""
+    """Write selected tiles with the stretch fitted by build_dataset on train only.
+
+    stretch=None writes masks only (labels do not depend on the stretch); build_dataset uses this
+    to obtain label statistics for the stratified split before the stretch is fitted.
+    """
     from pathlib import Path
     images_dir, masks_dir = Path(data_dir) / "images", Path(data_dir) / "masks"
-    images_dir.mkdir(parents=True, exist_ok=True)
+    if stretch is not None:
+        images_dir.mkdir(parents=True, exist_ok=True)
     masks_dir.mkdir(parents=True, exist_ok=True)
     tiles = sorted(C.RGB_DIR.glob("*.tif"))
-    lo, hi = np.array(stretch["lo"]), np.array(stretch["hi"])
-    print("stretch lo", lo, "hi", hi)
+    if stretch is not None:
+        lo, hi = np.array(stretch["lo"]), np.array(stretch["hi"])
+        print("stretch lo", lo, "hi", hi)
 
     roads = load_roads()
     raster_crs = None
@@ -109,7 +133,8 @@ def run(keep_ids, stretch, data_dir):
             buildings = buildings.to_crs(raster_crs)
         nodata = ~img.any(axis=0)  # all RGB bands zero
         mask = build_mask(shape, transform, roads.iloc[hit], buildings, nodata)
-        Image.fromarray(to_uint8(img, lo, hi)).save(images_dir / f"{tid}.png")
+        if stretch is not None:
+            Image.fromarray(to_uint8(img, lo, hi)).save(images_dir / f"{tid}.png")
         Image.fromarray(mask).save(masks_dir / f"{tid}.png")
         n = mask.size
         valid = max(int((mask != C.IGNORE).sum()), 1)  # percentages exclude no-data

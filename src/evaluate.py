@@ -187,7 +187,7 @@ def main():
                 "random_split": SpaceNetDataset("test", data_dir=a.random_data_dir)}
     if min(len(d) for d in datasets.values()) < 10:
         raise ValueError("Require at least ten test tiles in every test set")
-    tiles = {key: set(pd.read_csv(folder / "splits.csv").tile_id)
+    tiles = {key: set(pd.read_csv(folder / "splits.csv").query("split in ('train', 'val', 'test')").tile_id)
              for key, folder in (("main", a.data_dir), ("random_split", a.random_data_dir))}
     if tiles["main"] != tiles["random_split"]:
         raise ValueError("The random-split ablation must use exactly the tiles of the block split")

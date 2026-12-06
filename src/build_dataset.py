@@ -1,18 +1,20 @@
 """Filter raw tiles, split geographically, then fit the stretch on train only."""
 import argparse
 import json
+import tempfile
 from collections import Counter
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import rasterio
+from PIL import Image
 
 import config as C
 import make_masks
 from road_coverage import road_coverage
 from provenance import dataset_identity, sha256
-from spatial_split import random_ablation, spatial_split, verify_separation
+from spatial_split import SPLITS, random_ablation, stratified_split, verify_separation
 
 
 def write_json(path, value):
@@ -41,7 +43,19 @@ def prepare(data_dir, method="spatial", reference_dir=None,
         if not p.exists():
             raise FileNotFoundError(f"Missing building annotation: {p}")
     if method == "spatial":
-        assignments, report = spatial_split(eligible, block_size_m, buffer_m, C.SEED)
+        # Label statistics for the stratified search: masks do not depend on the stretch.
+        with tempfile.TemporaryDirectory() as scratch:
+            make_masks.run({r["tile_id"] for r in eligible}, None, scratch)
+            counts = {}
+            for r in eligible:
+                m = np.array(Image.open(Path(scratch) / "masks" / f"{r['tile_id']}.png"))
+                counts[r["tile_id"]] = np.bincount(m[m != C.IGNORE].ravel(), minlength=3)[:3]
+        assignments, report = stratified_split(
+            eligible, counts, block_size_m, buffer_m, C.SEED, n_trials=C.SPLIT_TRIALS,
+            min_tiles=C.MIN_TILES, layout=C.SPLIT_LAYOUT, buffer_rule=C.SPLIT_BUFFER_RULE)
+        report["score_formula"] = ("sum_s |100*n_s/N - 100*target_s| + sum_s sum_c |class%_(s,c) - overall class%_c|, "
+                                   "target (70, 15, 15), classes land/road/building, N = kept tiles")
+        report["selection"] = "lowest score over valid trials; label statistics only, no model results"
     else:
         reference_dir = Path(reference_dir)
         if dataset_identity(reference_dir)["method"] != "spatial":
@@ -54,7 +68,7 @@ def prepare(data_dir, method="spatial", reference_dir=None,
                   "design": "fully random 70/15/15 split of the block split's tiles; own random test set",
                   "counts": dict(Counter(r["split"] for r in assignments))}
     active = [r for r in assignments if r["split"] in ("train", "val", "test")]
-    if len(active) < 500:
+    if len(active) < C.MIN_TILES:
         raise ValueError(f"Only {len(active)} tiles remain: proposal requires >=500; inspect blocks before training")
     counts = Counter(r["split"] for r in active)
     if any(counts[s] == 0 for s in ("train", "val", "test")):
@@ -63,7 +77,7 @@ def prepare(data_dir, method="spatial", reference_dir=None,
     lo, hi = make_masks.percentile_stretch([paths[tid] for tid in train_ids])
     stretch = {"lo": lo.tolist(), "hi": hi.tolist(), "percentiles": list(C.STRETCH_PCT),
                "fit_split": "train", "train_ids": train_ids, "seed": C.SEED,
-               "sample_size": min(C.N_SAMPLE_TILES, len(train_ids))}
+               "fit_tiles": len(train_ids), "fit": "all pixels of every train tile (exact histogram percentiles)"}
     data_dir.mkdir(parents=True, exist_ok=True)
     # A failed build never publishes manifest.json and cannot be trained.
     stats = make_masks.run({r["tile_id"] for r in active}, stretch, data_dir)
@@ -74,7 +88,10 @@ def prepare(data_dir, method="spatial", reference_dir=None,
         cov.loc[cov.tile_id == tid, "drop_reason"] = reason
     cov.merge(stats.drop(columns="nodata_pixels_%"), on="tile_id", how="left").to_csv(data_dir / "tiles.csv", index=False)
     pd.DataFrame(assignments).to_csv(data_dir / "split_assignments.csv", index=False)
-    pd.DataFrame(active)[["tile_id", "split"]].sort_values("tile_id").to_csv(data_dir / "splits.csv", index=False)
+    # The block split lists its buffer tiles too (split "buffer", no images); loaders use train/val/test only.
+    listed = assignments if method == "spatial" else active
+    listed = [r for r in listed if r["split"] in SPLITS + ("buffer",)]
+    pd.DataFrame(listed)[["tile_id", "split"]].sort_values("tile_id").to_csv(data_dir / "splits.csv", index=False)
     write_json(data_dir / "stretch.json", stretch)
     if method == "spatial":
         report["minimum_cross_split_distance_m"] = verify_separation(assignments, buffer_m)

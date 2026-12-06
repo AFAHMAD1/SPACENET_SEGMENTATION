@@ -31,17 +31,39 @@ Roads are buffered in UTM 31N with width = lane count x 3.5 m, clamped to
 3–20 m; missing/invalid lane counts use two lanes. Buildings take precedence.
 Tiles below 98% road-label coverage or above 50% no-data are excluded.
 
-Eligible tiles are grouped into 1,000 m geographical grid blocks. Whole blocks
-are assigned approximately 70/15/15 to train/validation/test, then tiles within
-30 m of another split are removed on both sides. Metric coordinates and the
-minimum remaining cross-split distance are saved. Counts and proportions change
-after buffering; the build stops if fewer than 500 active tiles remain.
-These block/buffer sizes are explicit implementation choices, not numbers
-specified in the proposal. Inspect the spatial report before training.
+Split procedure (fixed before any model was trained; label statistics only):
 
-The 2–98 percentile image stretch is fitted on a deterministic sample of at most
-100 TRAIN tiles after splitting. The same stretch is applied to validation and
-test and saved with its training IDs. Missing building files and missing CRS
+1. Eligible tiles are grouped into 1,000 m grid blocks in UTM 31N (EPSG:32631),
+   keyed by tile centre. Blocks are never divided between splits.
+2. 2,000 random assignments are generated with numpy RandomState(42). Each trial
+   shuffles the blocks and fills train, then validation, then test up to 70% /
+   85% / 100% of the tiles ("scattered" layout).
+3. One-sided 30 m buffer: whenever tiles of different sets are within 30 m of
+   each other (footprint distance; touching counts), only one tile is removed -
+   the train tile for train vs validation/test, the validation tile for
+   validation vs test. This repeats until no validation/test tile is within 30 m
+   of a train tile and no test tile is within 30 m of a validation tile.
+4. A trial is valid only if >= 500 tiles remain, every split is non-empty and
+   the adjacency check finds no cross-split pair within 30 m.
+5. Each valid trial is scored, in percentage points, with
+   score = sum_s |100 n_s/N - 100 t_s| + sum_s sum_c |p_(s,c) - p_c|,
+   where t = (70, 15, 15), n_s = tiles in split s, N = kept tiles, p_(s,c) = pixel
+   share of class c (land, road, building) in split s and p_c = its share over
+   all kept tiles. The lowest score wins (ties: earliest trial). Only label
+   statistics enter the score; no model was trained or evaluated to choose it.
+6. The 8-bit stretch (2nd/98th percentile per band, no-data ignored) is fitted on
+   every pixel of the train tiles only and applied unchanged to validation/test.
+
+The chosen assignment keeps 558 of 617 eligible tiles: 392 / 85 / 81
+(70.3 / 15.2 / 14.5%), 59 buffer tiles (listed as "buffer" in data/splits.csv,
+no images). The alternatives that were compared (band split, two-sided buffer,
+compact regions, 500-1,000 m blocks) are kept in results/split_options/
+(stratified_comparison.csv plus one map per option) as the record of that choice.
+
+Metric coordinates, the score and the minimum cross-split distance are saved in
+data/split_assignments.csv and data/split_report.json; the build stops if fewer
+than 500 tiles remain. The stretch is saved in data/stretch.json with its
+training IDs. Missing building files and missing CRS
 metadata cause an error instead of silently producing invalid labels.
 
 ## Setup
@@ -95,9 +117,8 @@ its own training tiles and it is evaluated on its own random test set, so the
 reported number is the optimistic score a random split would give. It is
 compared with block-split U-Net using an independent (unpaired) tile bootstrap.
 
-`python src/split_options.py --reference_dir data` writes a report-only table of
-alternative block sizes (tiles per split, buffer losses, class shares, minimum
-cross-split distances) to results/split_options.csv; it does not change the split.
+`python src/split_options.py --reference_dir data --mode stratified ...` reproduces
+the report-only comparison in results/split_options/; it never changes the split.
 
 ## Train: nine main runs and three ablations
 

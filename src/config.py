@@ -23,13 +23,16 @@ MIN_WIDTH_M, MAX_WIDTH_M = 3.0, 20.0
 
 # Image scaling
 STRETCH_PCT = (2, 98)
-N_SAMPLE_TILES = 100
 SEED = 42
 TRAIN_SEEDS = (42, 43, 44)
 MAX_EPOCHS = 100
 BLOCK_SIZE_M = 1000.0
 SPLIT_BUFFER_M = 30.0
-PROTOCOL_VERSION = "proposal-v1"
+SPLIT_LAYOUT = "scattered"      # stratified search: whole blocks scattered at random
+SPLIT_BUFFER_RULE = "one_sided"  # train loses to val/test, val loses to test
+SPLIT_TRIALS = 2000              # seeded random block assignments (numpy RandomState(SEED))
+MIN_TILES = 500
+PROTOCOL_VERSION = "proposal-v2"  # v2: stratified block split with one-sided buffer
 
 # Road label coverage
 MIN_ROAD_COVERAGE = 98.0  # % of SN2 tile area inside the SN3 footprint union

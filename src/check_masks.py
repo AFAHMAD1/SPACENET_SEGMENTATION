@@ -50,7 +50,7 @@ def save_overlays(tile_ids, out_dir, data_dir=None):
 def run(data_dir=None):
     data = Path(data_dir) if data_dir else C.ROOT / "data"
     df = pd.read_csv(data / "tiles.csv")
-    active = pd.read_csv(data / "splits.csv").tile_id
+    active = pd.read_csv(data / "splits.csv").query("split != 'buffer'").tile_id
     save_overlays(pick_tiles(df[df.tile_id.isin(active)]), C.CHECK_DIR, data)
 
 
@@ -58,7 +58,7 @@ def run_no_roads(n=3, data_dir=None):
     """Overlays of up to n active tiles with no annotated roads."""
     data = Path(data_dir) if data_dir else C.ROOT / "data"
     df = pd.read_csv(data / "tiles.csv")
-    active = pd.read_csv(data / "splits.csv").tile_id
+    active = pd.read_csv(data / "splits.csv").query("split != 'buffer'").tile_id
     df = df[df.tile_id.isin(active) & (df["road_pixels_%"] == 0)]
     print(len(df), "kept tiles have 0% road pixels")
     save_overlays(list(df.sample(min(n, len(df)), random_state=C.SEED).tile_id), C.NO_ROADS_DIR, data)

@@ -8,8 +8,8 @@ code does not mean that the corresponding scientific experiment is complete.
 | Proposal commitment | Implementation / evidence | Execution status |
 |---|---|---|
 | H1: >=500 tiles, ten visual mask checks, class distribution | build_dataset.py filters raw data, enforces count and writes overlays/distribution | Must rebuild and inspect |
-| H2: geographical blocks, boundary buffer, coordinate verification | spatial_split.py; split_assignments.csv and split_report.json in metric UTM 31N | Implemented; real-data split pending |
-| H2: preprocessing fitted on train only | build_dataset.py splits first, fits percentile stretch on train IDs, saves stretch.json | Implemented; real-data fit pending |
+| H2: geographical blocks, boundary buffer, coordinate verification | spatial_split.stratified_split: 1,000 m blocks, best of 2,000 seeded assignments by label statistics, one-sided 30 m buffer, adjacency check; split_assignments.csv and split_report.json in UTM 31N | Implemented; 558 tiles (392/85/81) |
+| H2: preprocessing fitted on train only | build_dataset.py splits first, fits the percentile stretch on all 392 train tiles, saves stretch.json with their IDs | Implemented |
 | H3: three architectures, three seeds, nine main runs | experiments.py --group main; seeds 42/43/44, distinct run directories | Training pending |
 | H3: mean mIoU >=0.65, road IoU >=0.50, building IoU >=0.60 | evaluate.py compares three-seed means against targets | Not yet measured |
 | H4/Hp3: U-Net scratch and CE-only ablations | experiments.py --group ablations; each changes one training setting | Training pending |
@@ -29,17 +29,49 @@ code does not mean that the corresponding scientific experiment is complete.
   validation mIoU selects the checkpoint, never the test score.
 - The proposal specifies split seed 42 and three training seeds but no seed list;
   training seeds are fixed here to 42, 43 and 44.
-- A 1,000 m grid and 30 m cross-split footprint-distance buffer are implementation
-  choices. Both sides lose boundary tiles. Whole blocks are assigned using an
-  ordering of their grid coordinates; the orientation is chosen by population
-  balance and retained count only. No labels or model scores inform it.
+- Geographic split (protocol "proposal-v2"; block size, buffer and search are
+  implementation choices, not numbers given in the proposal):
+
+  Split procedure (fixed before any model was trained; label statistics only):
+
+  1. Eligible tiles are grouped into 1,000 m grid blocks in UTM 31N (EPSG:32631),
+     keyed by tile centre. Blocks are never divided between splits.
+  2. 2,000 random assignments are generated with numpy RandomState(42). Each trial
+     shuffles the blocks and fills train, then validation, then test up to 70% /
+     85% / 100% of the tiles ("scattered" layout).
+  3. One-sided 30 m buffer: whenever tiles of different sets are within 30 m of
+     each other (footprint distance; touching counts), only one tile is removed -
+     the train tile for train vs validation/test, the validation tile for
+     validation vs test. This repeats until no validation/test tile is within 30 m
+     of a train tile and no test tile is within 30 m of a validation tile.
+  4. A trial is valid only if >= 500 tiles remain, every split is non-empty and
+     the adjacency check finds no cross-split pair within 30 m.
+  5. Each valid trial is scored, in percentage points, with
+     score = sum_s |100 n_s/N - 100 t_s| + sum_s sum_c |p_(s,c) - p_c|,
+     where t = (70, 15, 15), n_s = tiles in split s, N = kept tiles, p_(s,c) = pixel
+     share of class c (land, road, building) in split s and p_c = its share over
+     all kept tiles. The lowest score wins (ties: earliest trial). Only label
+     statistics enter the score; no model was trained or evaluated to choose it.
+  6. The 8-bit stretch (2nd/98th percentile per band, no-data ignored) is fitted on
+     every pixel of the train tiles only and applied unchanged to validation/test.
+
+  The chosen assignment keeps 558 of 617 eligible tiles: 392 / 85 / 81
+  (70.3 / 15.2 / 14.5%), 59 buffer tiles (listed as "buffer" in data/splits.csv,
+  no images). The alternatives that were compared (band split, two-sided buffer,
+  compact regions, 500-1,000 m blocks) are kept in results/split_options/
+  (stratified_comparison.csv plus one map per option) as the record of that choice.
+
+  An earlier version assigned blocks in east-west bands with a two-sided buffer;
+  it put validation/test in low-density areas (validation road/building 2.7/2.8%
+  vs train 6.5/8.3%). It was replaced by the procedure above before training.
 - Bounds are transformed to EPSG:32631 before intersection/distance calculations.
   Axis-aligned bounding boxes are conservative for rotated footprints.
 - The >=500-tile target is enforced AFTER boundary removal. If it fails, inspect
   the geography and choose the block size before any model comparison. Approximate
   70/15/15 fractions and the dropped tile count must be reported as observed;
   the old 432/93/92 counts must not be copied into the final report.
-- Fit the 2–98 percentiles on at most 100 randomly sampled training tiles only.
+- Fit the 2–98 percentiles on every pixel of the training tiles only (exact
+  per-band histogram), never on validation or test tiles.
   A changed split requires rebuilding RGB PNGs, not just replacing splits.csv.
 - The random allocation ablation uses exactly the tiles of the block split,
   re-split fully at random 70/15/15 with seed 42. Its stretch is fitted on its

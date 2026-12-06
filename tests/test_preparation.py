@@ -16,7 +16,8 @@ import config as C
 import check_masks
 from build_dataset import prepare
 from provenance import dataset_identity
-from spatial_split import spatial_split
+from make_masks import percentile_stretch
+from spatial_split import verify_separation
 
 
 class PreparationTests(unittest.TestCase):
@@ -33,15 +34,13 @@ class PreparationTests(unittest.TestCase):
             rows = [{"tile_id": f"tile_{x:02}_{y:02}", "xmin": 500000 + x * 200.0,
                      "xmax": 500000 + (x + 1) * 200.0, "ymin": 4490000 + y * 200.0,
                      "ymax": 4490000 + (y + 1) * 200.0} for x in range(30) for y in range(20)]
-            reference, _ = spatial_split(rows)
-            train = {r["tile_id"] for r in reference if r["split"] == "train"}
             crs = {"type": "name", "properties": {"name": "EPSG:32631"}}
 
             def geojson(path, features):
                 path.write_text(json.dumps({"type": "FeatureCollection", "crs": crs, "features": features}), encoding="utf-8")
 
-            for row in rows:
-                base = 1000 if row["tile_id"] in train else 50000
+            for k, row in enumerate(rows):
+                base = 1000 + 100 * k  # every tile has its own brightness, so the fit set is identifiable
                 pixels = (np.arange(192).reshape(3, 8, 8) + base).astype("uint16")
                 with rasterio.open(rgb / f"{row['tile_id']}.tif", "w", driver="GTiff", count=3,
                                    width=8, height=8, dtype="uint16", crs=C.METRIC_CRS,
@@ -64,14 +63,29 @@ class PreparationTests(unittest.TestCase):
                 prepare(random, method="random", reference_dir=main)
                 with self.assertRaises(FileExistsError):
                     prepare(main)
+            a = pd.read_csv(main / "splits.csv")
+            train = set(a.query("split == 'train'").tile_id)
+            active = set(a.query("split in ('train', 'val', 'test')").tile_id)
+            self.assertGreaterEqual(len(active), 500)
+            self.assertTrue((a.split == "buffer").any())  # buffer tiles are listed
+            self.assertEqual({p.stem for p in (main / "images").glob("*.png")}, active)  # no images for buffer
+            assignments = pd.read_csv(main / "split_assignments.csv").to_dict("records")
+            self.assertGreater(verify_separation(assignments, C.SPLIT_BUFFER_M), C.SPLIT_BUFFER_M)
+            report = json.loads((main / "split_report.json").read_text())
+            self.assertEqual((report["layout"], report["buffer_rule"], report["n_trials"]),
+                             (C.SPLIT_LAYOUT, C.SPLIT_BUFFER_RULE, C.SPLIT_TRIALS))
             stretch = json.loads((main / "stretch.json").read_text())
             self.assertEqual(set(stretch["train_ids"]), train)
-            self.assertTrue(all(hi < 2000 for hi in stretch["hi"]))
+            with patch.object(C, "RGB_DIR", rgb):
+                fit_train = percentile_stretch([rgb / f"{t}.tif" for t in sorted(train)])
+                fit_all = percentile_stretch([rgb / f"{t}.tif" for t in sorted(active)])
+            self.assertTrue(np.allclose(stretch["lo"], fit_train[0]) and np.allclose(stretch["hi"], fit_train[1]))
+            self.assertFalse(np.allclose(stretch["hi"], fit_all[1]))  # val/test pixels were not used
             self.assertEqual(dataset_identity(main)["method"], "spatial")
             self.assertEqual(dataset_identity(random)["method"], "random")
-            a, b = pd.read_csv(main / "splits.csv"), pd.read_csv(random / "splits.csv")
+            b = pd.read_csv(random / "splits.csv")
             # Hp2 ablation: the same tiles, re-split fully at random 70/15/15, with its own test set.
-            self.assertEqual(set(a.tile_id), set(b.tile_id))
+            self.assertEqual(active, set(b.tile_id))
             n = len(b)
             counts = b.split.value_counts().to_dict()
             self.assertEqual(counts["train"], round(0.70 * n))
