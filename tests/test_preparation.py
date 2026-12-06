@@ -70,9 +70,16 @@ class PreparationTests(unittest.TestCase):
             self.assertEqual(dataset_identity(main)["method"], "spatial")
             self.assertEqual(dataset_identity(random)["method"], "random")
             a, b = pd.read_csv(main / "splits.csv"), pd.read_csv(random / "splits.csv")
-            self.assertEqual(set(a.query("split == 'test'").tile_id), set(b.query("split == 'test'").tile_id))
-            self.assertEqual(a.split.value_counts().to_dict(), b.split.value_counts().to_dict())
-            test_id = a.query("split == 'test'").iloc[0].tile_id
+            # Hp2 ablation: the same tiles, re-split fully at random 70/15/15, with its own test set.
+            self.assertEqual(set(a.tile_id), set(b.tile_id))
+            n = len(b)
+            counts = b.split.value_counts().to_dict()
+            self.assertEqual(counts["train"], round(0.70 * n))
+            self.assertEqual(counts["val"], round(0.15 * n))
+            self.assertEqual(counts["test"], n - counts["train"] - counts["val"])
+            random_stretch = json.loads((random / "stretch.json").read_text())
+            self.assertEqual(set(random_stretch["train_ids"]), set(b.query("split == 'train'").tile_id))
+            test_id = sorted(set(a.query("split == 'test'").tile_id) & set(b.tile_id))[0]
             self.assertEqual((main / "masks" / f"{test_id}.png").read_bytes(),
                              (random / "masks" / f"{test_id}.png").read_bytes())
             # Changing the split after fitting must invalidate training provenance.

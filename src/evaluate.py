@@ -18,7 +18,8 @@ from check_masks import overlay
 from dataset import IMAGENET_MEAN, IMAGENET_STD, SpaceNetDataset
 from experiments import matrix
 from modeling import NAMES, build_model
-from provenance import dataset_identity
+from hyperparameters import write_hyperparameters
+from provenance import checkpoint_path, dataset_identity, log_path
 from segmentation_metrics import CLASSES, cm_of, metrics, paired_bootstrap, summarize
 
 MEAN, STD = np.array(IMAGENET_MEAN), np.array(IMAGENET_STD)
@@ -26,7 +27,7 @@ MEAN, STD = np.array(IMAGENET_MEAN), np.array(IMAGENET_STD)
 
 def load_model(name, run_dir, data_dir=None, allow_smoke=False):
     run_dir = Path(run_dir)
-    checkpoint = torch.load(run_dir / "models" / f"{name}_best.pth", map_location="cpu", weights_only=True)
+    checkpoint = torch.load(checkpoint_path(run_dir, name), map_location="cpu", weights_only=True)
     if checkpoint.get("model") != name or checkpoint.get("dataset", {}).get("protocol") != C.PROTOCOL_VERSION:
         raise ValueError("Checkpoint is not from the proposal protocol")
     if checkpoint.get("smoke_test") and not allow_smoke:
@@ -120,26 +121,44 @@ def qualitative(ds, targets, predictions, out):
     pd.DataFrame(rows).to_csv(out / "error_analysis.csv", index=False)
 
 
-def write_report(summary, differences, output, seeds, n_bootstrap):
+def write_report(summary, differences, output, seeds, n_bootstrap, test_sizes):
     lines = ["# Proposal-protocol evaluation", "",
-             f"Seeds: {seeds}. Tile-paired bootstrap: {n_bootstrap} resamples, percentile 95% CIs.",
+             f"Seeds: {seeds}. Tile bootstrap: {n_bootstrap} resamples, percentile 95% CIs.",
              "Seed standard deviation uses ddof=1. Differences are A minus B.",
              "CIs resample tiles conditional on these trained seeds; residual spatial correlation may remain.",
              "They are unadjusted for multiple comparisons; absence of significance does not establish equivalence.", "",
-             "| Experiment | Model | mIoU mean +/- SD | Road IoU | Building IoU | Targets met* |",
-             "|---|---|---|---|---|---|"]
+             "| Experiment | Model | mIoU mean +/- SD | Road IoU | Building IoU | Train time, min (mean +/- SD) | Targets met* |",
+             "|---|---|---|---|---|---|---|"]
     for _, r in summary.iterrows():
         lines.append(f"| {r.experiment} | {r.model} | {r.mIoU_mean:.4f} +/- {r.mIoU_std:.4f} | "
-                     f"{r.IoU_road_mean:.4f} | {r.IoU_building_mean:.4f} | {r.targets_met} |")
+                     f"{r.IoU_road_mean:.4f} | {r.IoU_building_mean:.4f} | "
+                     f"{r.train_time_min_mean:.1f} +/- {r.train_time_min_std:.1f} | {r.targets_met} |")
     lines += ["", "*Targets: mean mIoU >=0.65, road IoU >=0.50, building IoU >=0.60.",
+              "Training time is the sum of per-epoch times (training plus validation) on the device recorded in per_run.csv.",
               "All per-class IoU/Dice/precision/recall, seed SDs and CPU timings are in summary.csv and per_run.csv.",
-              "", "## Paired mIoU differences", "",
+              "The training settings are listed in hyperparameters.md.",
+              "", "## Paired mIoU differences (same test tiles)", "",
               "| A | B | Difference | 95% CI | Excludes zero |", "|---|---|---|---|---|"]
-    for _, r in differences[differences.metric == "mIoU"].iterrows():
+    paired = differences[(differences.metric == "mIoU") & (differences.design == "paired")]
+    for _, r in paired.iterrows():
         lines.append(f"| {r.A} | {r.B} | {r.delta:.4f} | [{r.ci95_low:.4f}, {r.ci95_high:.4f}] | {r.significant} |")
-    lines += ["", "## Still requiring review",
+    block = summary[(summary.experiment == "main") & (summary.model == "unet")].iloc[0]
+    rand = summary[(summary.experiment == "random_split") & (summary.model == "unet")].iloc[0]
+    cmp = differences[(differences.metric == "mIoU") & (differences.A == "random_split/unet")].iloc[0]
+    lines += ["", "## Hp2: random split versus geographical block split (U-Net)", "",
+              "| Split | Test tiles | mIoU mean +/- SD | IoU land | IoU road | IoU building |", "|---|---|---|---|---|---|"]
+    for label, row, n in (("Geographical blocks", block, test_sizes["main"]), ("Fully random 70/15/15", rand, test_sizes["random_split"])):
+        lines.append(f"| {label} | {n} | {row.mIoU_mean:.4f} +/- {row.mIoU_std:.4f} | "
+                     f"{row.IoU_land_mean:.4f} | {row.IoU_road_mean:.4f} | {row.IoU_building_mean:.4f} |")
+    lines += ["", f"Random minus block mIoU: {cmp.delta:.4f}, 95% CI [{cmp.ci95_low:.4f}, {cmp.ci95_high:.4f}], "
+              f"excludes zero: {cmp.significant} ({cmp.design} bootstrap).",
+              "Both splits use the same tiles. The random split has its OWN random test set and its stretch is "
+              "fitted on its own training tiles, so the two scores are measured on DIFFERENT test tiles: the CI "
+              "resamples each test set independently (not paired). A higher random-split score is expected if "
+              "neighbouring tiles leak between sets; it is not by itself proof of leakage.",
+              "", "## Still requiring review",
               "- Complete predictions/error_analysis.csv for at least ten test images.",
-              "- Run evaluate_external.py on at least five independently annotated non-Paris images.",
+              "- Run evaluate_external.py on non-Paris images (qualitative figures need no masks).",
               "- Measure benchmark_demo.py on the target CPU (all three models in under ten seconds).",
               "- Compare the findings with the SpaceNet literature; no external benchmark is claimed here."]
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -166,14 +185,17 @@ def main():
         raise ValueError("Random ablation references a different spatial dataset")
     datasets = {"main": SpaceNetDataset("test", data_dir=a.data_dir),
                 "random_split": SpaceNetDataset("test", data_dir=a.random_data_dir)}
-    if datasets["main"].ids != datasets["random_split"].ids or len(datasets["main"]) < 10:
-        raise ValueError("Require at least ten identical test tile IDs for every comparison")
+    if min(len(d) for d in datasets.values()) < 10:
+        raise ValueError("Require at least ten test tiles in every test set")
+    tiles = {key: set(pd.read_csv(folder / "splits.csv").tile_id)
+             for key, folder in (("main", a.data_dir), ("random_split", a.random_data_dir))}
+    if tiles["main"] != tiles["random_split"]:
+        raise ValueError("The random-split ablation must use exactly the tiles of the block split")
     # Preflight all 18 checkpoints before writing any report.
     runs = matrix("all", a.seeds)
     for experiment, name, seed, _, _ in runs:
         path = a.runs_dir / experiment / name / f"seed_{seed}"
-        if not (path / "models" / f"{name}_best.pth").exists():
-            raise FileNotFoundError(path)
+        checkpoint_path(path, name)  # FileNotFoundError unless exactly one checkpoint
     # All non-ablated training settings must agree across the comparison.
     settings = None
     for experiment, name, seed, _, _ in runs:
@@ -189,7 +211,7 @@ def main():
             raise ValueError(f"Training settings differ between experiments: {path}")
     a.out_dir.mkdir(parents=True, exist_ok=True)
     (a.out_dir / "curves").mkdir()
-    per_run, arrays, preview, reference_gt = [], {}, {}, None
+    per_run, arrays, preview, reference_gt = [], {}, {}, {}
     for experiment, name, seed, _, _ in runs:
         path = a.runs_dir / experiment / name / f"seed_{seed}"
         data = a.random_data_dir if experiment == "random_split" else a.data_dir
@@ -198,19 +220,24 @@ def main():
         if ckpt.get("seed") != seed or ckpt.get("experiment") != experiment:
             raise ValueError(f"Run identity mismatch: {path}")
         cms, preds, targets = predict_dataset(model, ds)
-        if reference_gt is None:
-            reference_gt = targets
-        elif not np.array_equal(reference_gt, targets):
-            raise ValueError("Paired comparisons require identical ground truth on the common test set")
+        dataset_key = "random_split" if experiment == "random_split" else "main"
+        if dataset_key not in reference_gt:
+            reference_gt[dataset_key] = targets
+        elif not np.array_equal(reference_gt[dataset_key], targets):
+            raise ValueError("Paired comparisons require identical ground truth within each test set")
         key = f"{experiment}/{name}"
         arrays.setdefault(key, []).append(cms)
         np.savez_compressed(a.out_dir / f"{experiment}_{name}_seed_{seed}.npz",
                             tile_ids=np.array(ds.ids), confusion_matrices=cms)
         m = {k: float(v) for k, v in metrics(cms.sum(axis=0)).items()}
+        log_file = log_path(path, name)
+        epoch_log = pd.read_csv(log_file)
+        run_device = json.loads((path / "run.json").read_text(encoding="utf-8")).get("device", "unknown")
         per_run.append({"experiment": experiment, "model": name, "seed": seed, **m,
-                        **efficiency(model, ds), "best_epoch": ckpt["epoch"], "val_mIoU": ckpt["val_miou"]})
-        plot_log(path / "results" / f"{name}_log.csv",
-                 a.out_dir / "curves" / f"{experiment}_{name}_seed_{seed}.png")
+                        **efficiency(model, ds), "best_epoch": ckpt["epoch"], "val_mIoU": ckpt["val_miou"],
+                        "epochs_run": len(epoch_log), "train_time_min": float(epoch_log.epoch_time_s.sum()) / 60,
+                        "train_device": run_device})
+        plot_log(log_file, a.out_dir / "curves" / f"{experiment}_{name}_seed_{seed}.png")
         cm = cms.sum(axis=0)
         fig, ax = plt.subplots(figsize=(4, 4))
         norm = cm / np.maximum(cm.sum(axis=1, keepdims=True), 1)
@@ -233,7 +260,7 @@ def main():
     metric_names = list(metrics(np.eye(3)))
     for (experiment, name), group in frame.groupby(["experiment", "model"], sort=False):
         row = {"experiment": experiment, "model": name, "seeds": len(group)}
-        for m in metric_names + ["params_M", "cpu_ms_per_image"]:
+        for m in metric_names + ["params_M", "cpu_ms_per_image", "train_time_min"]:
             row[f"{m}_mean"], row[f"{m}_std"] = group[m].mean(), group[m].std(ddof=1)
         row["targets_met"] = row["mIoU_mean"] >= .65 and row["IoU_road_mean"] >= .50 and row["IoU_building_mean"] >= .60
         summaries.append(row)
@@ -243,16 +270,22 @@ def main():
     pairs += [(f"{variant}/unet", "main/unet") for variant in ("scratch", "ce_only", "random_split")]
     differences = []
     for key_a, key_b in pairs:
-        for row in paired_bootstrap(np.array(arrays[key_a]), np.array(arrays[key_b]), a.bootstrap, C.SEED):
+        # The random-split ablation has its own test set, so its comparison cannot be paired.
+        same_tiles = not key_a.startswith("random_split")
+        for row in paired_bootstrap(np.array(arrays[key_a]), np.array(arrays[key_b]), a.bootstrap, C.SEED,
+                                    paired=same_tiles):
             differences.append({"A": key_a, "B": key_b, **row})
     diffs = pd.DataFrame(differences)
     diffs.to_csv(a.out_dir / "paired_bootstrap.csv", index=False)
-    qualitative(datasets["main"], reference_gt, preview, a.out_dir / "predictions")
-    write_report(summary, diffs, a.out_dir / "metrics.md", a.seeds, a.bootstrap)
+    qualitative(datasets["main"], reference_gt["main"], preview, a.out_dir / "predictions")
+    test_sizes = {key: len(ds) for key, ds in datasets.items()}
+    write_report(summary, diffs, a.out_dir / "metrics.md", a.seeds, a.bootstrap, test_sizes)
+    write_hyperparameters(a.out_dir / "hyperparameters.md")
     (a.out_dir / "evaluation.json").write_text(json.dumps({
         "protocol": C.PROTOCOL_VERSION, "seeds": a.seeds, "bootstrap": a.bootstrap,
         "training_settings": settings,
         "dataset": main_id, "random_dataset": random_id, "test_ids": datasets["main"].ids,
+        "random_split_test_ids": datasets["random_split"].ids,
         "human_error_analysis": "pending", "external_evaluation": "pending", "demo_benchmark": "pending",
     }, indent=2) + "\n", encoding="utf-8")
 

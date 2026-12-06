@@ -55,11 +55,11 @@ class EvaluationTests(unittest.TestCase):
                 run = runs / experiment / model / f"seed_{seed}"
                 (run / "models").mkdir(parents=True)
                 (run / "results").mkdir()
-                (run / "models" / f"{model}_best.pth").touch()
+                (run / "models" / f"{experiment}_{model}_seed{seed}_best.pth").touch()
                 args = dict(epochs=100, batch_size=8, lr=.0003, weight_decay=.0001, patience=10, num_workers=0, limit=None)
                 (run / "run.json").write_text(json.dumps({"arguments": args, "smoke_test": False}))
-                pd.DataFrame([dict(epoch=1, train_loss=1, val_loss=1, miou=.5)]).to_csv(
-                    run / "results" / f"{model}_log.csv", index=False)
+                pd.DataFrame([dict(epoch=1, train_loss=1, val_loss=1, miou=.5, epoch_time_s=90.0)]).to_csv(
+                    run / "results" / f"{experiment}_{model}_seed{seed}_log.csv", index=False)
 
             def fake_load(name, run_dir, data_dir):
                 return StripeModel(), {"seed": int(run_dir.name.split("_")[1]),
@@ -76,7 +76,11 @@ class EvaluationTests(unittest.TestCase):
             self.assertEqual(len(summary), 6)
             self.assertTrue((summary.seeds == 3).all())
             self.assertTrue(np.allclose(summary.mIoU_std, 0))
-            self.assertEqual(len(pd.read_csv(out / "per_run.csv")), 18)
+            per_run = pd.read_csv(out / "per_run.csv")
+            self.assertEqual(len(per_run), 18)
+            self.assertTrue(np.allclose(per_run.train_time_min, 1.5))  # sum of epoch_time_s / 60
+            self.assertIn("Training time", (out / "metrics.md").read_text(encoding="utf-8"))
+            self.assertTrue((out / "hyperparameters.md").exists())
             diffs = pd.read_csv(out / "paired_bootstrap.csv")
             self.assertEqual(len(diffs), 6 * 15)
             self.assertTrue((diffs.delta == 0).all())
@@ -103,11 +107,44 @@ class EvaluationTests(unittest.TestCase):
             args = ["evaluate_external.py", "--manifest", str(external / "manifest.csv"),
                     "--runs_dir", str(runs), "--data_dir", str(main),
                     "--in_domain_summary", str(out / "summary.csv"), "--out_dir", str(external_out)]
-            with patch.object(sys, "argv", args), patch.object(evaluate_external, "load_model", side_effect=fake_load):
+            with patch.object(sys, "argv", args), patch.object(evaluate_external, "load_model", side_effect=fake_load),                     patch.object(evaluate, "load_model", side_effect=fake_load):
                 evaluate_external.main()
             drops = pd.read_csv(external_out / "generalization_drop.csv")
             self.assertEqual(len(drops), 3)
             self.assertTrue(np.allclose(drops.external_mIoU, 1))
+
+            # Qualitative mode: no masks, every image in the folder, one 4-panel figure per image.
+            unlabelled = root / "unlabelled"
+            unlabelled.mkdir()
+            for i, size in enumerate(((300, 400), (700, 900))):
+                Image.fromarray(np.full((*size, 3), 90, dtype="uint8")).save(unlabelled / f"city_{i}.jpg")
+            Image.fromarray(np.zeros((300, 400), dtype="uint8")).save(unlabelled / "city_0_mask.png")  # skipped
+            qualitative_out = root / "qualitative_reports"
+            args = ["evaluate_external.py", "--images_dir", str(unlabelled), "--runs_dir", str(runs),
+                    "--data_dir", str(main), "--out_dir", str(qualitative_out)]
+            with patch.object(sys, "argv", args), patch.object(evaluate, "load_model", side_effect=fake_load),                     patch.object(evaluate_external, "dataset_identity", return_value={}):
+                evaluate_external.main()
+            figures = sorted(p.name for p in (qualitative_out / "qualitative").glob("*.png"))
+            self.assertEqual(figures, ["city_0.png", "city_1.png"])
+            record = json.loads((qualitative_out / "qualitative" / "qualitative.json").read_text())
+            self.assertEqual({m["seed"] for m in record["checkpoint_selection"].values()}, {42})
+            self.assertFalse((qualitative_out / "generalization_drop.csv").exists())
+
+    def test_best_validation_seed_selection_ignores_test_scores(self):
+        import run_selection
+        val = {42: .40, 43: .55, 44: .55}  # tie between 43 and 44 -> lowest seed
+
+        def fake_load(name, run_dir, data_dir):
+            seed = int(run_dir.name.split("_")[1])
+            return StripeModel(), {"seed": seed, "experiment": "main", "val_miou": val[seed]}
+
+        with tempfile.TemporaryDirectory() as folder:
+            for seed in val:
+                (Path(folder) / "main" / "unet" / f"seed_{seed}").mkdir(parents=True)
+            with patch.object(evaluate, "load_model", side_effect=fake_load):
+                _, ckpt, seed = run_selection.select_best_validation(Path(folder), "unet", None)
+        self.assertEqual(seed, 43)
+        self.assertEqual(ckpt["val_miou"], .55)
 
 
 if __name__ == "__main__":

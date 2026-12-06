@@ -13,11 +13,11 @@ code does not mean that the corresponding scientific experiment is complete.
 | H3: three architectures, three seeds, nine main runs | experiments.py --group main; seeds 42/43/44, distinct run directories | Training pending |
 | H3: mean mIoU >=0.65, road IoU >=0.50, building IoU >=0.60 | evaluate.py compares three-seed means against targets | Not yet measured |
 | H4/Hp3: U-Net scratch and CE-only ablations | experiments.py --group ablations; each changes one training setting | Training pending |
-| H4/Hp2: random versus geographical allocation | random_ablation retains the spatial test set and train/val counts, randomizes remaining candidates | Preparation/training pending |
+| H4/Hp2: random versus geographical allocation | random_ablation re-splits the block split's tiles fully at random 70/15/15 (seed 42); own stretch, own test set, unpaired bootstrap vs block-split U-Net | Preparation/training pending |
 | H5/Hp1: paired 1,000-sample bootstrap, 95% intervals | segmentation_metrics.py; evaluate.py reports every model-pair/class metric difference | Real-data statistics pending |
 | H5: seed mean +/- sample SD | evaluate.py, three seeds per experiment, ddof=1 | Real-data statistics pending |
 | H5: error analysis on ten test images | evaluate.py generates ten selections and an editable error-analysis CSV | Human review pending |
-| H5/Hp4: >=5 external images | evaluate_external.py requires annotated non-Paris images and reports descriptive mIoU drops | External data and review pending |
+| H5/Hp4: >=5 external images | evaluate_external.py: qualitative 4-panel figures for every image in data/external/ (no masks; best-validation seed per model); optional annotated mode reports descriptive mIoU drops | External images pending |
 | H6: three-model CPU demo under ten seconds | app.py, demo_runtime.py, benchmark_demo.py | Target-machine benchmark pending |
 | H6: open-source publication | Existing Git repository; branch changes prepared locally | Publication of this branch not performed |
 
@@ -41,11 +41,15 @@ code does not mean that the corresponding scientific experiment is complete.
   the old 432/93/92 counts must not be copied into the final report.
 - Fit the 2–98 percentiles on at most 100 randomly sampled training tiles only.
   A changed split requires rebuilding RGB PNGs, not just replacing splits.csv.
-- The random allocation ablation preserves the spatial test set and sample sizes
-  to permit paired evaluation. It uses all remaining eligible tiles, including
-  spatial-buffer tiles, so neighbours may enter training. Its train-fitted stretch
-  changes with its train set. This operational definition must accompany Hp2;
-  it does not estimate performance on an independently random test population.
+- The random allocation ablation uses exactly the tiles of the block split,
+  re-split fully at random 70/15/15 with seed 42. Its stretch is fitted on its
+  own training tiles and it is scored on its own random test set (the spatial
+  test set is not reused). Neighbouring tiles therefore straddle train and test,
+  which is the leakage Hp2 measures. Comparison with block-split U-Net uses an
+  independent tile bootstrap because the test sets differ.
+- Training augmentation: every DataLoader worker, every epoch, reseeds the
+  albumentations pipeline from torch.initial_seed(), so workers never repeat each
+  other's crops/flips and the same seed reproduces the same batches.
 - Each ablation uses all three training seeds as well, for 18 total runs.
 
 ## Statistical interpretation
@@ -60,9 +64,10 @@ seeds; seed variability is reported separately. Tile bootstrap does not remove
 all spatial dependence inside the test region, and intervals are unadjusted for
 multiple comparisons. A CI containing zero cannot establish model equivalence.
 
-External images need comparable resolution, annotation rules, a documented
-non-Paris region and the same centre-crop protocol. Five unlabelled screenshots
-cannot establish quantitative generalization. The external mIoU drop is
+The default external test is qualitative: unlabelled non-Paris images at a
+comparable resolution, predicted at full size by the best-validation seed of
+each model. It cannot establish quantitative generalization. The optional
+annotated mode needs comparable annotation rules and the centre-crop protocol. The external mIoU drop is
 descriptive; do not claim transformer superiority without supporting evidence.
 
 ## Preliminary work versus final evidence

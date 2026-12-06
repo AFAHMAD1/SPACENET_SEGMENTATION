@@ -1,11 +1,13 @@
+import random
 from pathlib import Path
 
 import albumentations as A
 import numpy as np
 import pandas as pd
+import torch
 from albumentations.pytorch import ToTensorV2
 from PIL import Image
-from torch.utils.data import Dataset
+from torch.utils.data import Dataset, get_worker_info
 
 import config as C
 
@@ -14,7 +16,10 @@ IMAGENET_STD = (0.229, 0.224, 0.225)
 CROP = 512
 
 
-def get_transforms(train, seed=C.SEED):
+def get_transforms(train):
+    # No fixed Compose seed: a seed baked into the pipeline is copied into every DataLoader
+    # worker (and re-copied every epoch), so all workers would draw identical random numbers.
+    # Randomness is seeded explicitly instead: SpaceNetDataset.reseed() and worker_init_fn().
     if train:
         spatial = [A.RandomCrop(CROP, CROP),
                    A.HorizontalFlip(p=0.5),
@@ -24,7 +29,7 @@ def get_transforms(train, seed=C.SEED):
                    A.RandomBrightnessContrast(brightness_limit=0.1, contrast_limit=0.1, p=0.5)]
     else:
         spatial = [A.CenterCrop(CROP, CROP)]
-    return A.Compose(spatial + [A.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD), ToTensorV2()], seed=seed)
+    return A.Compose(spatial + [A.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD), ToTensorV2()])
 
 
 class SpaceNetDataset(Dataset):
@@ -38,7 +43,13 @@ class SpaceNetDataset(Dataset):
         self.ids = sorted(df.tile_id[df.split == split])
         if not self.ids:
             raise ValueError(f"Empty split: {split}")
-        self.transform = transform if transform is not None else get_transforms(split == "train", seed)
+        self.transform = transform if transform is not None else get_transforms(split == "train")
+        self.reseed(seed)
+
+    def reseed(self, seed):
+        """Reset the augmentation random state (used for num_workers=0 and by worker_init_fn)."""
+        if hasattr(self.transform, "set_random_seed"):
+            self.transform.set_random_seed(int(seed) % 2 ** 32)
 
     def __len__(self):
         return len(self.ids)
@@ -49,3 +60,20 @@ class SpaceNetDataset(Dataset):
         mask = np.array(Image.open(self.data_dir / "masks" / f"{tid}.png"))
         out = self.transform(image=image, mask=mask)
         return out["image"].float(), out["mask"].long()  # (3,512,512) float, (512,512) long
+
+
+def worker_init_fn(worker_id):
+    """Different, reproducible augmentation randomness for every worker and every epoch.
+
+    torch.initial_seed() inside a worker is base_seed + worker_id. base_seed is drawn from the
+    DataLoader's generator each time an epoch's iterator is created, so seeding that generator
+    makes the whole run reproducible while workers and epochs still differ from one another.
+    """
+    dataset = get_worker_info().dataset
+    while hasattr(dataset, "dataset"):  # unwrap torch.utils.data.Subset
+        dataset = dataset.dataset
+    seed = torch.initial_seed() % 2 ** 32
+    if hasattr(dataset, "reseed"):
+        dataset.reseed(seed)
+    random.seed(seed)
+    np.random.seed(seed)

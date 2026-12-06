@@ -90,20 +90,24 @@ def spatial_split(rows, block_size_m=1000.0, buffer_m=30.0, seed=42):
     }
 
 
-def random_ablation(rows, reference, seed=42):
-    """Match train/val sizes and retain the spatial test set for paired testing.
+def random_ablation(rows, reference, seed=42, fractions=(0.70, 0.15, 0.15)):
+    """Fully random train/val/test split of the SAME tiles the block split uses.
 
-    Buffer tiles may re-enter train/val, intentionally permitting neighbours.
+    Tiles the block split dropped as boundary buffer are excluded, so both splits cover an
+    identical tile population. The test set is the ablation's OWN random test set (it is not
+    the block-split test set), and the image stretch is fitted later on this split's own
+    training tiles. Geographical neighbours therefore end up in different sets by design.
     """
     check_rows(rows)
-    counts = Counter(r["split"] for r in reference)
-    test = {r["tile_id"] for r in reference if r["split"] == "test"}
-    pool = sorted((r for r in rows if r["tile_id"] not in test), key=lambda r: r["tile_id"])
+    used = {r["tile_id"] for r in reference if r["split"] in SPLITS}
+    pool = sorted((r for r in rows if r["tile_id"] in used), key=lambda r: r["tile_id"])
+    if len(pool) != len(used):
+        raise ValueError("The reference split uses tiles that are missing from the raw population")
     random.Random(seed).shuffle(pool)
-    if len(pool) < counts["train"] + counts["val"]:
-        raise ValueError("Not enough candidates to match the spatial split sizes")
-    result = [dict(r, split="test") for r in rows if r["tile_id"] in test]
+    n_train, n_val = round(fractions[0] * len(pool)), round(fractions[1] * len(pool))
+    result = []
     for i, r in enumerate(pool):
-        s = "train" if i < counts["train"] else "val" if i < counts["train"] + counts["val"] else "unused"
-        result.append(dict(r, split=s))
+        split = "train" if i < n_train else "val" if i < n_train + n_val else "test"
+        result.append(dict(r, split=split))
+    result += [dict(r, split="excluded_by_block_split_buffer") for r in rows if r["tile_id"] not in used]
     return sorted(result, key=lambda r: r["tile_id"])

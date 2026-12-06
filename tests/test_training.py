@@ -55,6 +55,40 @@ class TrainingTests(unittest.TestCase):
         self.assertEqual(starts(512), [0])
         self.assertEqual(starts(650), [0, 138])
 
+    def test_augmentation_differs_across_workers_and_is_reproducible(self):
+        """num_workers=2: 16 consecutive samples of ONE identical tile are all distinct, every
+        epoch differs, and two loaders with the same seed give the same first batches."""
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder)
+            (data / "images").mkdir()
+            (data / "masks").mkdir()
+            image = np.random.default_rng(0).integers(0, 256, (650, 650, 3), dtype="uint8")
+            mask = np.random.default_rng(1).integers(0, 3, (650, 650), dtype="uint8")
+            rows = []
+            for i in range(16):
+                Image.fromarray(image).save(data / "images" / f"t{i:02}.png")
+                Image.fromarray(mask).save(data / "masks" / f"t{i:02}.png")
+                rows.append({"tile_id": f"t{i:02}", "split": "train"})
+            pd.DataFrame(rows).to_csv(data / "splits.csv", index=False)
+
+            def epochs(seed, n=2):
+                loader = train.make_train_loader(dataset.SpaceNetDataset("train", data_dir=data, seed=seed),
+                                                 batch_size=1, num_workers=2, seed=seed)
+                return [[(x.numpy().tobytes(), y.numpy().tobytes()) for x, y in loader] for _ in range(n)]
+
+            first, second = epochs(42), epochs(42)
+            self.assertEqual(len(first[0]), 16)
+            self.assertEqual(len(set(first[0])), 16)  # all 16 augmented samples distinct
+            self.assertTrue(set(first[0]).isdisjoint(first[1]))  # new randomness every epoch
+            self.assertEqual(first, second)  # same seed -> identical batches
+            self.assertNotEqual(first[0][0], epochs(43, 1)[0][0])
+
+    def test_environment_snapshot_survives_missing_pip(self):
+        with patch.object(train.subprocess, "run", side_effect=FileNotFoundError("no pip")):
+            text = train.environment_snapshot()
+        self.assertTrue(text.startswith("# pip freeze unavailable (FileNotFoundError)"))
+        self.assertIn("torch==", text)
+
     def test_one_real_optimizer_epoch_small_dataset_and_checkpoint_protection(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -80,13 +114,13 @@ class TrainingTests(unittest.TestCase):
                 train.main()  # default batch 8 must adapt to four available tiles
                 with self.assertRaises(FileExistsError):
                     train.main()
-            self.assertTrue((out / "models" / "unet_best.pth").exists())
+            self.assertTrue((out / "models" / "scratch_unet_seed42_best.pth").exists())
             with self.assertRaisesRegex(ValueError, "Smoke-test"):
                 load_model("unet", out, data)
             model, checkpoint = load_model("unet", out, data, allow_smoke=True)
             self.assertTrue(checkpoint["smoke_test"])
             self.assertEqual(checkpoint["epoch"], 1)
-            log = pd.read_csv(out / "results" / "unet_log.csv")
+            log = pd.read_csv(out / "results" / "scratch_unet_seed42_log.csv")
             self.assertTrue(np.isfinite(log.train_loss).all())
 
 

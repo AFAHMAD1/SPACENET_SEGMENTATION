@@ -1,8 +1,20 @@
-"""Evaluate >=5 annotated non-Paris images using the same 512px centre crop."""
+"""Out-of-region (non-Paris) tests.
+
+Qualitative mode (default, needs NO masks): run the three models on every image in data/external/
+and save image | U-Net | DeepLabV3+ | SegFormer figures. Each model uses the training seed with
+the highest validation mIoU.
+
+Annotated mode (optional, --manifest): additionally score the three seeds of every model on
+independently annotated images with the evaluation centre-crop protocol.
+"""
 import argparse
 import json
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import torch
@@ -12,29 +24,66 @@ import config as C
 from check_masks import overlay
 from dataset import IMAGENET_MEAN, IMAGENET_STD, get_transforms
 from evaluate import load_model
+from inference import segment
 from modeling import NAMES
 from provenance import dataset_identity, sha256
+from run_selection import select_best_validation
 from segmentation_metrics import cm_of, metrics
 
+IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".tif", ".tiff")
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--manifest", type=Path, required=True, help="CSV: tile_id,image_path,mask_path,region")
-    ap.add_argument("--runs_dir", type=Path, default=C.ROOT / "runs")
-    ap.add_argument("--data_dir", type=Path, default=C.ROOT / "data")
-    ap.add_argument("--seeds", type=int, nargs=3, default=list(C.TRAIN_SEEDS))
-    ap.add_argument("--in_domain_summary", type=Path, default=C.ROOT / "results" / "final" / "summary.csv")
-    ap.add_argument("--out_dir", type=Path, default=C.ROOT / "results" / "external")
-    a = ap.parse_args()
-    frame = pd.read_csv(a.manifest).fillna("")
-    if not {"tile_id", "image_path", "mask_path", "region"}.issubset(frame.columns):
-        ap.error("Manifest requires tile_id,image_path,mask_path,region")
+
+def list_images(folder):
+    """Images directly inside `folder`; files whose name contains 'mask' are label files and are skipped."""
+    folder = Path(folder)
+    if not folder.is_dir():
+        raise FileNotFoundError(f"No external image folder: {folder}")
+    return sorted(p for p in folder.iterdir()
+                  if p.suffix.lower() in IMAGE_SUFFIXES and "mask" not in p.stem.lower())
+
+
+def qualitative(images, runs_dir, data_dir, out_dir, region=""):
+    """Side-by-side predictions at full image size; no labels and therefore no accuracy claim."""
+    models, selection = {}, {}
+    for name in NAMES:
+        model, ckpt, seed = select_best_validation(runs_dir, name, data_dir)
+        models[name] = model
+        selection[name] = {"seed": seed, "val_mIoU": float(ckpt["val_miou"])}
+    figures = Path(out_dir) / "qualitative"
+    figures.mkdir(parents=True)
+    records = []
+    for path in images:
+        with Image.open(path) as im:
+            rgb = np.array(im.convert("RGB"))
+        fig, axes = plt.subplots(1, 4, figsize=(24, 6.5))
+        axes[0].imshow(rgb)
+        axes[0].set_title(f"{path.name} ({rgb.shape[1]}x{rgb.shape[0]})")
+        shares = {}
+        for ax, (name, model) in zip(axes[1:], models.items()):
+            pred, windows = segment(model, rgb)
+            frac = np.bincount(pred.ravel(), minlength=3) / pred.size * 100
+            shares[name] = {"land": float(frac[0]), "road": float(frac[1]), "building": float(frac[2]), "windows": windows}
+            ax.imshow(overlay(rgb, pred))
+            ax.set_title(f"{NAMES[name]} (seed {selection[name]['seed']})\nroad {frac[1]:.1f}% | building {frac[2]:.1f}%")
+        for ax in axes:
+            ax.axis("off")
+        fig.tight_layout()
+        fig.savefig(figures / f"{path.stem}.png", dpi=70)
+        plt.close(fig)
+        records.append({"image": path.name, "sha256": sha256(path), "predicted_share_pct": shares})
+        print("qualitative:", path.name, flush=True)
+    (figures / "qualitative.json").write_text(json.dumps({
+        "mode": "qualitative: no labels, no accuracy claimed", "region": region or "not documented",
+        "checkpoint_selection": selection, "images": records,
+        "dataset": dataset_identity(data_dir)}, indent=2) + "\n", encoding="utf-8")
+    return selection
+
+
+def run_annotated(a, ap, frame):
     if len(frame) < 5 or frame.tile_id.duplicated().any() or len(set(a.seeds)) != 3:
         ap.error("Require at least five unique annotated images and three distinct seeds")
     if frame.region.astype(str).str.strip().eq("").any() or frame.region.astype(str).str.contains("paris", case=False).any():
         ap.error("Every image needs a documented region outside the Paris training AOI")
-    if a.out_dir.exists() and any(a.out_dir.iterdir()):
-        raise FileExistsError("Use an empty external evaluation directory")
     inside = pd.read_csv(a.in_domain_summary).query("experiment == 'main'").set_index("model")
     in_domain_provenance = json.loads(a.in_domain_summary.with_name("evaluation.json").read_text(encoding="utf-8"))
     if (in_domain_provenance["dataset"] != dataset_identity(a.data_dir)
@@ -62,7 +111,6 @@ def main():
         masks.append(out["mask"].numpy())
         source_files.append({"tile_id": row.tile_id, "region": row.region,
                              "image_sha256": sha256(image_path), "mask_sha256": sha256(mask_path)})
-    a.out_dir.mkdir(parents=True)
     for name in NAMES:
         for seed in a.seeds:
             model, ckpt = load_model(name, a.runs_dir / "main" / name / f"seed_{seed}", a.data_dir)
@@ -93,6 +141,39 @@ def main():
         "note": "Descriptive Hp4 comparison; external label definitions and source selection require human review.",
     }, indent=2) + "\n", encoding="utf-8")
     print(drop.to_string())
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--images_dir", type=Path, default=C.ROOT / "data" / "external",
+                    help="qualitative mode: every image in this folder (default data/external)")
+    ap.add_argument("--region", default="", help="free-text description of the non-Paris region(s), recorded in the output")
+    ap.add_argument("--manifest", type=Path, default=None,
+                    help="optional annotated mode: CSV tile_id,image_path,mask_path,region")
+    ap.add_argument("--runs_dir", type=Path, default=C.ROOT / "runs")
+    ap.add_argument("--data_dir", type=Path, default=C.ROOT / "data")
+    ap.add_argument("--seeds", type=int, nargs=3, default=list(C.TRAIN_SEEDS))
+    ap.add_argument("--in_domain_summary", type=Path, default=C.ROOT / "results" / "final" / "summary.csv")
+    ap.add_argument("--out_dir", type=Path, default=C.ROOT / "results" / "external")
+    a = ap.parse_args()
+    if a.out_dir.exists() and any(a.out_dir.iterdir()):
+        raise FileExistsError("Use an empty external evaluation directory")
+    frame = None
+    if a.manifest is not None:
+        frame = pd.read_csv(a.manifest).fillna("")
+        if not {"tile_id", "image_path", "mask_path", "region"}.issubset(frame.columns):
+            ap.error("Manifest requires tile_id,image_path,mask_path,region")
+        images = [a.manifest.parent / p for p in frame.image_path]
+    else:
+        images = list_images(a.images_dir)
+    if not images:
+        ap.error(f"No images found. Put at least five non-Paris aerial images in {a.images_dir}")
+    if len(images) < 5:
+        print(f"WARNING: the proposal calls for at least five out-of-region images; found {len(images)}.")
+    a.out_dir.mkdir(parents=True, exist_ok=True)
+    qualitative(images, a.runs_dir, a.data_dir, a.out_dir, a.region)
+    if frame is not None:
+        run_annotated(a, ap, frame)
 
 
 if __name__ == "__main__":

@@ -32,14 +32,21 @@ class SpatialTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify_separation([a, b], 30)
 
-    def test_random_ablation_preserves_test_and_sample_sizes(self):
+    def test_random_ablation_is_fully_random_70_15_15_of_block_split_tiles(self):
         reference, _ = spatial_split(grid())
         ablation = random_ablation(grid(), reference)
-        for split in ("train", "val", "test"):
-            self.assertEqual(sum(r["split"] == split for r in reference),
-                             sum(r["split"] == split for r in ablation))
-        self.assertEqual({r["tile_id"] for r in reference if r["split"] == "test"},
-                         {r["tile_id"] for r in ablation if r["split"] == "test"})
+        pool = {r["tile_id"] for r in reference if r["split"] in ("train", "val", "test")}
+        used = [r for r in ablation if r["split"] in ("train", "val", "test")]
+        self.assertEqual(pool, {r["tile_id"] for r in used})  # same tiles as the block split
+        n = len(pool)
+        counts = {s: sum(r["split"] == s for r in used) for s in ("train", "val", "test")}
+        self.assertEqual(counts["train"], round(0.70 * n))
+        self.assertEqual(counts["val"], round(0.15 * n))
+        self.assertEqual(counts["test"], n - counts["train"] - counts["val"])
+        # its own random test set, not the spatial one
+        self.assertNotEqual({r["tile_id"] for r in reference if r["split"] == "test"},
+                            {r["tile_id"] for r in ablation if r["split"] == "test"})
+        self.assertEqual(ablation, random_ablation(grid(), reference))  # seed 42 reproducible
         with self.assertRaises(ValueError):
             verify_separation(ablation, 30)
 

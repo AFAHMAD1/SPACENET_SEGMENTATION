@@ -41,10 +41,17 @@ def summarize(cm):
                  for prefix in ("IoU", "Dice", "Precision", "Recall")) + (m["pixel_acc"],)
 
 
-def paired_bootstrap(a, b, n_bootstrap=1000, seed=42):
-    """Inputs: (seeds, common_test_tiles, 3, 3); differences are a minus b."""
+def paired_bootstrap(a, b, n_bootstrap=1000, seed=42, paired=True):
+    """Inputs: (seeds, test_tiles, 3, 3); differences are a minus b.
+
+    paired=True: a and b are scored on the SAME test tiles, so both use identical resampled
+    tile indices. paired=False: a and b have DIFFERENT test sets (for example the random-split
+    ablation against the block split), so each side is resampled independently over its own
+    tiles; this design is not paired and its intervals are wider.
+    """
     a, b = np.asarray(a), np.asarray(b)
-    if a.shape != b.shape or a.ndim != 4 or a.shape[-2:] != (3, 3) or a.shape[1] == 0:
+    shapes_ok = a.ndim == 4 and b.ndim == 4 and a.shape[-2:] == (3, 3) and b.shape[-2:] == (3, 3)
+    if not shapes_ok or a.shape[1] == 0 or b.shape[1] == 0 or (paired and a.shape != b.shape):
         raise ValueError("Require aligned seed x tile x 3 x 3 confusion matrices")
     if n_bootstrap < 1:
         raise ValueError("n_bootstrap must be positive")
@@ -53,8 +60,9 @@ def paired_bootstrap(a, b, n_bootstrap=1000, seed=42):
     samples = {k: [] for k in ma}
     rng = np.random.default_rng(seed)
     for _ in range(n_bootstrap):
-        idx = rng.integers(0, a.shape[1], size=a.shape[1])
-        aa, bb = metrics(a[:, idx].sum(axis=1)), metrics(b[:, idx].sum(axis=1))
+        idx_a = rng.integers(0, a.shape[1], size=a.shape[1])
+        idx_b = idx_a if paired else rng.integers(0, b.shape[1], size=b.shape[1])
+        aa, bb = metrics(a[:, idx_a].sum(axis=1)), metrics(b[:, idx_b].sum(axis=1))
         for key in samples:
             samples[key].append(float(np.nanmean(aa[key] - bb[key])))
     rows = []
@@ -63,5 +71,6 @@ def paired_bootstrap(a, b, n_bootstrap=1000, seed=42):
         finite = values[np.isfinite(values)]
         low, high = np.percentile(finite, [2.5, 97.5]) if len(finite) else (np.nan, np.nan)
         rows.append({"metric": key, "delta": delta[key], "ci95_low": float(low), "ci95_high": float(high),
-                     "significant": bool(low > 0 or high < 0), "finite_resamples": len(finite)})
+                     "significant": bool(low > 0 or high < 0), "finite_resamples": len(finite),
+                     "design": "paired" if paired else "independent"})
     return rows

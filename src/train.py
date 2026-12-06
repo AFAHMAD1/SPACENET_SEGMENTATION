@@ -1,5 +1,6 @@
 import argparse
 import csv
+import importlib.metadata
 import json
 import platform
 import subprocess
@@ -15,9 +16,9 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, Subset
 
 import config as C
-from dataset import SpaceNetDataset
+from dataset import SpaceNetDataset, worker_init_fn
 from modeling import NAMES, build_model
-from provenance import dataset_identity
+from provenance import dataset_identity, run_prefix
 
 NUM_CLASSES = 3
 
@@ -70,7 +71,30 @@ def evaluate(model, loader, loss_fn, device):
     return total / n, metrics_from_cm(cm)
 
 
-def main():
+def environment_snapshot():
+    """pip freeze output; never fatal (some environments have no pip)."""
+    try:
+        frozen = subprocess.run([sys.executable, "-m", "pip", "freeze"], capture_output=True, text=True,
+                                check=True, timeout=120)
+        return frozen.stdout
+    except (subprocess.SubprocessError, OSError) as error:
+        names = sorted(f"{d.metadata['Name']}=={d.version}" for d in importlib.metadata.distributions()
+                       if d.metadata["Name"])
+        header = f"# pip freeze unavailable ({type(error).__name__}); installed distributions from importlib.metadata:"
+        return "\n".join([header, *names]) + "\n"
+
+
+def make_train_loader(train_ds, batch_size, num_workers, seed, pin_memory=False):
+    """Shuffled training loader. Each worker, in each epoch, reseeds the augmentation from
+    torch.initial_seed() (= a base seed drawn from the seeded generator + worker id), so workers
+    never repeat each other's augmentations and the same --seed reproduces the same batches."""
+    g = torch.Generator().manual_seed(seed)
+    return DataLoader(train_ds, batch_size, shuffle=True, drop_last=True, num_workers=num_workers,
+                      generator=g, pin_memory=pin_memory, worker_init_fn=worker_init_fn,
+                      persistent_workers=False)
+
+
+def make_parser():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, choices=list(NAMES))
     ap.add_argument("--encoder_weights", choices=("imagenet", "none"), default="imagenet")
@@ -86,6 +110,11 @@ def main():
     ap.add_argument("--patience", type=int, default=10)
     ap.add_argument("--num_workers", type=int, default=0)
     ap.add_argument("--seed", type=int, default=C.SEED)
+    return ap
+
+
+def main():
+    ap = make_parser()
     a = ap.parse_args()
     if not 1 <= a.epochs <= C.MAX_EPOCHS or a.batch_size < 2 or a.patience < 1 or a.num_workers < 0:
         ap.error("Use 1..100 epochs, batch_size >=2, patience >=1, num_workers >=0")
@@ -110,22 +139,20 @@ def main():
         raise FileExistsError(f"Refusing to overwrite an existing run: {out}")
     (out / "models").mkdir(parents=True, exist_ok=True)
     (out / "results").mkdir(parents=True, exist_ok=True)
-    ckpt, log_path = out / "models" / f"{a.model}_best.pth", out / "results" / f"{a.model}_log.csv"
+    prefix = run_prefix(a.experiment, a.model, a.seed)
+    ckpt, log_path = out / "models" / f"{prefix}_best.pth", out / "results" / f"{prefix}_log.csv"
     metadata = {"arguments": vars(a), "dataset": identity, "python": platform.python_version(),
                 "torch": torch.__version__, "device": str(device), "smoke_test": a.limit is not None}
     (out / "run.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
-    frozen = subprocess.run([sys.executable, "-m", "pip", "freeze"], capture_output=True, text=True, check=True)
-    (out / "environment.txt").write_text(frozen.stdout, encoding="utf-8")
+    (out / "environment.txt").write_text(environment_snapshot(), encoding="utf-8")
 
     train_ds, val_ds = SpaceNetDataset("train", data_dir=a.data_dir, seed=a.seed), SpaceNetDataset("val", data_dir=a.data_dir, seed=a.seed)
     if a.limit:
         train_ds, val_ds = Subset(train_ds, range(min(a.limit, len(train_ds)))), Subset(val_ds, range(min(a.limit, len(val_ds))))
-    g = torch.Generator().manual_seed(a.seed)
     if len(train_ds) < 2:
         raise ValueError("Training requires at least two tiles for BatchNorm")
-    batch_size = min(a.batch_size, len(train_ds))
-    train_dl = DataLoader(train_ds, batch_size, shuffle=True, drop_last=True, num_workers=a.num_workers,
-                          generator=g, pin_memory=device.type == "cuda")
+    train_dl = make_train_loader(train_ds, min(a.batch_size, len(train_ds)), a.num_workers, a.seed,
+                                 pin_memory=device.type == "cuda")
     val_dl = DataLoader(val_ds, a.batch_size, shuffle=False, num_workers=a.num_workers)
 
     model = build_model(a.model, None if a.encoder_weights == "none" else a.encoder_weights).to(device)

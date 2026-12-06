@@ -8,21 +8,22 @@ from PIL import Image
 
 import config as C
 from check_masks import overlay
-from evaluate import load_model
 from inference import SIZE, segment
 from modeling import NAMES
+from run_selection import select_best_validation
 from segmentation_metrics import cm_of, metrics
 
 
 class DemoRuntime:
-    def __init__(self, data_dir=C.ROOT / "data", runs_dir=C.ROOT / "runs", seed=C.SEED):
-        self.data_dir, self.seed = Path(data_dir), seed
-        self.models = {}
+    """Loads, per architecture, the main-experiment seed with the highest validation mIoU."""
+
+    def __init__(self, data_dir=C.ROOT / "data", runs_dir=C.ROOT / "runs"):
+        self.data_dir = Path(data_dir)
+        self.models, self.selection = {}, {}
         for name in NAMES:
-            model, ckpt = load_model(name, Path(runs_dir) / "main" / name / f"seed_{seed}", self.data_dir)
-            if ckpt["experiment"] != "main" or ckpt["seed"] != seed:
-                raise ValueError("Demo requires main-experiment checkpoints for the requested seed")
+            model, ckpt, seed = select_best_validation(runs_dir, name, self.data_dir)
             self.models[name] = model
+            self.selection[name] = {"seed": seed, "val_mIoU": float(ckpt["val_miou"])}
         self.test_ids = sorted(pd.read_csv(self.data_dir / "splits.csv").query("split == 'test'").tile_id)
 
     def predict(self, image, gt=None):
@@ -32,10 +33,12 @@ class DemoRuntime:
             pred, windows = segment(model, image)
             elapsed = 1000 * (time.perf_counter() - start)
             fraction = np.bincount(pred.ravel(), minlength=3) / pred.size * 100
+            chosen = self.selection[name]
             text = (f"**{NAMES[name]}**  \nRoad {fraction[1]:.1f}% | building {fraction[2]:.1f}% | land {fraction[0]:.1f}%"
-                    f"  \n{elapsed:.0f} ms on CPU, {windows} window(s)")
+                    f"  \n{elapsed:.0f} ms on CPU, {windows} window(s)"
+                    f"  \nSeed {chosen['seed']} (best validation mIoU {chosen['val_mIoU']:.3f})")
             if gt is not None:
-                text += f"  \nmIoU: {float(metrics(cm_of(pred, gt))['mIoU']):.3f}"
+                text += f"  \nmIoU on this tile: {float(metrics(cm_of(pred, gt))['mIoU']):.3f}"
             overlays.append(overlay(image, pred))
             stats.append(text)
         return overlays, stats

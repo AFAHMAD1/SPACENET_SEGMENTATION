@@ -51,7 +51,8 @@ def prepare(data_dir, method="spatial", reference_dir=None,
             raise ValueError("Random ablation and spatial reference must use the same raw tile population")
         assignments = random_ablation(eligible, reference, C.SEED)
         report = {"seed": C.SEED, "reference_manifest_sha256": sha256(reference_dir / "manifest.json"),
-                  "fixed_test_set": True, "counts": dict(Counter(r["split"] for r in assignments))}
+                  "design": "fully random 70/15/15 split of the block split's tiles; own random test set",
+                  "counts": dict(Counter(r["split"] for r in assignments))}
     active = [r for r in assignments if r["split"] in ("train", "val", "test")]
     if len(active) < 500:
         raise ValueError(f"Only {len(active)} tiles remain: proposal requires >=500; inspect blocks before training")

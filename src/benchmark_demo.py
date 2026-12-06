@@ -14,17 +14,17 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--data_dir", type=Path, default=C.ROOT / "data")
     ap.add_argument("--runs_dir", type=Path, default=C.ROOT / "runs")
-    ap.add_argument("--seed", type=int, default=C.SEED)
     ap.add_argument("--tiles", type=int, default=10)
     ap.add_argument("--out", type=Path, default=C.ROOT / "results" / "final" / "demo_benchmark.json")
     a = ap.parse_args()
     if a.tiles < 1:
         ap.error("--tiles must be positive")
-    runtime = DemoRuntime(a.data_dir, a.runs_dir, a.seed)
+    runtime = DemoRuntime(a.data_dir, a.runs_dir)  # best-validation seed per model
     runtime.run_tile(runtime.test_ids[0])  # warm-up
     timings = [{"tile_id": tid, "seconds": runtime.run_tile(tid)[-1]} for tid in runtime.test_ids[:a.tiles]]
     report = {"device": "cpu", "cpu": platform.processor(), "torch_threads": torch.get_num_threads(),
-              "seed": a.seed, "includes": "file reads, crop, three models, overlays and metric texts",
+              "checkpoint_selection": runtime.selection,
+              "includes": "file reads, crop, three models, overlays and metric texts",
               "excludes": "model loading, browser rendering and network transfer",
               "warmup_calls": 1, "timings": timings,
               "mean_seconds": sum(r["seconds"] for r in timings) / len(timings),

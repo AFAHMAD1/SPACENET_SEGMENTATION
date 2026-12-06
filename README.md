@@ -89,12 +89,15 @@ empty --out_dir. A manifest is published only after successful image/mask
 generation. Deleting or regenerating splits independently of the fitted stretch
 is intentionally disabled.
 
-The random-split ablation retains the SAME spatial test tiles, matches train
-and validation counts, and randomly reassigns the remaining eligible tiles
-(including buffer tiles). It may introduce neighbours of the test set. Its
-stretch is refitted on its own training tiles. This holds the test benchmark
-constant for paired comparison; it is not a second independently random test
-set. The sampling frame and fitted stretch change as consequences of the split.
+The random-split ablation (Hp2) takes exactly the tiles used by the block split
+and re-splits them fully at random 70/15/15 (seed 42). Its stretch is fitted on
+its own training tiles and it is evaluated on its own random test set, so the
+reported number is the optimistic score a random split would give. It is
+compared with block-split U-Net using an independent (unpaired) tile bootstrap.
+
+`python src/split_options.py --reference_dir data` writes a report-only table of
+alternative block sizes (tiles per split, buffer losses, class shares, minimum
+cross-split distances) to results/split_options.csv; it does not change the split.
 
 ## Train: nine main runs and three ablations
 
@@ -118,8 +121,8 @@ seeds: scratch encoder, CE-only loss, and random spatial allocation. Total:
 runs/<main|scratch|ce_only|random_split>/<model>/seed_<seed>/
   run.json
   environment.txt
-  models/<model>_best.pth
-  results/<model>_log.csv
+  models/<experiment>_<model>_seed<N>_best.pth
+  results/<experiment>_<model>_seed<N>_log.csv
 ```
 
 For a short plumbing check (not a scientific result):
@@ -131,7 +134,8 @@ python src/train.py --model unet --limit 4 --batch_size 2 --epochs 1 --out_dir r
 Smoke checkpoints are marked and rejected by final evaluation and the demo.
 For Kaggle, package both prepared datasets with
 `python src/package_kaggle.py`, upload kaggle_upload/spacenet_data.bin, and use
-notebooks/03_train_kaggle.ipynb with GPU and internet enabled.
+notebooks/03_train_kaggle.ipynb with GPU and internet enabled. The notebook keeps
+Kaggle's preinstalled torch/torchvision and pip-installs only missing packages.
 
 ## Evaluate and review
 
@@ -144,7 +148,12 @@ python src/benchmark_demo.py
 
 results/final contains per-run metrics, seed means and sample standard deviations,
 training curves, confusion matrices, per-tile matrices, and paired 1,000-resample
-tile-bootstrap differences with 95% percentile CIs for all reported metrics.
+tile-bootstrap differences with 95% percentile CIs for all reported metrics
+(unpaired for the random-split ablation, whose test set differs), and training
+time per run (sum of epoch_time_s) in per_run.csv and metrics.md.
+results/final/hyperparameters.md (also committed as results/hyperparameters.md)
+lists every training setting: loss, optimizer, schedule, batch size, epochs,
+early stopping, activations, encoders, pretraining, augmentation, seeds and AMP.
 CIs excluding zero indicate a difference under this test; otherwise no
 significant difference is established. That does not prove equivalence.
 Pixel accuracy is reported but can be misleading because land dominates.
@@ -156,18 +165,23 @@ callback after warm-up, including reads and overlays but excluding model loading
 browser rendering and network transfer. The under-ten-second goal must be measured
 on the target machine; it is not guaranteed by the implementation.
 
-For Hp4, provide at least five independently labelled non-Paris images using
-the same resolution and class definitions. Create a CSV with columns
-tile_id,image_path,mask_path,region; paths are relative to the CSV. Images and
-aligned single-channel masks must be at least 512 x 512. Classes are 0/1/2/255.
+For Hp4, put at least five non-Paris aerial images (about 0.3 m/pixel) in
+data/external/. No masks are needed:
 
 ```powershell
-python src/evaluate_external.py --manifest data/external/manifest.csv
+python src/evaluate_external.py --region "e.g. Lyon and Madrid, Google satellite"
 ```
 
-This evaluates the same three seeds, uses the same centre-crop preprocessing,
-saves mean/SD and descriptive in-domain versus external mIoU drops. It does not
-claim Hp4 is supported without the observations and a review of label comparability.
+For every image this saves results/external/qualitative/<image>.png with four
+panels (image | U-Net | DeepLabV3+ | SegFormer), full size with sliding windows,
+using for each model the seed with the highest validation mIoU. This is a
+qualitative test; no accuracy is claimed.
+
+Optional annotated mode: if you also have labelled masks, pass a CSV with
+tile_id,image_path,mask_path,region (paths relative to the CSV, images and masks
+>=512 x 512, classes 0/1/2/255) via --manifest. That additionally scores all three
+seeds with the centre-crop protocol and reports descriptive in-domain versus
+external mIoU drops.
 Also compare final findings with SpaceNet literature in the course report.
 
 ## Demo
@@ -176,9 +190,10 @@ Also compare final findings with SpaceNet literature in the course report.
 python app.py
 ```
 
-Open http://127.0.0.1:7860. By default the demo loads main/seed_42 checkpoints for
-all three architectures, never the checkpoint with the best TEST score.
-SPACENET_DATA_DIR, SPACENET_RUNS_DIR and SPACENET_SEED override the locations/seed.
+Open http://127.0.0.1:7860. For each architecture the demo loads the main-experiment
+seed with the highest VALIDATION mIoU stored in its checkpoint (ties: lowest seed);
+test scores are never consulted. SPACENET_DATA_DIR and SPACENET_RUNS_DIR override
+the locations.
 Dataset/checkpoint provenance must match. Uploads use overlapping windows at full
 resolution; the test-tile view uses the evaluation centre crop.
 
