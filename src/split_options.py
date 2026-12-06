@@ -101,6 +101,9 @@ def main():
     ap.add_argument("--sizes", type=float, nargs="+", default=[400, 500, 600, 750, 1000])
     ap.add_argument("--buffer_m", type=float, default=C.SPLIT_BUFFER_M)
     ap.add_argument("--trials", type=int, default=2000)
+    ap.add_argument("--layouts", nargs="+", choices=("scattered", "compact"), default=["scattered"])
+    ap.add_argument("--buffer_rule", choices=("two_sided", "one_sided"), default="two_sided")
+    ap.add_argument("--tag", default=None, help="output file prefix (default: mode)")
     ap.add_argument("--out_dir", type=Path, default=C.ROOT / "results" / "split_options")
     a = ap.parse_args()
     eligible = pd.read_csv(a.reference_dir / "split_assignments.csv")
@@ -114,26 +117,38 @@ def main():
         counts = class_counts([r["tile_id"] for r in eligible], [a.reference_dir / "masks", Path(scratch) / "masks"])
     a.out_dir.mkdir(parents=True, exist_ok=True)
     table = []
-    for size in a.sizes:
+    tag = a.tag or a.mode
+    plan = [(size, None) for size in a.sizes] if a.mode == "bands" else \
+        [(size, layout) for layout in a.layouts for size in a.sizes]
+    for size, layout in plan:
         if a.mode == "bands":
             rows, report = spatial_split([dict(r) for r in eligible], size, a.buffer_m, C.SEED)
             extra = {"axis": report["axis"]}
             title = f"Band assignment, {size:g} m blocks"
         else:
-            rows, report = stratified_split([dict(r) for r in eligible], counts, size, a.buffer_m,
-                                            C.SEED, n_trials=a.trials)
-            extra = {"valid_trials": report["valid_trials"], "best_trial": report["best_trial"],
+            try:
+                rows, report = stratified_split([dict(r) for r in eligible], counts, size, a.buffer_m,
+                                                C.SEED, n_trials=a.trials, layout=layout,
+                                                buffer_rule=a.buffer_rule)
+            except ValueError as error:
+                print(error, flush=True)
+                table.append({"block_m": int(size), "layout": layout, "buffer_rule": a.buffer_rule,
+                              "valid_trials": 0})
+                continue
+            extra = {"layout": layout, "buffer_rule": a.buffer_rule,
+                     "valid_trials": report["valid_trials"], "best_trial": report["best_trial"],
                      "score": round(report["score"], 2), "size_term": round(report["size_term"], 2),
                      "class_term": round(report["class_term"], 2)}
-            title = (f"Stratified block assignment, {size:g} m blocks (best of {a.trials}, "
-                     f"score {report['score']:.2f})")
+            title = (f"Stratified {layout}, {a.buffer_rule.replace('_', '-')} buffer, {size:g} m blocks "
+                     f"(best of {report['valid_trials']} valid / {a.trials}, score {report['score']:.2f})")
         row = describe(rows, counts, size, extra)
         table.append(row)
-        draw_map(rows, size, row, title, a.out_dir / f"{a.mode}_{int(size)}m.png")
-        pd.DataFrame(rows).to_csv(a.out_dir / f"{a.mode}_{int(size)}m_assignments.csv", index=False)
-        print(f"block {size:g} m done", flush=True)
+        name = f"{tag}_{int(size)}m" if layout is None else f"{tag}_{layout}_{int(size)}m"
+        draw_map(rows, size, row, title, a.out_dir / f"{name}.png")
+        pd.DataFrame(rows).to_csv(a.out_dir / f"{name}_assignments.csv", index=False)
+        print(f"{name} done", flush=True)
     frame = pd.DataFrame(table)
-    frame.to_csv(a.out_dir / f"{a.mode}.csv", index=False)
+    frame.to_csv(a.out_dir / f"{tag}.csv", index=False)
     print(frame.to_string(index=False))
 
 

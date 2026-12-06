@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from experiments import matrix
 import numpy as np
 
-from spatial_split import distance, label_score, random_ablation, spatial_split, stratified_split, verify_separation
+from spatial_split import apply_buffer, distance, label_score, random_ablation, spatial_split, stratified_split, verify_separation
 
 
 def grid():
@@ -75,6 +75,32 @@ class SpatialTests(unittest.TestCase):
         self.assertLessEqual(report["score"], fewer["score"])
         with self.assertRaises(ValueError):
             stratified_split(rows, counts, 1000, n_trials=20, min_tiles=601)
+
+    def test_one_sided_buffer_removes_train_before_val_before_test(self):
+        # a chain of touching tiles: train - val - test - train
+        close = np.array([[0, 1], [1, 2], [2, 3]])
+        self.assertEqual(apply_buffer(np.array([0, 1, 2, 0]), close, "one_sided").tolist(), [-1, -1, 2, -1])
+        self.assertEqual(apply_buffer(np.array([0, 1, 2, 0]), close, "two_sided").tolist(), [-1, -1, -1, -1])
+        self.assertEqual(apply_buffer(np.array([1, 1, 2, 2]), close, "one_sided").tolist(), [1, -1, 2, 2])
+
+    def test_compact_one_sided_search_keeps_more_tiles_and_whole_blocks(self):
+        rows = grid()
+        rng = np.random.default_rng(0)
+        counts = {r["tile_id"]: rng.integers(1, 1000, 3) for r in rows}
+        kept = {}
+        for layout in ("scattered", "compact"):
+            result, report = stratified_split(rows, counts, 600, n_trials=40, min_tiles=300,
+                                              layout=layout, buffer_rule="one_sided")
+            self.assertGreater(verify_separation(result, 30), 30)
+            blocks = {}
+            for r in result:
+                blocks.setdefault(r["block_id"], set()).add(r["assigned_split"])
+            self.assertTrue(all(len(v) == 1 for v in blocks.values()))
+            # one-sided: a removed tile is never a test tile
+            self.assertFalse(any(r["split"] == "buffer" and r["assigned_split"] == "test" for r in result))
+            kept[layout] = sum(r["split"] != "buffer" for r in result)
+            self.assertEqual(report["layout"], layout)
+        self.assertGreater(kept["compact"], kept["scattered"])
 
     def test_rejects_missing_blocks_duplicate_ids_and_bad_coordinates(self):
         with self.assertRaises(ValueError):
