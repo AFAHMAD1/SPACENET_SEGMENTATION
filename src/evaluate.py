@@ -19,7 +19,7 @@ from dataset import IMAGENET_MEAN, IMAGENET_STD, SpaceNetDataset
 from experiments import matrix
 from modeling import NAMES, build_model
 from hyperparameters import write_hyperparameters
-from provenance import checkpoint_path, dataset_identity, log_path
+from provenance import checkpoint_path, dataset_identity, log_path, verify_files
 from segmentation_metrics import CLASSES, cm_of, metrics, paired_bootstrap, summarize
 
 MEAN, STD = np.array(IMAGENET_MEAN), np.array(IMAGENET_STD)
@@ -178,10 +178,15 @@ def main():
     if a.out_dir.exists() and any(a.out_dir.iterdir()):
         raise FileExistsError("Use an empty evaluation output directory to preserve reports and human reviews")
     main_id, random_id = dataset_identity(a.data_dir), dataset_identity(a.random_data_dir)
+    for folder in (a.data_dir, a.random_data_dir):  # every image and mask hash must match its manifest
+        print(f"verified {verify_files(folder, full=True)} image/mask hashes in {folder}")
     if main_id["method"] != "spatial" or random_id["method"] != "random":
         raise ValueError("Expected spatial main dataset and random ablation dataset")
     random_manifest = json.loads((a.random_data_dir / "manifest.json").read_text(encoding="utf-8"))
-    if random_manifest["split_report"]["reference_manifest_sha256"] != main_id["manifest_sha256"]:
+    main_manifest = json.loads((a.data_dir / "manifest.json").read_text(encoding="utf-8"))
+    # A sealed spatial manifest is also known by its hash before checksums were added.
+    main_hashes = {main_id["manifest_sha256"], main_manifest.get("checksums_sealed", {}).get("manifest_sha256_before")}
+    if random_manifest["split_report"]["reference_manifest_sha256"] not in main_hashes:
         raise ValueError("Random ablation references a different spatial dataset")
     datasets = {"main": SpaceNetDataset("test", data_dir=a.data_dir),
                 "random_split": SpaceNetDataset("test", data_dir=a.random_data_dir)}

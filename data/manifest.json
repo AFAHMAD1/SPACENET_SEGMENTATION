@@ -1,4 +1,4500 @@
 {
+  "checksums": {
+    "images": {
+      "AOI_3_Paris_img1000": [
+        880793,
+        "a92363853342a65446d704a674dba092a3c5dfa8e0b3f9650441516cbd83170e"
+      ],
+      "AOI_3_Paris_img1003": [
+        855721,
+        "09e6103dca94627b739fbcce76f35d6ce7c04600e9a0615c19643e382bca425b"
+      ],
+      "AOI_3_Paris_img1007": [
+        887603,
+        "fbad4c2344fcba2a32bd561f1ade6810aae771350179f22624d7560748c4db18"
+      ],
+      "AOI_3_Paris_img1008": [
+        812707,
+        "5d741f6b703bfbe5d3bb5fcdb6b93d860b418903da5f56c792642611859576ed"
+      ],
+      "AOI_3_Paris_img101": [
+        845307,
+        "96a9279d7637e711a68d14cf1b86fb297751b5d35ab34d60fb721610666cddaf"
+      ],
+      "AOI_3_Paris_img1011": [
+        858656,
+        "579d718bc8c182ae9c66f89f1fd688f394ee3144900b4e86d2eaba6c93725b65"
+      ],
+      "AOI_3_Paris_img1012": [
+        810146,
+        "efab192475c5e14bf5b6e000de01c2ca6a26af858447181f2dad3f1d480cb8cb"
+      ],
+      "AOI_3_Paris_img1016": [
+        812490,
+        "33882e08bad20c6f98bd66ecc309f440452a21102b997facf1adbf4db8acc925"
+      ],
+      "AOI_3_Paris_img102": [
+        860028,
+        "2ee874a179902281415a8fa4dae0879a118da995fe6aecd40bc09d63f251b1f9"
+      ],
+      "AOI_3_Paris_img1021": [
+        745804,
+        "0867c2421d82b15c9aeb4159741c0af2ee6229553127a2f04a4bfcc696583654"
+      ],
+      "AOI_3_Paris_img1022": [
+        741577,
+        "5c50d49e2e53f459c76d98ebb1cac09039f43b9d084498603a1c63ad5e44bc3e"
+      ],
+      "AOI_3_Paris_img1029": [
+        785066,
+        "30736f01b246cf3df0bfb3d9b41e7373466320969831eb4a9666a1fac675ebdf"
+      ],
+      "AOI_3_Paris_img1030": [
+        762374,
+        "450ed24caa92ec8ebd689d47c0b711b91d9b63c8fb5f5e4c3f5e62b54b5ab173"
+      ],
+      "AOI_3_Paris_img1032": [
+        765126,
+        "e6b163a1a24f298b6f26e4e15533ac2d0facb2d3445513c2e94e591bfe49a50a"
+      ],
+      "AOI_3_Paris_img1034": [
+        782923,
+        "ad6c4a3cf5ec36cca81e9552cd24d6a5bcdac319e75ab946f24537ebbedaf522"
+      ],
+      "AOI_3_Paris_img1035": [
+        795187,
+        "78bc77d91296a37ac23ed7d6fa8f0f4f2966f0e594d22033b5af597f9145cad0"
+      ],
+      "AOI_3_Paris_img1036": [
+        777433,
+        "afc0efac00c54bee005b9cb357902d98e4bb521b22542df4b27403cf5960bebd"
+      ],
+      "AOI_3_Paris_img1038": [
+        792327,
+        "ca6433a1a0529b1027712131022a51239258ef13397ca30486d18c1addc78fea"
+      ],
+      "AOI_3_Paris_img1041": [
+        874583,
+        "a6d69d1dd1225d8d76a26a3ef90049899442bb4c618004d6b5e2f60ed73e600b"
+      ],
+      "AOI_3_Paris_img1045": [
+        874158,
+        "c8d4414addc6172e44bad281318e0699e619acd4288d77e8b34f0af6ec743a98"
+      ],
+      "AOI_3_Paris_img1059": [
+        855914,
+        "4c74ba95f2edc2f7f1121aeb77606a2a1c741f18298a520d7bc00c6484ca7907"
+      ],
+      "AOI_3_Paris_img1060": [
+        848320,
+        "8f4943826c09725612c7c426b4a3e47ef8e98df84b0b1eedd61db9836717305d"
+      ],
+      "AOI_3_Paris_img1062": [
+        776005,
+        "2118cc63daf32e5725c0885672374d9b404a1e63e200a4a0217925eec5d41d12"
+      ],
+      "AOI_3_Paris_img1063": [
+        739942,
+        "689d36c7cbef185c59e0093ed9b02fb2f5e33b8f2e92f8c51b374153a4725115"
+      ],
+      "AOI_3_Paris_img1064": [
+        736045,
+        "5de16d14aa1f22b9cb5b46a529b3020a08c17f9873f6dd6ec7aacd4dff238f92"
+      ],
+      "AOI_3_Paris_img107": [
+        546317,
+        "5d49994f635a43c2b4529f2c3ca0504f30e45fcd4b274b296ebda0a0abff36a7"
+      ],
+      "AOI_3_Paris_img1071": [
+        730969,
+        "9e70504edd7e588fbb90a401fae0eb8078704fc29e93b95fce7717917069ea1a"
+      ],
+      "AOI_3_Paris_img1072": [
+        722655,
+        "a7132e9a1e1a119eabb84f12dd5b39f19b954661b0ff5fa03d4af0987f36b85a"
+      ],
+      "AOI_3_Paris_img1076": [
+        750263,
+        "5cb1fd0583cd4b192aa5552ee90d01d43ccb0a2e35d047a83d725524d0ba5bf1"
+      ],
+      "AOI_3_Paris_img1078": [
+        745220,
+        "fa0bbe3247db7c369a568ddb6fb23d715c78551b9e328498b5aa5235fddfc859"
+      ],
+      "AOI_3_Paris_img1079": [
+        762474,
+        "a3cf1c681a1d86cb789bb8f78c19b18132b82a98ab0d5c1a604aec279f8bd3d5"
+      ],
+      "AOI_3_Paris_img1089": [
+        851879,
+        "414dd576831822d2ab75d2b238d777fe13b30d9fecb98eafd663150cb931cdba"
+      ],
+      "AOI_3_Paris_img109": [
+        496284,
+        "8fcab76e8999d210f4229c641287ab881df939d31c2ee1d42e953ddf01d6ebb4"
+      ],
+      "AOI_3_Paris_img1090": [
+        874718,
+        "906be4cd54b64d3030b5daec64b03abbd2b0b471805e6ba8d89c38a26f9d3801"
+      ],
+      "AOI_3_Paris_img1103": [
+        842557,
+        "96135b054e690b2e07722910ba316dfac200899ecafa5958b8dc8d50bbbd1897"
+      ],
+      "AOI_3_Paris_img1104": [
+        814848,
+        "0ade4ddcdb7815fc8afd18be95bee2732622aaf7f0603108d4016476eca5e89a"
+      ],
+      "AOI_3_Paris_img1105": [
+        740405,
+        "fe47c064b32df41021d52f522123c636872a1e8559c51b583580b11caaea016a"
+      ],
+      "AOI_3_Paris_img1108": [
+        740303,
+        "ced130481339eddba6dd1ae78a83c376ce9bac6589188d392dc7caf83e209674"
+      ],
+      "AOI_3_Paris_img1120": [
+        746938,
+        "31d6d1dcc581bf9a98f645e6c35a6ff9303659cb7fbfd610cc8f78c1870dec60"
+      ],
+      "AOI_3_Paris_img1122": [
+        715803,
+        "cf4389529a7050649ab09197c0f49d6ebfb5aabc8f335adf200681dc69d224b3"
+      ],
+      "AOI_3_Paris_img1123": [
+        739976,
+        "432f3819043bb5d5638b125d81d7b0acd0b35ab934fbaab475607f761727c4e4"
+      ],
+      "AOI_3_Paris_img1124": [
+        794022,
+        "72f637db1d3ee6949d4d2a6aef209df045e323cda440cbbac62abac457352029"
+      ],
+      "AOI_3_Paris_img1129": [
+        844688,
+        "6fc18aac9d38445f37a056a975bc7396ce86af82a07cc808aef703889bb968d8"
+      ],
+      "AOI_3_Paris_img113": [
+        848490,
+        "98933b631f1c59d56dbfe4d47b3dc5d5caf00db144682e4b78751f483205bee4"
+      ],
+      "AOI_3_Paris_img1130": [
+        828179,
+        "3cbad79c58864a912362a6990f4082588966b7593e133ba7f2b7697e7c9bf877"
+      ],
+      "AOI_3_Paris_img1135": [
+        872596,
+        "866c231e43bbdb5e34a6bf8963b0d15cf85a67e7bb50f305b172557e29551a16"
+      ],
+      "AOI_3_Paris_img1146": [
+        866295,
+        "4de014403a5c152f86b7ae180d1663e51d80679fd08781d80455f3702f85726a"
+      ],
+      "AOI_3_Paris_img1147": [
+        827826,
+        "0fe787a50bd7ae7d61de32f71a9232ee25f1bf827218bb7ba7ceeaed9a8ba6de"
+      ],
+      "AOI_3_Paris_img1149": [
+        801184,
+        "3efc7a81c8f9edd42809468672f16bb55a932d02337644ae045515835351e91c"
+      ],
+      "AOI_3_Paris_img1150": [
+        765547,
+        "6056012502633680b3d9a7c26c3bca32d47134e2bebe17f2691ef8ba6881e400"
+      ],
+      "AOI_3_Paris_img1152": [
+        729460,
+        "05206bb444baec53de79cab235d35967d2ecdf9f75401956f9fb6de8ab83ae3f"
+      ],
+      "AOI_3_Paris_img1153": [
+        736835,
+        "3e951775696ebf514bb0ab53de8a95b4d8d516e913a6b7f4d7c8e7808d9b4f6a"
+      ],
+      "AOI_3_Paris_img1154": [
+        722571,
+        "3c250c822b9358401d6265074b808bc8ddd183ca29bb89543c2d4028bbacd18a"
+      ],
+      "AOI_3_Paris_img1155": [
+        737152,
+        "e4c79d60eaf9895cff23efb22ebd4b24e7b65703048d4d904dec1993844d61d7"
+      ],
+      "AOI_3_Paris_img1156": [
+        708459,
+        "622e59b92d440ede3f3c1f92cc1603666ebee6fc24a30e14fc5503028c3523a9"
+      ],
+      "AOI_3_Paris_img1158": [
+        749794,
+        "90788e81fe13f508841a1937b913c0f43bda5cece6cc754318b9842ecc261bad"
+      ],
+      "AOI_3_Paris_img1159": [
+        734157,
+        "39fc9cb2ec940029b4086b83f89a317af8acb81a604bc356dd3eb9fd0a250ad6"
+      ],
+      "AOI_3_Paris_img1174": [
+        830852,
+        "a582edcc4aaf4a70bbfa3c85384d113d0f09ee9604223b35b1ce3464446cc9c8"
+      ],
+      "AOI_3_Paris_img1175": [
+        856720,
+        "f183377e61fd966289ef6dfe8266658c72d9062aed3d7e4789f66305a8fa5b84"
+      ],
+      "AOI_3_Paris_img1179": [
+        880234,
+        "2b192a6b70385a2098a0086d832a65b5fb6ae392d3e87947140e87a51eb26ed7"
+      ],
+      "AOI_3_Paris_img118": [
+        704344,
+        "9e36f859e69e52485726f6c0bd789bda41e6ea4f85982373abb4e8e9d9a23945"
+      ],
+      "AOI_3_Paris_img1180": [
+        889219,
+        "ae19bfffd55ef9063df0eadd7b3ec261e59b28a3fa53537cd153502d84ed36c7"
+      ],
+      "AOI_3_Paris_img1184": [
+        845243,
+        "93a4146bdafda44a2bb94e6aa3e87bb3bbe419baa4f905f9b747395add3b5bad"
+      ],
+      "AOI_3_Paris_img1189": [
+        798443,
+        "9c034dcec7a1d230f4e60bf403fe8f7e00bf07ddd450bdb91fd8f9e701d30f1d"
+      ],
+      "AOI_3_Paris_img1193": [
+        791997,
+        "67e89d59be3fff2597c7d7af520953d7faa4f62fbb7c0932537d05900d302885"
+      ],
+      "AOI_3_Paris_img1194": [
+        765255,
+        "8568d8c34d59597387c1a307f117aac5530b26d6a97e0faa9cc8d8d5383aa859"
+      ],
+      "AOI_3_Paris_img1196": [
+        538301,
+        "57e2bfb14f671394b31119fff6b4bfb421b9278f0e74c8f983995035910c9064"
+      ],
+      "AOI_3_Paris_img1197": [
+        699587,
+        "5efbb7685afd995d0f2bc445241480c2fb618e7daf07c9ec790547e50e7b6f24"
+      ],
+      "AOI_3_Paris_img1199": [
+        743498,
+        "424b3cb808b2839aa4eec11ca13b84884d794b1bfd1d942ea328206d24ebe80f"
+      ],
+      "AOI_3_Paris_img1201": [
+        722908,
+        "961244aa6e6f7ea25882cd6f8aff0da105393bcb547b9d81d960be3780577dff"
+      ],
+      "AOI_3_Paris_img1203": [
+        740403,
+        "26936e3d1145928175d5d839e8be53730602b3bcb131b60232a56155b4f90fdf"
+      ],
+      "AOI_3_Paris_img1204": [
+        761538,
+        "a270a409f96cbfb12c7b3f64e44d45e708dfda7d18c820a0366b0e5ab282afe2"
+      ],
+      "AOI_3_Paris_img122": [
+        875584,
+        "40700f0e61fd0cb6dca3c4a41136c0c57fd6b261bcf32045d861a38f6f6b801e"
+      ],
+      "AOI_3_Paris_img1226": [
+        877188,
+        "e56eccfeeb9901f1b6ab2d5033da6b9e40649a4cfeb8f9786f9a1d9ee141da46"
+      ],
+      "AOI_3_Paris_img1229": [
+        869202,
+        "55db55fb74b310f08c6bf8c160002de08e1dc73179641dd7534cd1ef92ac58b0"
+      ],
+      "AOI_3_Paris_img123": [
+        885844,
+        "e223fb3045d15ff805b45065c29e476a81075250c44135a9785c5ca374689854"
+      ],
+      "AOI_3_Paris_img1230": [
+        893490,
+        "11d31057055ce6f6c34620a0bc7322888a477f1bbbda655a211ac263bda7aa5d"
+      ],
+      "AOI_3_Paris_img1232": [
+        773396,
+        "5b60c1b596d343a327f01b54bf9b3c11927eb8febca16b96b5f95458de72165c"
+      ],
+      "AOI_3_Paris_img1234": [
+        742932,
+        "0f81650a02683e5753fcb746d7f87699ee1cc8aa60cc8f8b8213747cc712e550"
+      ],
+      "AOI_3_Paris_img124": [
+        886884,
+        "0365c69519b1d7e7b9c477ff52381d86e0b58ed51554d82088ef36aa4565a42a"
+      ],
+      "AOI_3_Paris_img1240": [
+        570259,
+        "d734b127918ec3becfe123b445adc1b858073aba57bf26c7cdcc758ac7d662c1"
+      ],
+      "AOI_3_Paris_img125": [
+        832969,
+        "c944cdb29c08d471753e8dda468d7d2f620c7d1237d72f00d233ea257f8fea91"
+      ],
+      "AOI_3_Paris_img1252": [
+        757114,
+        "65033681a822459f0cbe9d81db7c5df08edcc1907dfdac48a2a191e20086f429"
+      ],
+      "AOI_3_Paris_img1253": [
+        745117,
+        "3c381c8c8ef0367191a2d250c24bea4fcb46f0af84fcd65369bb84c6beeb0709"
+      ],
+      "AOI_3_Paris_img1254": [
+        745173,
+        "8b3a0ad4800e871115c5ffd7b37e1e23fe58b9d82df753790957913202a27245"
+      ],
+      "AOI_3_Paris_img1255": [
+        773047,
+        "0cd0872dcb0b5b4054832377337fe645c201cf7fa6de6442942e50ac42c2f9c6"
+      ],
+      "AOI_3_Paris_img1261": [
+        828385,
+        "a7c22b6d26d1ecfd16e707a9a28a97080a8372f4099c058dfc21e4ae26a12732"
+      ],
+      "AOI_3_Paris_img1265": [
+        870930,
+        "754d7afffeb65c1d5e40a90aeef3e330b48d0523301b77e835e6ac079db9b86e"
+      ],
+      "AOI_3_Paris_img127": [
+        818559,
+        "9e71afc4347ce44c99857c47ceb6bcf1ec52ce08707cc1c60079bd9f8bc01079"
+      ],
+      "AOI_3_Paris_img1273": [
+        817410,
+        "20dfdbb754ec0c5aaf2eab55eb6fea281d25905cd737d95de80064179f751cad"
+      ],
+      "AOI_3_Paris_img1274": [
+        795860,
+        "3d99653d52947f1b64aa7ad6c6ccf870a4ef502f18f8252ded16d1f04b7caa4d"
+      ],
+      "AOI_3_Paris_img1275": [
+        829690,
+        "7168a72f5cda65b6da52be675aa5f4c1d47c8f3445cc0b54ffd17f93d59ede8e"
+      ],
+      "AOI_3_Paris_img1276": [
+        828623,
+        "3860fefe2a77132fffb51b566781f05ab72ac764c0c02d46098e9e73852a0e76"
+      ],
+      "AOI_3_Paris_img1277": [
+        796921,
+        "4e630fb9248e59c3933d58925b0b835f84ffc3ffd7b0de15c60af06a207146ba"
+      ],
+      "AOI_3_Paris_img1278": [
+        773064,
+        "dff52347d849c9bd5f5528f57845546db90aaaa4d60f010262abe9e1c75fdd8f"
+      ],
+      "AOI_3_Paris_img1281": [
+        797512,
+        "7f16ccd8141c2183af5547ae8b20d82b963eb3301b8b7ff740a5956bc9f00f8d"
+      ],
+      "AOI_3_Paris_img1285": [
+        713288,
+        "9ab007db4bd63fc3551d3cb0da451e6f0abd586bd7d04ff67e38110201a5b450"
+      ],
+      "AOI_3_Paris_img1286": [
+        625348,
+        "465320306d1ed0262f4f9b92388a0fea3aaa58bb71bf32552570f6cb2f343b8a"
+      ],
+      "AOI_3_Paris_img1289": [
+        771615,
+        "65fe5167be8d73583d86e18903f346515f7cb69525e0f7a2e2fa44efaee672aa"
+      ],
+      "AOI_3_Paris_img1290": [
+        798311,
+        "efac0ccd4fb87ca2643618e6585ac5c7b607116a00013217ebf5e04ed3c19f1e"
+      ],
+      "AOI_3_Paris_img1297": [
+        757847,
+        "047f4c13f2fdef846efc4c1ae0c5b1114badefa9a2f509ccbb6e2140224e1e59"
+      ],
+      "AOI_3_Paris_img1299": [
+        753949,
+        "30baa32407cb0af8434766beed7c8b3e731ba3499ad5b364ba6e243e3b1277fb"
+      ],
+      "AOI_3_Paris_img1312": [
+        887914,
+        "8b2cda56a192f97088f36b65ae3fa4b56d32199f9de4f062e0cdd973e31593d7"
+      ],
+      "AOI_3_Paris_img1314": [
+        847472,
+        "03e0df6ef175ddb680a76d3d47db8614f8878dd4826f50974cc7674a1e12380f"
+      ],
+      "AOI_3_Paris_img1315": [
+        847847,
+        "f4df25eb1e709009ab6697c118af53c3e1d6a95a58e2975bd69dd47100edc20e"
+      ],
+      "AOI_3_Paris_img1318": [
+        872028,
+        "3c05f5e71fa4c215c93cf009ea19fe3d1a5c333828d8a065095fbdaae623f29b"
+      ],
+      "AOI_3_Paris_img1320": [
+        776764,
+        "ac3cc7961086d09342c88d2779bba080999545d38876ae955e6219685d4645f0"
+      ],
+      "AOI_3_Paris_img1322": [
+        831394,
+        "d8ac473ea3d779ebb68f3df81ff816fb6fd5c8338fd092a3f4856f05d6222333"
+      ],
+      "AOI_3_Paris_img1324": [
+        772919,
+        "eaf714229d83da35f7ff29f91bcb26593e35ca3ffde9e816d146f5f2e3ad89ea"
+      ],
+      "AOI_3_Paris_img133": [
+        521062,
+        "f8fef9b577810fd2355ad0c9257bcb2545db7634b6aecfad2cb6ec21409066b7"
+      ],
+      "AOI_3_Paris_img1338": [
+        763211,
+        "7a42c49d21b654734e1c3ac2fdb087ee09bab23c29a4a70952d366ab98bdef2b"
+      ],
+      "AOI_3_Paris_img1339": [
+        739761,
+        "f72288843e6eeed13df9e38ab09548e2c3f5cec17b22117098a930d76d424240"
+      ],
+      "AOI_3_Paris_img1342": [
+        758930,
+        "a67c8830cac70d8c3111384879c2809392a877b7972fadb84f78be69e4237d0a"
+      ],
+      "AOI_3_Paris_img1343": [
+        725882,
+        "fc9fb9a89fee269c079a204c528c5c468c9adcfcc0c9940fa93f86418882e19e"
+      ],
+      "AOI_3_Paris_img1347": [
+        727680,
+        "a63fe4bc0f4c9f94801667637990e2010da7cca18c950a1c99f76970a09c8e02"
+      ],
+      "AOI_3_Paris_img1350": [
+        816552,
+        "ee36675ee73fc818e5e2bf661deb1b7ea283dd9bfd74233c417f7a53e36a0fb2"
+      ],
+      "AOI_3_Paris_img1354": [
+        884831,
+        "b40850fb5c99771df25db24058d0b9f8417857c34cca36ede69ede39447fdb59"
+      ],
+      "AOI_3_Paris_img1357": [
+        893604,
+        "78b40f1004e73605a7011c6ce3070c5288e3589066512b556c5edee6378c0d86"
+      ],
+      "AOI_3_Paris_img1359": [
+        862555,
+        "43876bcd96788279592bb1c8b518cabfa112bbb80ef7e94b48732c6900a36cae"
+      ],
+      "AOI_3_Paris_img136": [
+        895218,
+        "c27f13a05b3e7ad5b5845e17e9545ee9f8e36fbcb06dfb8d5424c1ca6cb8f198"
+      ],
+      "AOI_3_Paris_img1360": [
+        853566,
+        "d9f39579d76b2f79fa5eccdeb44eae7953835037424c139728445072e0b00426"
+      ],
+      "AOI_3_Paris_img1362": [
+        876801,
+        "1d4f430e1df1bcdaf48be2879a858de202dd469405367edf84ac8bb8bca0cdc9"
+      ],
+      "AOI_3_Paris_img1368": [
+        801720,
+        "6fc60297eae0a5e71b3ab62e35cf0212d68f7ab16a419ed31eeaf615aa240cb9"
+      ],
+      "AOI_3_Paris_img137": [
+        894965,
+        "748a66b32873a1e367025777cab5962c3798700276e9e9882cec11270232066a"
+      ],
+      "AOI_3_Paris_img1383": [
+        740835,
+        "371045fad22412c765ac44537bd02b60355da18ce00c37b04412e1dabee8becd"
+      ],
+      "AOI_3_Paris_img1388": [
+        737812,
+        "0b662579e97821f0d7ec9c06ba25e05d8639ce381c2f9804a4e29903eeea3a98"
+      ],
+      "AOI_3_Paris_img139": [
+        838908,
+        "73134b25beed394f8c111d6b3eb00b0007ecd0e627f0593af8937cde75277cd8"
+      ],
+      "AOI_3_Paris_img1391": [
+        729531,
+        "65cee20bfece06f95fae3a918153a7a57eaa4a9e97e657627980a0e327b06f1e"
+      ],
+      "AOI_3_Paris_img1392": [
+        744740,
+        "c3a949bb4308bbd52327af759cceb39013d795216a80c8b4eae95decc35359ee"
+      ],
+      "AOI_3_Paris_img1395": [
+        790219,
+        "53bcd0ee7076b1b1d0fdd9c324eb1585c75352ef3ec429eb0cf1428410f46461"
+      ],
+      "AOI_3_Paris_img1396": [
+        774618,
+        "9c7b024945181b4d089a5923d6671a61914de2a87efc99f4c1fa4a0d2e4c22c8"
+      ],
+      "AOI_3_Paris_img1400": [
+        889092,
+        "17a93a96951e17b3e38bf81d14bc9618958ef7aa5d9a19ed53a17074fffee561"
+      ],
+      "AOI_3_Paris_img1404": [
+        895859,
+        "b30664e65c3a1799f8e040be7bd13d6ee98fa69a336caff3c5d589351b295def"
+      ],
+      "AOI_3_Paris_img1405": [
+        828711,
+        "c1bb2ea0272c6d34a37a510a4a5756b4fa7fef1988d411a23a74de6585b8c472"
+      ],
+      "AOI_3_Paris_img1417": [
+        839060,
+        "dab94dd2f61ba5df491bce30c095dfd6ca5be7d635a6dd4f37bc9fae78b69db3"
+      ],
+      "AOI_3_Paris_img1420": [
+        743665,
+        "df53fe35163c6f403e1ae88f687f01df0c6d9b82c8bd8934d254787db9c0d1c5"
+      ],
+      "AOI_3_Paris_img1423": [
+        732095,
+        "42595425b77de2a5b3aecf77914f33596ad6155c82ac574b683d12329c162f25"
+      ],
+      "AOI_3_Paris_img1424": [
+        775219,
+        "2a23725e43085ba0249ec8deb81268b3e77a939e627a05190329366f5b4685a7"
+      ],
+      "AOI_3_Paris_img1425": [
+        790505,
+        "8c82e5d22155ae1a9e2513b3846352e3566cf99f02aceead13a7d405b9291825"
+      ],
+      "AOI_3_Paris_img1431": [
+        795121,
+        "f4065e7a53f558603afcce1f8f589683172468f84916f1242baecf27025e8784"
+      ],
+      "AOI_3_Paris_img1432": [
+        772991,
+        "6e31cc7400d356bda207e571dcf1acda6c354af7a101c9bc6ffe1a21dbf4c584"
+      ],
+      "AOI_3_Paris_img1436": [
+        718519,
+        "0b6f952a9130b2503bfdbc031c4bdda530a1b6de2847c29af81bb089079013bd"
+      ],
+      "AOI_3_Paris_img1438": [
+        740615,
+        "0e1c8b4485c1014e1167f916fe0fd1fcbb491c15b35f724bb5c690991a920162"
+      ],
+      "AOI_3_Paris_img1446": [
+        842043,
+        "cbd6668cbbc4bd9656c5530ba8d7d13faa713ccc8b35e08177867d2cf4b3c26b"
+      ],
+      "AOI_3_Paris_img1450": [
+        890181,
+        "7b5cb2e1c3cae81ca1bc29f4facd075fdd7eab454dc3199a5fa23b2a93688f28"
+      ],
+      "AOI_3_Paris_img1451": [
+        875146,
+        "b1bf4708099a3ca6673c9696223179991aaad3bb1adb88b2e14cc24aecb6bd92"
+      ],
+      "AOI_3_Paris_img1452": [
+        843676,
+        "f0f79f2fd9f083ae985a143bdee2283313ac0383b202f255fd4e9188810861b4"
+      ],
+      "AOI_3_Paris_img1459": [
+        799482,
+        "7e8c86e1546095ea02a8af27f028b03a71dfab296d6d63aef196f8967b3def45"
+      ],
+      "AOI_3_Paris_img1464": [
+        838978,
+        "397200e472479faf09e88ea1926d1b1c7e5471074bb0d43b10f20deb583e012b"
+      ],
+      "AOI_3_Paris_img1466": [
+        768354,
+        "9753636206c1cd83d99f2f1058de749a86c09b34fe1e1a8524e6e2ba595a9991"
+      ],
+      "AOI_3_Paris_img1467": [
+        803698,
+        "11f7bdec1d9aea3d6b4b9ed5be7f6ffd003f800485e1f2a03790692481d9de6f"
+      ],
+      "AOI_3_Paris_img147": [
+        439029,
+        "087945218ac8785258f7f61f49a96bb9819c2ed00e5b0404902ed8cc9f9c523c"
+      ],
+      "AOI_3_Paris_img1470": [
+        734448,
+        "19e02c90f9aa4cdfdeba10a6888087a0cabee0395f28b10d62cc7f0ae4491401"
+      ],
+      "AOI_3_Paris_img1471": [
+        783701,
+        "7cac39ce25752b195e9827a8f96645e3d75385525358179421c54b58c4633936"
+      ],
+      "AOI_3_Paris_img1472": [
+        754949,
+        "1fe91e87dfa988287bffc0bce60ee76c66ad55c07894d118f695dfa3f33aaaa9"
+      ],
+      "AOI_3_Paris_img1474": [
+        713373,
+        "b0ae87b21f6ee9c825fcb543ab73fa63c559052dd9cf6b048a3264891c2837ee"
+      ],
+      "AOI_3_Paris_img1478": [
+        810593,
+        "ff35ffd40ed55a440857ec68c24f0f5123415fc52418fb4ddb8085459b3137ed"
+      ],
+      "AOI_3_Paris_img1484": [
+        736789,
+        "c43bc5be7c6dcfa48ed071d3d70c7853279249b520fffa47742c3f079d8276c2"
+      ],
+      "AOI_3_Paris_img1485": [
+        757381,
+        "a7e9a23788d4d6f2ee36a8605b319e579ad265d943c19bc44ce82859d0a2ecb9"
+      ],
+      "AOI_3_Paris_img1486": [
+        723490,
+        "0653fc9c5fc8d564ca4a479d9be01dc9edff254bd1a81507a3521ef06c231a7c"
+      ],
+      "AOI_3_Paris_img1487": [
+        749423,
+        "8e47614ab2b3c000356320e3a34c30585c02d663ab040186cd5de4d8ae42d51b"
+      ],
+      "AOI_3_Paris_img1496": [
+        831213,
+        "2ae36fdcc9687f9ab6b54fa96363c7c0501f95d080ff06cc6c49d7e6aacc1e91"
+      ],
+      "AOI_3_Paris_img1499": [
+        828284,
+        "751cd17f66f15192fdc4af16ed2f20edf1ef4d903271c219073ef70d24a2e969"
+      ],
+      "AOI_3_Paris_img151": [
+        890003,
+        "5a336c688b2d4b120211701bc299426f0d789828dafe3b7c64a09ee2fa3a124d"
+      ],
+      "AOI_3_Paris_img1511": [
+        826366,
+        "2a554ba4fa80783980e80358dd536dc4bc7178b208c57f26f8f65aee6d532068"
+      ],
+      "AOI_3_Paris_img1515": [
+        738884,
+        "a290dc2c10d62b7417f416de7c5f093ffecc65f5165e5abd8798f81c4a159d7e"
+      ],
+      "AOI_3_Paris_img1525": [
+        806668,
+        "455e7d6ffa295f8d485f48297d88082229325a95c0637f690ca86e96ae629aa9"
+      ],
+      "AOI_3_Paris_img1526": [
+        782721,
+        "86c4d1f72daf9256d85f0dff2497cc6831904c68c6dd56dbea5553a64b8e66a3"
+      ],
+      "AOI_3_Paris_img1530": [
+        773102,
+        "139a610a9c66d32a1c70411ffbc12d98fcbad5f526434b6f8771212ea1274796"
+      ],
+      "AOI_3_Paris_img1532": [
+        750080,
+        "995cd0ecb5a92e09f86309b1476bd08fb3251f43c24fcc36276a7ca2fa12800f"
+      ],
+      "AOI_3_Paris_img1533": [
+        811292,
+        "63096e7ab55098d368bac232548893678a46b8fde0a2f71e1782e5b6abcf6b9f"
+      ],
+      "AOI_3_Paris_img1534": [
+        758348,
+        "3de203f353ce6cf4ad4f45339f7edb76c0acbf038de9d04e06c193252d8a8aa1"
+      ],
+      "AOI_3_Paris_img1535": [
+        718922,
+        "5953aed31260550c6a89b85ad5bd66049b7216061a7a7e89fb92ad6999f09c30"
+      ],
+      "AOI_3_Paris_img1536": [
+        723304,
+        "db9dbe577532d732d539e24b53324cfc34baaa4f97dab6e7bb9b562f7ffa3074"
+      ],
+      "AOI_3_Paris_img154": [
+        887735,
+        "9a5f233ba8acee63fc51a1bf217aeb936ec85520403008f5ac9cf44a6c98f17d"
+      ],
+      "AOI_3_Paris_img1540": [
+        835646,
+        "909dbf6e0980f80154edb6c3b4d94ad2deea750feb54d5cfe193ba20769eb408"
+      ],
+      "AOI_3_Paris_img1541": [
+        863653,
+        "eed458080163162a7ad0eb878c88754d52992e59a26edb4c1f4fa18d85ad3f0e"
+      ],
+      "AOI_3_Paris_img1544": [
+        756341,
+        "e9d983a906b7622f04572e58a7ba4dc0848186ca0c4ed0505a1d9ebebe686ab0"
+      ],
+      "AOI_3_Paris_img1546": [
+        820146,
+        "f85ed1f0d8ed147a4751c7c68b673c4c5597a9a679c15776eeaae8e4fb3b1338"
+      ],
+      "AOI_3_Paris_img1547": [
+        849503,
+        "04043605fc5c839ec0903d77ff8c247060f0001c968778678286afc83f255183"
+      ],
+      "AOI_3_Paris_img1551": [
+        808831,
+        "204b82c64a6236b3a06712332d7af058dc52aaab56c0e2cbb10c0a6d99879922"
+      ],
+      "AOI_3_Paris_img1555": [
+        815738,
+        "5a3ce09c5652155ed35b42e33fff85ec32328ec14c4a7e10e5000e262fc7efb1"
+      ],
+      "AOI_3_Paris_img1558": [
+        832169,
+        "bd0b8af378432a4bcf1a7b58511bb7a0c149d3e368164ff3a75031a5ad008dc1"
+      ],
+      "AOI_3_Paris_img156": [
+        858881,
+        "ec1057dd083cab4fb11a932a4106041a58daff99ace6ccdd82208c5f78d90819"
+      ],
+      "AOI_3_Paris_img1560": [
+        841661,
+        "363bf99b9475035411bd535d56fda66a35a2ee2b37b9afa03eac499c59972979"
+      ],
+      "AOI_3_Paris_img1562": [
+        768964,
+        "0c80fe10200fe193b55ed19094dcf68e3eaba04b0eb09f67ce2f675e625dd6d9"
+      ],
+      "AOI_3_Paris_img1566": [
+        731314,
+        "8936f7440aadee4cc467f021b0673c49db0815f52f5dba50a3481af0ec58c7bd"
+      ],
+      "AOI_3_Paris_img157": [
+        871509,
+        "c71c00c2e89550ee5c34ab106d60b0959f86b6fe05829e21169ec604759ff150"
+      ],
+      "AOI_3_Paris_img1573": [
+        798573,
+        "b16399dcfc94c87c21ab9609c955cf608d3ad88794b39b52be6f2619e5c69ae9"
+      ],
+      "AOI_3_Paris_img1577": [
+        757103,
+        "bc2617e9c30f0b477d9d8be9777f907e95063f8589a46177f0b82aa32e9a3eb0"
+      ],
+      "AOI_3_Paris_img1579": [
+        736169,
+        "5dc9d5c3795abf2d38d5f8be63d127f0693e828aac5cc59319e04b33018d8291"
+      ],
+      "AOI_3_Paris_img158": [
+        792813,
+        "1cd48af19f3322aea6ade02020caea94647674d12929c80b90013464c3a5a445"
+      ],
+      "AOI_3_Paris_img1581": [
+        723807,
+        "f2b2ad2c659ecdf9164f753f16387fee877064f326914f97eaff7f42f41d7c24"
+      ],
+      "AOI_3_Paris_img1583": [
+        716150,
+        "348de98274e3f9ae8b3d1f4e744beae4bc5338839e227dd9235add3a627c651f"
+      ],
+      "AOI_3_Paris_img1586": [
+        841663,
+        "07cfa35f37dcc231a4f87a308138f74649e934fe6b499b87ec58363431a55749"
+      ],
+      "AOI_3_Paris_img1596": [
+        842157,
+        "f4f5cedccebe6b8c81c2b56c136d5e86c3f76c7c737e13126928ed55e00dd6e1"
+      ],
+      "AOI_3_Paris_img1605": [
+        784657,
+        "0845280d958b4abaeb8e798025a5ce9f24bef885b94335e1173314481faf018b"
+      ],
+      "AOI_3_Paris_img1611": [
+        766990,
+        "2f623504517e0560539faf54847ad7beb8dc09cb40b36c5ba0450384b357b3c8"
+      ],
+      "AOI_3_Paris_img1615": [
+        723631,
+        "c41d5982117272f68704a5d501a4fa2a7f225bf13ea93166ceb2d3bd39d3d246"
+      ],
+      "AOI_3_Paris_img1617": [
+        740114,
+        "6e350656d750ea1b2e0ac9b4de0c8454a555137cea9d62bef8ef64f3ea23793c"
+      ],
+      "AOI_3_Paris_img1618": [
+        788307,
+        "cd52c8f83e83efdbffafce67585824a90c20b268c307b2365c26c286910f038a"
+      ],
+      "AOI_3_Paris_img1619": [
+        796041,
+        "84ce0bd858aece538c0fb41f72f74c60cf893a6fb41a6bf203dd7b54edf47eae"
+      ],
+      "AOI_3_Paris_img1620": [
+        805576,
+        "e9e0618eff9dd7d9e609504fbd7465f3340c5b5effb3553c13f4ac2cc3b4a6d4"
+      ],
+      "AOI_3_Paris_img1623": [
+        770893,
+        "3825f75f7646468ccf77483087b7d1b5dd1db341718ddaeb3856912b3e464240"
+      ],
+      "AOI_3_Paris_img1627": [
+        703307,
+        "2f6a00dd3197acbc3eae084970fd72e25295e5b42efae4dd89f33dfdd1a6bb0c"
+      ],
+      "AOI_3_Paris_img1629": [
+        763364,
+        "249c56b53a427c90a0ba0065ae0075f5b1dfbc4b864c3a98fb9bb1d4d16032bc"
+      ],
+      "AOI_3_Paris_img1630": [
+        772726,
+        "470dabcc6642ffad48e170def7fde630a2b5bbc7041878fa87dc2a8f71cdfca4"
+      ],
+      "AOI_3_Paris_img1633": [
+        760443,
+        "a998e546677604f0887e4bfe358d855e2acac39e1c56eceebec48895859d511d"
+      ],
+      "AOI_3_Paris_img164": [
+        830004,
+        "b6ae9982357f7da384c160f6d260c5f8485b23886b77ed07176ba0842d3ce10d"
+      ],
+      "AOI_3_Paris_img1643": [
+        800350,
+        "a0445e594c0e4437cc0b771941f4a87ca70bff858537e12c467c02c2f2fbe0d8"
+      ],
+      "AOI_3_Paris_img1647": [
+        863630,
+        "84128d366b0bfa55960a95633cf23ac215834f308d299ce94fa86f8c3ef0ed1e"
+      ],
+      "AOI_3_Paris_img1648": [
+        851122,
+        "27aa2e333c3ad9dddaed9db7d06adad42e3b2b4df2de02e5624d1df78f96930b"
+      ],
+      "AOI_3_Paris_img1649": [
+        807881,
+        "247a7e53ed5e49130c03fd719c7f4efa412567bd05390fd126cf8843b391a922"
+      ],
+      "AOI_3_Paris_img165": [
+        782496,
+        "1143f5217c8d50a177dd10020cd3cd7604e46092aa00f7af9b837a560f70e7e3"
+      ],
+      "AOI_3_Paris_img1651": [
+        841251,
+        "8b88629ee8a46abf26a1a472dd900770f0657f4ba1fa0d957db9e0ff7f39293c"
+      ],
+      "AOI_3_Paris_img1658": [
+        746214,
+        "fa55c201222726f17bef2ddf7b00e246b4f9f3de2e15b2b3f6bc8fa9aff5ebb5"
+      ],
+      "AOI_3_Paris_img1659": [
+        743571,
+        "0304a4e6299e338695a805082fed4292142a5d4af5e9f04b3ed3d309963f8dc7"
+      ],
+      "AOI_3_Paris_img166": [
+        790069,
+        "142fe52c0654822c0234ff54f315d602bdbe7660fda5690c128d54119f3601f4"
+      ],
+      "AOI_3_Paris_img1664": [
+        724992,
+        "05410038fa2629c01e218c0a60dc5b91e666eb01159d8e5a21be926bcfa523ff"
+      ],
+      "AOI_3_Paris_img1665": [
+        762827,
+        "b98e68e18ea0dc0d51ef6b21df579f69aee860b3efadc4b12b28a37c5f76ceae"
+      ],
+      "AOI_3_Paris_img1666": [
+        794492,
+        "0e0237b0056214de17c3f2863059217d8db282b2af3ce293fc9dc6ce56c66deb"
+      ],
+      "AOI_3_Paris_img1667": [
+        765681,
+        "611dd61a4bd948f849d570f020e8e206c4ee304c97e80bb803b17bb5bfc078b9"
+      ],
+      "AOI_3_Paris_img1670": [
+        729403,
+        "6d00b0915c15a43bea36a9299cf7221ea7cf47a4f9fc5de6d481d5b1c51c7d4c"
+      ],
+      "AOI_3_Paris_img1676": [
+        769996,
+        "34edf9c6cb36e11ea68f484db8f43beb8aadf913051a481edc16c69c74d58745"
+      ],
+      "AOI_3_Paris_img1678": [
+        408947,
+        "96ead74d53f06b697546f4b82d1a5a9a3811766a2c80b2a80ca07d44a46e3062"
+      ],
+      "AOI_3_Paris_img1679": [
+        474838,
+        "b990817e57314fb0b9f4f7668fd85c6c63fd66a40771922b12d7e6b3aa6b68f3"
+      ],
+      "AOI_3_Paris_img168": [
+        886579,
+        "745660e5ce87ecee30348e0737ee60e8d07d393e63a559aeceee2e2aa269542e"
+      ],
+      "AOI_3_Paris_img1682": [
+        771477,
+        "4c87fdfdead46339ec4f9cf0f8c842a418cff2e1dd84555a91925bfda8aea458"
+      ],
+      "AOI_3_Paris_img1683": [
+        771809,
+        "f66cfbf5bfcab2de8fd03e931467bfa99691c997cfd9594f00fa8260c742eb8a"
+      ],
+      "AOI_3_Paris_img1689": [
+        782905,
+        "af9336847955a5bb83ea9b77f8d25a0838250e9c6b2c1ea5d084ec47a904c727"
+      ],
+      "AOI_3_Paris_img1691": [
+        872618,
+        "e425539dea7a75796990e1b8acf4dd3aad9503cf79102a4256d7daf49f1a7d88"
+      ],
+      "AOI_3_Paris_img1693": [
+        856365,
+        "bcd11c8235bd8daa49b13d52a8250ab3595c4ea82ad494f1e7ebbfc5f827f71c"
+      ],
+      "AOI_3_Paris_img1700": [
+        740614,
+        "d95932bd07bd038ad7aaceacafff00c2c57a931a8f3ca52294affbc7a8f3f5f0"
+      ],
+      "AOI_3_Paris_img1701": [
+        764652,
+        "3e79c2cbee2b96f770c513addf47aaf93d51d3118cb2f5290ea99a72b36b1a2c"
+      ],
+      "AOI_3_Paris_img1704": [
+        780749,
+        "37a055b90f145b40071cd48ef8f40a12f1836fb0a5167c3671309415ebe5abc8"
+      ],
+      "AOI_3_Paris_img1706": [
+        748453,
+        "275f3057ec0dc26ec43268db816bee827613196881b09774844c75066471a451"
+      ],
+      "AOI_3_Paris_img1707": [
+        722696,
+        "15c270d7e0977ae19baf80061c471b76824a798bf61c91018f860013fce522c3"
+      ],
+      "AOI_3_Paris_img1711": [
+        744881,
+        "5de334527f8a783a107f57b7928aa23ced4d343a71b4db94c5d15827b956b9b4"
+      ],
+      "AOI_3_Paris_img1714": [
+        722702,
+        "00f34a83247ebc92b58ee64a75f3a4f88b9ddb4ac83548df535d8f216b6a4be1"
+      ],
+      "AOI_3_Paris_img1716": [
+        729656,
+        "1f9229839d1cf5c9bac4614a41ee4380848b02644b1c2672a6b5e17ab2e15e22"
+      ],
+      "AOI_3_Paris_img1717": [
+        738542,
+        "c73e05032b79a352ea2285acaa098aeaedd52427ab3ab0d77244b3d1e88df8df"
+      ],
+      "AOI_3_Paris_img1728": [
+        766006,
+        "8f3e3907779b78d681b546826e51dacb71c12a7825ba0b911307cec1c693e6a3"
+      ],
+      "AOI_3_Paris_img173": [
+        848185,
+        "20bb98399ae5bcae4b172c9a777b3bd25ede062bb478b59a7f9c2297a3618c58"
+      ],
+      "AOI_3_Paris_img1735": [
+        815438,
+        "cba9a594012490c66c60975a0db2c3b5fece6c31c2116b6533346582127c654e"
+      ],
+      "AOI_3_Paris_img1736": [
+        859685,
+        "aa73760f3cfe7a7e2b888224ecf9dd160d8b222cad9cf92608825b5c78a03bc3"
+      ],
+      "AOI_3_Paris_img174": [
+        845824,
+        "d3bbab5bf006179fb0d379a13fd1a5eb5cc5a80e4cbe2a93715e6512bc8f26fd"
+      ],
+      "AOI_3_Paris_img1740": [
+        860933,
+        "744d9d9770f29286890bda930348798334d952c2ca4be8f7bff24fc437137d51"
+      ],
+      "AOI_3_Paris_img1741": [
+        807924,
+        "8c9ad7f6a1ca60fc8337279aff4d98835a4e43483c49428ffe9d770b644726f3"
+      ],
+      "AOI_3_Paris_img1746": [
+        727673,
+        "38602638bb7b0e541de3f7a9a8787d71d3ab746b87b7fc4f22c6f6cf3c40a1a7"
+      ],
+      "AOI_3_Paris_img1747": [
+        723868,
+        "6112997f5f8a81bd51e73efb282f6b192f132e4a10f790af676908174df7be2a"
+      ],
+      "AOI_3_Paris_img1750": [
+        756269,
+        "cbd2493fa2dd265a2db2e39f63f134a2c69fefb59e36765d251aa8507b3ea66c"
+      ],
+      "AOI_3_Paris_img1751": [
+        723763,
+        "65da73c1e167c5f4d7a7e68f52151986c91df2302f8c68d93597343bd8049fd7"
+      ],
+      "AOI_3_Paris_img1754": [
+        735469,
+        "ae0206580970868fc8e4d260b037c0a21fdca04c1ffb0430f6da8978c2fcc239"
+      ],
+      "AOI_3_Paris_img1760": [
+        723417,
+        "1f6af0fe39cd342ddf97ac06297aa10e90bbbafa1a38c70ad6adf8cfa62a35ee"
+      ],
+      "AOI_3_Paris_img1762": [
+        779109,
+        "4b91e407bd0d1c215e6e76b4a0469d59650cc5b7089f0a8779a3b8d0ffea9ab3"
+      ],
+      "AOI_3_Paris_img1763": [
+        722341,
+        "7bbdf016d2f67a740ae18886408838234607adfed6f23c5abb7cd4f91d551687"
+      ],
+      "AOI_3_Paris_img1775": [
+        876682,
+        "63a5392c55b8e71ebd8056ba0258ba942f82e4291b2b5c8878e181fd2f63e357"
+      ],
+      "AOI_3_Paris_img1780": [
+        878823,
+        "81eeb15649a3f952e847028d564112f26780bcb7af30756cafa59933abead746"
+      ],
+      "AOI_3_Paris_img1788": [
+        772829,
+        "8a37f9506421bc9e061e1e4217fdcd0c585ee608dad81a3c4c302fada6772216"
+      ],
+      "AOI_3_Paris_img1792": [
+        722674,
+        "ebb885d8850fc7073d8459798a7f08c1dd56edf94d19d8e7c614e6c46e60fb76"
+      ],
+      "AOI_3_Paris_img1793": [
+        706453,
+        "84a8d02a50366ea541fff4276f8ad83bc9fc47dc0e80eb7424b512500957d7c6"
+      ],
+      "AOI_3_Paris_img1799": [
+        672513,
+        "4558972c5789ce7f2cc4ecf0e1ab3cf089966e5b19b4f39bd8ac125195dccbfa"
+      ],
+      "AOI_3_Paris_img1800": [
+        692737,
+        "5965f0e7193e263aa107227cd94ef76e38e8638e5135af6cb4117bfc0154edbf"
+      ],
+      "AOI_3_Paris_img1803": [
+        771111,
+        "b56b14639710cab8675a53f82e7f2ca981ad9ae5b51d8174139b3c2692e87b47"
+      ],
+      "AOI_3_Paris_img1804": [
+        778849,
+        "76baa894acef46cb2078a1e6ab2735b0764002d339041d5849b6f6f1e39f1abd"
+      ],
+      "AOI_3_Paris_img1805": [
+        791176,
+        "0b186d9b49f056f8db32e62e2d17ea0f8e147f423501a195390133155979bfad"
+      ],
+      "AOI_3_Paris_img1807": [
+        748808,
+        "e50da261ce458172637c89ff8d63d794343f540dc121e26a03b61a1f4e3c0b32"
+      ],
+      "AOI_3_Paris_img1809": [
+        742944,
+        "98da166362e1c75a7cb58d972a95713efeeeb826cd29bed38f743832e273e1f3"
+      ],
+      "AOI_3_Paris_img1812": [
+        694148,
+        "559a01b336765f9a254de0601567cf9394703627e61c7b6a7cfc37fcbf1db330"
+      ],
+      "AOI_3_Paris_img1820": [
+        619244,
+        "a338403c56ab58094fb39345f6eeb4b38e16f79e89d3d3dafc46ea4d839cd3c0"
+      ],
+      "AOI_3_Paris_img1821": [
+        624421,
+        "2b357f774013714d8763d05893491a5de9756241d2e260ec225aa71bc413cb14"
+      ],
+      "AOI_3_Paris_img1826": [
+        801464,
+        "b886471d9e34cc8ae09747ef4c6a2efa80544702ed0e6d58301ee401866dc536"
+      ],
+      "AOI_3_Paris_img1831": [
+        844326,
+        "76f8a7487d816124eabe89b5c197ed2c6d926d5e0c4358d81816326dd2e3bb4a"
+      ],
+      "AOI_3_Paris_img1834": [
+        779777,
+        "8a4afb001745dff0b0cfac8dae2420e491b09b81c1cb2923b510e4b7371621c6"
+      ],
+      "AOI_3_Paris_img1836": [
+        760699,
+        "5d1e3632db41f6b375cdd2883421d95765e5c3f726ff6a19d81c88f787bb4d2f"
+      ],
+      "AOI_3_Paris_img1838": [
+        739011,
+        "445705e4a21b945a8efbedcc59b7899c38e2ddb40aa5dd29d0e5f537d48ba32a"
+      ],
+      "AOI_3_Paris_img1839": [
+        711563,
+        "252ce7f8278351a886cebb013bc864e5e9d04068f40fa7973a3d4c6cdde26069"
+      ],
+      "AOI_3_Paris_img1844": [
+        723844,
+        "62432058ca27a8a71d1c284f37ec84da89b735ad60ad438738e2b06b1f34467f"
+      ],
+      "AOI_3_Paris_img1845": [
+        714075,
+        "2521f2e8731d3c6e115786c33ac7960b89fbcaf5ac14575dba83568067af3c69"
+      ],
+      "AOI_3_Paris_img1846": [
+        740542,
+        "8118d3b739ac2f3604a541a121aced7ea6155ed9bbc98ae1fe5dbebda3ddac2f"
+      ],
+      "AOI_3_Paris_img1849": [
+        742194,
+        "63e3473a0e407739a018ddf0aade78247221a78db0b09bf207fcd4bb294aed40"
+      ],
+      "AOI_3_Paris_img1850": [
+        790704,
+        "454606f52a56d111ffa88b9f9ec6ce1c2fe3aa39bbcfd4179b052a70cd264532"
+      ],
+      "AOI_3_Paris_img1851": [
+        794355,
+        "17d336558044934ad02a6a81dd5a15fdbda03d4a5a813ebe1f37cecde127a0f1"
+      ],
+      "AOI_3_Paris_img1852": [
+        726940,
+        "13f3c1285ca099e04f20d60b42ba99ccb3827fb2af8d93e90def84b8edb41022"
+      ],
+      "AOI_3_Paris_img1854": [
+        816822,
+        "5cf574576e6c909b322d9ab198e53d396e1774c2a10cf20181036214ea9da26a"
+      ],
+      "AOI_3_Paris_img1855": [
+        774697,
+        "28a61d6a62198d1a1c7494bcbe01dab7751576bae73c0f130ab3f93f7746f1f0"
+      ],
+      "AOI_3_Paris_img1858": [
+        733856,
+        "33298992da676c3b06352b62e5ff0eb00c84517452e66934e4bcb5850b5441cb"
+      ],
+      "AOI_3_Paris_img1859": [
+        680789,
+        "445fd774e43fb8146c1b7b17be99ec742bb227c3ff113c89963797a9cd6b2af4"
+      ],
+      "AOI_3_Paris_img186": [
+        883201,
+        "09a8465527d535f9015b13599862db272e5789b6912ff9fb24e3f2331575018e"
+      ],
+      "AOI_3_Paris_img1878": [
+        537697,
+        "5659629c978805a9f4056d094da2cc40344638c67b5192b836695f421d266fc0"
+      ],
+      "AOI_3_Paris_img1879": [
+        492224,
+        "9998698a5976575e2fcaf5ebeca612ff6ebbd35e1cd8202c37e23a2044604ec9"
+      ],
+      "AOI_3_Paris_img1888": [
+        712531,
+        "7f6faac4ea679d5a525dc3177c8c836673ae6713e7dc00426ddae7bfff55f021"
+      ],
+      "AOI_3_Paris_img1889": [
+        708906,
+        "c8b6eb42020e0c60eab0890117af780e5eda8b11fb80704950b5cd9c64b36683"
+      ],
+      "AOI_3_Paris_img189": [
+        506945,
+        "99f99c4c7a194ac04a8476dee5cac60e272c485222ac2a65e726a0bf6718cfc2"
+      ],
+      "AOI_3_Paris_img1892": [
+        785785,
+        "5442a424847709e7528f2fc452ba7dba21fe90e95bc1cdf23fd59c9ed2823f79"
+      ],
+      "AOI_3_Paris_img1893": [
+        732002,
+        "42336e45ba75211c86dfa0cba40cbd559b6671952ad8bbec68fa265476e5c072"
+      ],
+      "AOI_3_Paris_img1898": [
+        438467,
+        "2b0571a7a1486d160b551d7a8cd7fcea53aeb6683362b38a62d3445f22c7fd29"
+      ],
+      "AOI_3_Paris_img20": [
+        678569,
+        "48f6c1cedbcbd9b06c324ab24333f9d60bd91a8cedfdbf52ce6dd33fc1649180"
+      ],
+      "AOI_3_Paris_img202": [
+        871359,
+        "33696cd4441dacbf3100f4df3e11ac7b997c81aada6ca58ef2189d2ed665365d"
+      ],
+      "AOI_3_Paris_img203": [
+        627163,
+        "ffd7f050c402269e88a693a610cd001d6f418509583ab7d2fc4e7978fa3a387a"
+      ],
+      "AOI_3_Paris_img234": [
+        713580,
+        "4eac506e7b97c06035cb9114d103f0b3f8c108b78deffe681077052d61bca862"
+      ],
+      "AOI_3_Paris_img235": [
+        771965,
+        "47ce851ef20c5d300393413e2ca991954f2ad6f54415d2d65e5625407802c21b"
+      ],
+      "AOI_3_Paris_img24": [
+        837272,
+        "713b09ba0f25dd46adcd816b4b0530a5bd34e997ab257cf41acc6e84a4915b21"
+      ],
+      "AOI_3_Paris_img240": [
+        871673,
+        "abb68259c31b693ea532903ab4243cb6f103f3874c55ef3b43826dfc58b828aa"
+      ],
+      "AOI_3_Paris_img241": [
+        891463,
+        "b33b04555bafe3a2eee16c5b3f3c45d2280a548a4327dac1e9a6c3ba6bee3572"
+      ],
+      "AOI_3_Paris_img242": [
+        875684,
+        "38489d518af357370f4c852e781c9aab61971a3cbd716e5a88c6fdb821e410ba"
+      ],
+      "AOI_3_Paris_img243": [
+        440245,
+        "412f5cb2aa74c914d286e3091917aeb6f353746be7fe360c7904ea7c1e017e62"
+      ],
+      "AOI_3_Paris_img250": [
+        865155,
+        "6922abb21601ad07dddf6b5781642d2f3e28e457eb5fb492a64f89db97823e73"
+      ],
+      "AOI_3_Paris_img252": [
+        764706,
+        "4a7604a856f14e5ced5def961500c359f509bf7ad13c58ecf86118ba6142848b"
+      ],
+      "AOI_3_Paris_img258": [
+        868926,
+        "1cbaa66a2f44afe867e2ffd5f584c5fdab941f9324d9b397c4570bc19f72f687"
+      ],
+      "AOI_3_Paris_img26": [
+        785774,
+        "f59a61896171f1321ed192f84c155d58f3df3358300552e23126261ba830ca82"
+      ],
+      "AOI_3_Paris_img269": [
+        749700,
+        "a7635b0284ff6e0d1d4390fdd778320cd03901bed568d7de4aa7c35d77d1ad66"
+      ],
+      "AOI_3_Paris_img271": [
+        385003,
+        "36d55cd965fe16059f1a84808fb12364ebf3e94bab6c9421eda2d42a278b41da"
+      ],
+      "AOI_3_Paris_img278": [
+        877663,
+        "644db86d8f3d821cd04bf0508eb7d6a708b1b21001a620d209b7c7be24f74647"
+      ],
+      "AOI_3_Paris_img28": [
+        818754,
+        "97d1d8858635714029b018362087688b54a8342207eb74b0bed558c8983f5d5e"
+      ],
+      "AOI_3_Paris_img280": [
+        888625,
+        "e5ec66ee83e46c9b484a4a75c1a5c6a6bc6af5875a21bd8fa3852355c94be3b9"
+      ],
+      "AOI_3_Paris_img287": [
+        754765,
+        "fbc9650494b6f43e59076bbfbc0849d53bfae9f2bcc3ca2317c483c9437eee25"
+      ],
+      "AOI_3_Paris_img289": [
+        758421,
+        "e53a48bf4da59950ea8e4f4dcf3d2b6f69745863c6ef123bd3cb388f1d99f608"
+      ],
+      "AOI_3_Paris_img298": [
+        530331,
+        "697ed07e9fb8fd8a03cfdf1f477207813356d3b04edfb41eecf223a0b55a649a"
+      ],
+      "AOI_3_Paris_img299": [
+        829113,
+        "4d9f812b7d4e95dc52e60b67ae7af65993050a4300eff961bd33e99c0ab1961d"
+      ],
+      "AOI_3_Paris_img300": [
+        856990,
+        "1195c25c5a2e32192a03bd06fcc4b475126ed07256ca92f9c1f78b4654f9367c"
+      ],
+      "AOI_3_Paris_img303": [
+        867984,
+        "424c3dad667886d5bf16ba75a0afa9da8b7e736fb3e3a470f50899672fe325ad"
+      ],
+      "AOI_3_Paris_img304": [
+        873840,
+        "9ee1d046bcc5508df596bbc34c1f7d9107a573adc521c7ade12028b63b71c699"
+      ],
+      "AOI_3_Paris_img305": [
+        884666,
+        "6936f5855bf7f1a210cccd1f5c04129273c240e19bc982910a73f1ccea179a62"
+      ],
+      "AOI_3_Paris_img306": [
+        890026,
+        "33604b99cc2647536eb2cac1321f83d5a6addd5e674fd3823cab989de080f04a"
+      ],
+      "AOI_3_Paris_img311": [
+        763009,
+        "6e93c93bbe84a0784d1dbd184f1225579142fcfcd850857d513c445d4c073b72"
+      ],
+      "AOI_3_Paris_img313": [
+        760570,
+        "449231f7acdb7386f87a241a729d314f3fcb483a46ef5508b13343f0d865bbc1"
+      ],
+      "AOI_3_Paris_img314": [
+        746830,
+        "3f65414440955d3a49045e0d0c8b3873784f3eea825a10e910d4e571e32ed913"
+      ],
+      "AOI_3_Paris_img32": [
+        686830,
+        "6833493a9d3207c5fa0e9e9d0f594f44bb0962467e67120e32768bd3e5d0db4a"
+      ],
+      "AOI_3_Paris_img328": [
+        875246,
+        "70aa60f3f07a55a9036cf6433b103c24707e07fa40056fac492dd5ec4c205b88"
+      ],
+      "AOI_3_Paris_img334": [
+        831600,
+        "af4fb38e031e1f9186520a52899fb842af9b7d6aa0aa929d3ee1ee96b320ed20"
+      ],
+      "AOI_3_Paris_img335": [
+        823699,
+        "80fef84fca50b7c664e55577637eb856a1413e7b9d9752204e9e0833203df67f"
+      ],
+      "AOI_3_Paris_img336": [
+        809971,
+        "c6c1ee5e9b66ae3b12db188ae13e6ab89a074025af81e33dcfd537ed70371f76"
+      ],
+      "AOI_3_Paris_img337": [
+        776624,
+        "5cded2e382990366b7652f65208fbd6a5911d2fcfd440f6ff172abd829a34025"
+      ],
+      "AOI_3_Paris_img338": [
+        762353,
+        "3ab0c19cae79cb065b62273f47bbef306c20020d30553fb68885a9dd3d352c2c"
+      ],
+      "AOI_3_Paris_img339": [
+        754426,
+        "d1de0a00c87b5ceeebad4d6d5500eeb0c8b1c4348e37927a68c3f458cea9c750"
+      ],
+      "AOI_3_Paris_img34": [
+        803284,
+        "4fbeb003c6f3e35ba06e6c56d803c3e0a3b599b240aa5bc2a8e279ee8e176673"
+      ],
+      "AOI_3_Paris_img340": [
+        770757,
+        "c300e3762bedd5ff8311b36cdd501d323dabd558c4d3e965c697f8d439ece6c9"
+      ],
+      "AOI_3_Paris_img348": [
+        744735,
+        "86572816782be73bec1dbded4c45aba00dd3c59f84c800df6d8c4f4705e99151"
+      ],
+      "AOI_3_Paris_img349": [
+        762926,
+        "7f30c18eafff28e94535f6fdbb27a1b080b142dfda4a71a96ce79d152417242c"
+      ],
+      "AOI_3_Paris_img350": [
+        727296,
+        "8f5087a0bb25afa895aea76eb0d260251cf6f1cfdc967fad727b0bc53f9b5744"
+      ],
+      "AOI_3_Paris_img353": [
+        738170,
+        "b4ab70dc1361a592c1ce3e0c855279c7d98fe1dc42301259df19d4c26f1f6bbb"
+      ],
+      "AOI_3_Paris_img354": [
+        843481,
+        "1e215aa790c806f1133ac487cb05fe95caca38bf673d45a64752a4d4d8260472"
+      ],
+      "AOI_3_Paris_img356": [
+        859842,
+        "21a08e1c32ca31b054a4b962dfd19543ec6563e56f5a6d4c0c1af15459c8a5bf"
+      ],
+      "AOI_3_Paris_img357": [
+        895628,
+        "1b711c0c697df0e9a1645197289fcee3ce923621cc043c8be022b5954832010a"
+      ],
+      "AOI_3_Paris_img358": [
+        888767,
+        "6d5a30f9f424644cd6bf2f3c96e22ff4567b1f0b335af56e678e740385a94134"
+      ],
+      "AOI_3_Paris_img359": [
+        868930,
+        "a5fd801f939bfca8476ce75b730769ee67a3b649c565833b49c3223212d78e36"
+      ],
+      "AOI_3_Paris_img362": [
+        808148,
+        "266b6c6ae9e560870b5a952c936dce358c4b3b2f81ae163ea6d68c65600d3be9"
+      ],
+      "AOI_3_Paris_img365": [
+        757027,
+        "30f58f5e3485764331a65f8aa588543637dda1344a3dc195c511671853ac3005"
+      ],
+      "AOI_3_Paris_img367": [
+        758406,
+        "4ab16a0641baee1853ed47e187432f31a730aae1dbe27a09629f63c7407e4e37"
+      ],
+      "AOI_3_Paris_img368": [
+        758396,
+        "b87893ec6f17c4d3e54c9c5bbeef8cf7e4eab621838b97c30e0b575f87dcfd65"
+      ],
+      "AOI_3_Paris_img369": [
+        753891,
+        "2301b47f2e640a0064df8f8303bb828570eeac989f1f33d945756bf939bf93a7"
+      ],
+      "AOI_3_Paris_img377": [
+        758468,
+        "1c5a02d28a2babdd68da10578327aeb3267231b1e4f9138e396ad829efda682f"
+      ],
+      "AOI_3_Paris_img378": [
+        770855,
+        "98faaa0be3d271cf66921330f199aab883df962799768627c44b53a638bf3402"
+      ],
+      "AOI_3_Paris_img379": [
+        744647,
+        "60676e065fe41b79d3c023d81020530dfddf14485a098ef790317d2058d72208"
+      ],
+      "AOI_3_Paris_img384": [
+        887115,
+        "a7e1b90d35489ebcfd030a8fbf71b21cf28211d981de95a7700745a68337b678"
+      ],
+      "AOI_3_Paris_img387": [
+        875872,
+        "cd64c53b1dd775a4f75250d11c0e5b17a04cb31471f3479ca67084071eee2a24"
+      ],
+      "AOI_3_Paris_img391": [
+        836439,
+        "175e2eea86b4442ff3389878d8a172644c786395d9cb1bccc1e68ff8d6fcb752"
+      ],
+      "AOI_3_Paris_img392": [
+        778424,
+        "c0e945d6027fe25107a7c1588fcd2f3eddf77dc3d651cf47c37d6c025f44f5a1"
+      ],
+      "AOI_3_Paris_img393": [
+        795928,
+        "0d22e0f9916d6526c66c152e5babf1a107bde9951bcee0abc9e51c3c8849765f"
+      ],
+      "AOI_3_Paris_img403": [
+        774891,
+        "296e1224c1b7bf835b9bd525333f91a725cac6157560f39f2204af2d37af5d61"
+      ],
+      "AOI_3_Paris_img407": [
+        744894,
+        "5be2c5d02fec1a6570a53c6aefe61098939d46743abc54e20d3e1f2b6e77fdac"
+      ],
+      "AOI_3_Paris_img408": [
+        745115,
+        "5c59d85c48731daedcc17bca4f3bfb9c353a91322fad7fa981e3cb5256573559"
+      ],
+      "AOI_3_Paris_img412": [
+        844194,
+        "919d8ba13eb7dd56724a40794f15787d91567250909f2ec2d7d7261eba5ef1ff"
+      ],
+      "AOI_3_Paris_img416": [
+        881727,
+        "d070a7883717ef698e8ce36dccbf711f26aa003d72ea7b4256a60f7bf693e103"
+      ],
+      "AOI_3_Paris_img423": [
+        777915,
+        "74fbd7e66dded3d9b5187747b973fead15bbc08fe9dadfc590e84b85ca9adc74"
+      ],
+      "AOI_3_Paris_img428": [
+        718228,
+        "6a08c49239eb66b35ce43a3ad2476af0b5bcd7d255e1e0b19329c060c61e92f0"
+      ],
+      "AOI_3_Paris_img429": [
+        736439,
+        "3c3e8c911581eed35305f8fb7d9adcc2801e866e3e7ec2bd4e9a16fdbc59f612"
+      ],
+      "AOI_3_Paris_img43": [
+        737521,
+        "03721ec7352e8200781d7d224b3f6ad95753c448a170e18e3fdb95d078df97c4"
+      ],
+      "AOI_3_Paris_img434": [
+        746196,
+        "120d1801d910bc47685c6632d7e61bb96b9fc09d1bfef0e063bb2b7dd5acd138"
+      ],
+      "AOI_3_Paris_img435": [
+        748856,
+        "e18f38ff93fd3241cb6c8eeb24cb77c1cfd388977c8dbd4c578102c90c8e849f"
+      ],
+      "AOI_3_Paris_img437": [
+        689720,
+        "63809111029fb7389e177d642b987b3deab8dfc44a16625d4b187c19a9f1e6f5"
+      ],
+      "AOI_3_Paris_img44": [
+        453950,
+        "f50fa129daa9dd027daf90562f95b07304bbde9efee382cf2e9ff6d34981293a"
+      ],
+      "AOI_3_Paris_img443": [
+        829877,
+        "2a959ae5e37744b5119893f319959b5b13a827c3e55fbe2181ad820c87acfea9"
+      ],
+      "AOI_3_Paris_img444": [
+        902841,
+        "f2d94fe3be779442d31df49ca920f9ef6912631f074d7e484b512da99746e9e7"
+      ],
+      "AOI_3_Paris_img445": [
+        898763,
+        "5b39a938badd98bfdf6c42960d8ffd6cec267dd3ca58e1476ef57009a5cdc84e"
+      ],
+      "AOI_3_Paris_img451": [
+        864540,
+        "acceff4326a1c6db7cc791e571fcfd602d1194ebd4a483350d6b9f7497076712"
+      ],
+      "AOI_3_Paris_img452": [
+        817787,
+        "94f81a95dc27cdecc1a6b5c598e0cd70abb1f5b3b8848266be7b3f5fe5173796"
+      ],
+      "AOI_3_Paris_img453": [
+        777771,
+        "9ce501c8914492bb3da4bae4b60e7487cab450946af1aef46a939207599984c4"
+      ],
+      "AOI_3_Paris_img455": [
+        780812,
+        "f61758c86afe5ec00a74930aefcd163f0e385a3c1437e325a0c83d1cab8bc877"
+      ],
+      "AOI_3_Paris_img462": [
+        717122,
+        "6291f7fa43ffa81a378653452d868273483db1df5c20f63fa75c944cdf743df0"
+      ],
+      "AOI_3_Paris_img463": [
+        797456,
+        "c8135489890f95a635def168514c03029a05c30bf5745b5e53c2584476941e3a"
+      ],
+      "AOI_3_Paris_img464": [
+        770736,
+        "bf85b02c0948a5fe1f3c0f179de5c6b09519e37a655e3c406b8df87f58bea0df"
+      ],
+      "AOI_3_Paris_img47": [
+        412359,
+        "6b3cf2cb76d8a26dadd971b304d73e8b01e72c37aba74a124f6e86e09e578228"
+      ],
+      "AOI_3_Paris_img473": [
+        669340,
+        "6d811827041b16589184d48f7d311649f23ca42de909b3e63fdc6c1d87380156"
+      ],
+      "AOI_3_Paris_img478": [
+        809871,
+        "eb6da32a200ccd660a078543443467a079e1365cda4d5981b77c1e8aad1eb712"
+      ],
+      "AOI_3_Paris_img480": [
+        897319,
+        "da797742feb1e1eb62023b426373468c26495148d861408fdf6f07def6c83360"
+      ],
+      "AOI_3_Paris_img481": [
+        900636,
+        "5d114f6fc9e75858853fabf939e1af782cb7f83106f7dec4c304dd285db84142"
+      ],
+      "AOI_3_Paris_img482": [
+        881350,
+        "75b772b6c3d682101d0abfb698b0505dcdf6eb349ee255e0487d096692edd1f0"
+      ],
+      "AOI_3_Paris_img485": [
+        891709,
+        "1a4beb2189ac46b3f19a7ac83629af8b9f2129978e457a7ee7a249eab2057b1e"
+      ],
+      "AOI_3_Paris_img486": [
+        877363,
+        "ebfc0f2b9990496a82b1f3178ad0ed49c0e637078673a2282c765a87c72d7dc1"
+      ],
+      "AOI_3_Paris_img488": [
+        792621,
+        "d5607af55b0cf327f9e4c2ad84880605d41f1b0a438101a465ecbe6a5438d4f4"
+      ],
+      "AOI_3_Paris_img49": [
+        719057,
+        "d8cdf4d909b3eee66c45767707e61630177d762bb1cfa8817838c4a8dd3ab1fd"
+      ],
+      "AOI_3_Paris_img490": [
+        778010,
+        "0286d1796f17c65e393111a550f2ec35396746badce9e8344b819c4963d6cf1d"
+      ],
+      "AOI_3_Paris_img491": [
+        772985,
+        "00f1b1db76aaddf495624c7c2197058d16010fa115720dd1c1ef97601ba17308"
+      ],
+      "AOI_3_Paris_img492": [
+        761059,
+        "fe73833087020e45f59a05b37bab957d2c492cb10fb87fe0b3cca3583008355d"
+      ],
+      "AOI_3_Paris_img493": [
+        747588,
+        "af59475fc382e704f78dbe03b6eec8b281a95305059703f4823c57f65961a17b"
+      ],
+      "AOI_3_Paris_img494": [
+        751170,
+        "f6f88075c93fa109e2aae394977dc94525b8a219f44b5f8b463384970a902788"
+      ],
+      "AOI_3_Paris_img499": [
+        793106,
+        "f6c6140c796bbbc3567f5d7aadae98154619ed231b5e8f7dffcb82a0fc3b0aef"
+      ],
+      "AOI_3_Paris_img50": [
+        699440,
+        "17071c66e1f18d88def9c49c775e7ce79a09a01fa849e3a22af0867daaf5532b"
+      ],
+      "AOI_3_Paris_img507": [
+        833410,
+        "0fa04a7d8c8e510444840f892f6abdf3c7205dc215beb4c28ad3506bb56a4f4e"
+      ],
+      "AOI_3_Paris_img515": [
+        678970,
+        "4fc9307b7fabf97b34685c80f158c840c45bea783e48d823cefffc0ce5221057"
+      ],
+      "AOI_3_Paris_img52": [
+        626907,
+        "487824551b408c729ef6eac0c7f3a7313c48ad57478b8d0330c2aa3e4d0258e5"
+      ],
+      "AOI_3_Paris_img520": [
+        869049,
+        "739604d2185682338f61f98923b737985093e0cd69998bde20308c2fe73306ab"
+      ],
+      "AOI_3_Paris_img527": [
+        797407,
+        "e73680ae149b59e4351b78d9f6f3d5ba97c5d70d363ce4c705af2d1832e527ef"
+      ],
+      "AOI_3_Paris_img530": [
+        774198,
+        "fc2df798a496e5f39a325dbb26d38e5253bc76a8b4e7cc66194b955d0c8f6f5d"
+      ],
+      "AOI_3_Paris_img540": [
+        682775,
+        "68dc87a24712f4244b2d0ddf4bc24420ef9862694df8b06a18c4585ab51fda56"
+      ],
+      "AOI_3_Paris_img542": [
+        737564,
+        "3e0e5561cd03d38b1d86076020f36b1618bdaeff7ffe92e087bb05e91831e00a"
+      ],
+      "AOI_3_Paris_img543": [
+        780747,
+        "da2a8b470972e74a43eac5cbfed5fdfd9405b8ba27b4db48181105154881cc21"
+      ],
+      "AOI_3_Paris_img546": [
+        859053,
+        "6f87f237345b9c367c692cc24188222264e7032b03082624087c76fc3a286760"
+      ],
+      "AOI_3_Paris_img554": [
+        621579,
+        "da0266be6cf63933461c3f9bc843aac765bcb2615e86cffadc1a3f15e83fd95b"
+      ],
+      "AOI_3_Paris_img555": [
+        653733,
+        "e9867f623fde404476ad16de9eb6ba9bc0dd8e57f2bc65c1647abfd7e2442a75"
+      ],
+      "AOI_3_Paris_img56": [
+        792325,
+        "e9d3564273dd0e07e6cfb9167e812829989f22ee314e732d066590aa1b8fef3d"
+      ],
+      "AOI_3_Paris_img564": [
+        852977,
+        "d31f39ae30cbdb5e44f85320559e122eb120126f07660bb50e2b063543b8870e"
+      ],
+      "AOI_3_Paris_img570": [
+        775235,
+        "8c026029c37dbb94d2e66e025ea7ae21af3e325c962c7e3b68c3bf5c87f0009e"
+      ],
+      "AOI_3_Paris_img571": [
+        779242,
+        "c961431e48627ca0db2570de84b26ef901069b036e77db3c00d3c97eea5b0738"
+      ],
+      "AOI_3_Paris_img574": [
+        754980,
+        "f7a763e1a908a9e1482ae4c0361b6f1f056b9c5c74c8007c21028b6bea3f47bb"
+      ],
+      "AOI_3_Paris_img582": [
+        791793,
+        "f4c0e4144b31a40caf0bef3500d21b1c27a72a2270698bb58ee0355046cb9238"
+      ],
+      "AOI_3_Paris_img584": [
+        727188,
+        "f1e860f970c3b58dab7bfa448991c41c404c67da6f3cd9ea16fa328752c1e8e1"
+      ],
+      "AOI_3_Paris_img585": [
+        743212,
+        "19c390a4b9150c640a7810ed67f62928223ef26e0f50dcd2fcdb2c9c127017f4"
+      ],
+      "AOI_3_Paris_img586": [
+        773163,
+        "c84ff332784426bfda19156b6d9cf173f656a174c4bd257b77d7b33306d4c701"
+      ],
+      "AOI_3_Paris_img587": [
+        743591,
+        "e322e5cc52f8891c137ccf9fa4d5e2544924251dd013fb62913e216e66b60bc8"
+      ],
+      "AOI_3_Paris_img594": [
+        867713,
+        "627fe1825d4fedd6a4f8dff483fd8dcce525a54683247921e93149f4892ed9eb"
+      ],
+      "AOI_3_Paris_img595": [
+        857038,
+        "326c15c3d3f572fe9099f699fe68fec3f261881987de60604127bbd403784136"
+      ],
+      "AOI_3_Paris_img597": [
+        800046,
+        "26033093c083bd97b56de5f1fc39f07e4a7ebab1ba9eefe9d2159e809dcc9e61"
+      ],
+      "AOI_3_Paris_img602": [
+        827536,
+        "4fa0d17d747b87e4bba40318e65be0e6c45c4e2d34900a801e783ae29073fc06"
+      ],
+      "AOI_3_Paris_img608": [
+        792198,
+        "f0c0fb2966d4aba9aff30448c7ed470b971ef0b46a1b97138b304f7b94f0cb4f"
+      ],
+      "AOI_3_Paris_img613": [
+        863132,
+        "8c27e1ba63685e26994060563fa966cda4cb4e4e8657f7d7cc2865a18a61c237"
+      ],
+      "AOI_3_Paris_img614": [
+        819655,
+        "471f90e80fe2131c9490259c36380f1120bbf57d901e7b7a92653f1651d1d663"
+      ],
+      "AOI_3_Paris_img617": [
+        773970,
+        "d647235f62c655896f6c93ffbb662ae990cb41ef36aa8db6bb508a9b6244f388"
+      ],
+      "AOI_3_Paris_img618": [
+        763932,
+        "485f6aa459df82ad7cb64629aee35c906a4bb157226ef48ad9539eab970d826d"
+      ],
+      "AOI_3_Paris_img619": [
+        770806,
+        "1c248cab997c7062351b1a2169f5aff1cb5276586a4c3dc13cc79dc761caf2ef"
+      ],
+      "AOI_3_Paris_img624": [
+        732677,
+        "2744a1a577f7dcd21b44c021944b1ce32fc4ea454ef865917bbb2eb25f50cf8a"
+      ],
+      "AOI_3_Paris_img629": [
+        774157,
+        "2f5fdf77d199c07d70e1e8f6e267ed4e222adb598397697966f70b2f18fb69aa"
+      ],
+      "AOI_3_Paris_img63": [
+        593463,
+        "adff64b586b2c09d69ec3a6dba9868081e9e18d003c1e4c485a56b7d96b8944a"
+      ],
+      "AOI_3_Paris_img630": [
+        794544,
+        "2274f8e5d6c43bfbd3e01dbcd950232b8c9d46b17491508b7e65b1495677454d"
+      ],
+      "AOI_3_Paris_img631": [
+        785547,
+        "759e41ffa10ac21d8cc198406e05bda4bbb922d504d6c9761a4e1facf9a2054b"
+      ],
+      "AOI_3_Paris_img638": [
+        813169,
+        "031c69a3a880cb091a869b1902caf822f1a4f7222eeefbecd3657a0e31ffa1b4"
+      ],
+      "AOI_3_Paris_img641": [
+        865434,
+        "a00aa95a0af0334ee4c0dec67ed7e1fee972679a4ecbed951501762d36c34d97"
+      ],
+      "AOI_3_Paris_img642": [
+        861158,
+        "06f1b28e37cf62dfd5de702a865c19dee334cff35b8ba60b318eec8143277a9e"
+      ],
+      "AOI_3_Paris_img643": [
+        930890,
+        "1d6f5b75030bfc537235de7bd61ab78bc12bb6f9e123dd0238206d1b78847ebc"
+      ],
+      "AOI_3_Paris_img652": [
+        888966,
+        "567a500df53d3125672e5801724e8d06ec5b25b9e625ed71c6ba3788dcefb725"
+      ],
+      "AOI_3_Paris_img653": [
+        871899,
+        "0ea95bad62fd15036a1df95ef457e89b74ac83fd7c06e0deb281677e1560506f"
+      ],
+      "AOI_3_Paris_img659": [
+        796940,
+        "beb6103adf45e95f60b60d58b1b4827b6b8bcc1f17d27989df511e719f38337b"
+      ],
+      "AOI_3_Paris_img663": [
+        767878,
+        "5426fccd4760bca7d7d50493bdded3b5b6ff4bcba21336ca74d6c8841e6278cc"
+      ],
+      "AOI_3_Paris_img664": [
+        754956,
+        "29bfe9cba304fd574b22071b0cf8554d3f9ac82dd00d6680949d7faa2b6980a8"
+      ],
+      "AOI_3_Paris_img665": [
+        848200,
+        "050ecb9b06df1bae871c168892c535201d57df2090eaa79356b7562e0bef472c"
+      ],
+      "AOI_3_Paris_img669": [
+        743157,
+        "c2451bdeb2b568249042f8ff283f89ecaf7baaedc8ed09cb0e6bd4344da51371"
+      ],
+      "AOI_3_Paris_img672": [
+        747689,
+        "e0506726b7e3e0facbad13068f8d9148bf7baab6dc92e3c09723e6990f26dead"
+      ],
+      "AOI_3_Paris_img673": [
+        718359,
+        "6b56e443c14dbb69aec56ddaa06632ae207f6aa35c01be203ee24694486ca66f"
+      ],
+      "AOI_3_Paris_img674": [
+        776291,
+        "c07867c92ededbafbf22ffc595970b6f5754ca6bad712af74f7c35ce74d8c1d6"
+      ],
+      "AOI_3_Paris_img676": [
+        791022,
+        "46e2f05ddcd81e04bddbcbc96aa34e820ae7a1d905b3c292da7de284a723d82e"
+      ],
+      "AOI_3_Paris_img680": [
+        873643,
+        "a820ef6e88b49534351e7a2b36e2c7c33c825a24813de17807a4515864210f6a"
+      ],
+      "AOI_3_Paris_img685": [
+        896385,
+        "c9aede70914de15b6edbfb65cbd37cff812da9b49f100971bf73f9127d100987"
+      ],
+      "AOI_3_Paris_img687": [
+        809748,
+        "7bba3e8b78ec94a555d3334a61d8c559fac4709e322f178406ce3a7a2a2cf56a"
+      ],
+      "AOI_3_Paris_img69": [
+        566203,
+        "d5680f335c5c4996dc2609752775d9eec16a8ae656a6ad275b5bff150adb4147"
+      ],
+      "AOI_3_Paris_img699": [
+        891232,
+        "0d90dc93c20081278b6ad0bd90a57436a128c1d2ac074863fbd7e893da4324ac"
+      ],
+      "AOI_3_Paris_img703": [
+        805560,
+        "57c4d84040aba6f54af3a73fc3a9c93a474298bd9d4c7622c9ea58220cdb4099"
+      ],
+      "AOI_3_Paris_img715": [
+        780337,
+        "44dbdbeb38b7e1816b43e78cde4b03033d01edac76fe92893ee6a7170e469ff5"
+      ],
+      "AOI_3_Paris_img716": [
+        796772,
+        "52de2730082bea1cc259ad7855a8d817a7a1b702d724f20c67173ae3768f61fe"
+      ],
+      "AOI_3_Paris_img718": [
+        750311,
+        "909c023d2035bb8e351081d7545c001af797d5c7a21cc080f4bb745a7c710ef6"
+      ],
+      "AOI_3_Paris_img720": [
+        765625,
+        "29017603e0b8ed730a87a4a7147d224a6791db9b0118de019747f7fe7855ee9f"
+      ],
+      "AOI_3_Paris_img725": [
+        852441,
+        "11fad4f05345d431a02f82c27ce7fc390537aea3717e079d448de00059561de9"
+      ],
+      "AOI_3_Paris_img73": [
+        789285,
+        "bad5daa1118282f030969e5974ea1d238efc595ff4fa3d9e855dcc7004505ddb"
+      ],
+      "AOI_3_Paris_img730": [
+        871984,
+        "d91354c499e513a247fef99462862053273f03ddbbf06aa1bae065b23279473b"
+      ],
+      "AOI_3_Paris_img731": [
+        878977,
+        "e2ca9c85543b6253401d9d6d6773590f58290322831ffdb55aa83e3a15b1a274"
+      ],
+      "AOI_3_Paris_img733": [
+        848974,
+        "b73ccb9ec3f69332f850b4d3b598ffc27cc0a39b0cb770196fbf773adc4e91e8"
+      ],
+      "AOI_3_Paris_img748": [
+        793180,
+        "b7ed05bd393e17d33b5031315c5daed2dcc67453cd3ea7af53e907feb6060536"
+      ],
+      "AOI_3_Paris_img749": [
+        795678,
+        "775d26d1a9cc96bd8b8a90ee95714c90792694febbb7f1602cf8a423fc0d03db"
+      ],
+      "AOI_3_Paris_img760": [
+        781731,
+        "2fd43ddc543ad09703891d164c3d7cb27cafb807369b610068411546018e8de3"
+      ],
+      "AOI_3_Paris_img765": [
+        760299,
+        "f61657f8e9add45bbcbbd9ae2717c26d10e23a5a12f6a69e6ab5c42d279b89c9"
+      ],
+      "AOI_3_Paris_img775": [
+        853271,
+        "20545d391fafe773d296ad26e454673de9966297571684b0f4daf92dffed80d9"
+      ],
+      "AOI_3_Paris_img778": [
+        892027,
+        "f17fb60062293398de1a6c9eb4134584ea34cc52dea0f3108e23a13202e8de8b"
+      ],
+      "AOI_3_Paris_img780": [
+        851238,
+        "ddbafc1b899421cc3405370029b4de1db3781179321ab22e8a853d9d94c5066b"
+      ],
+      "AOI_3_Paris_img781": [
+        900457,
+        "374aaaac49a501dc45346ddac1600a0fe28c35d3d79d698e5845387abcf04ae1"
+      ],
+      "AOI_3_Paris_img783": [
+        887097,
+        "3fcdfb6fde312e0c635f25b2d8ee718c6daaaf2c630c386965b001c07d051837"
+      ],
+      "AOI_3_Paris_img788": [
+        870890,
+        "aca9c9a625d9a1d940596e3e7bc8ee2dbb32828da9915fc66a03f071757ac8fa"
+      ],
+      "AOI_3_Paris_img789": [
+        833111,
+        "460aaec1f32b6fb55468a0f8b8340f0bcc9041f5698b0728d2fce68f2bb414c9"
+      ],
+      "AOI_3_Paris_img791": [
+        856653,
+        "a919ec3b509310b709818f02c0a7653a478ddb19837b0d86486a0f24dfba025a"
+      ],
+      "AOI_3_Paris_img792": [
+        864463,
+        "4603caa13d1bc36a7aa184432a6e6b265a857c657ce4ae36563f8d4c6354f7d6"
+      ],
+      "AOI_3_Paris_img793": [
+        773481,
+        "3015cdd601713eb426010901d9b02a422e3de142c4ebd16af2175b58c72a4529"
+      ],
+      "AOI_3_Paris_img794": [
+        771546,
+        "662128d0338e3ee09af1703c985405b09a830b86e3ed79b5950b393cd5dfd81b"
+      ],
+      "AOI_3_Paris_img795": [
+        792344,
+        "97f02fccf5c12d2fb8b732c4ed413664b079c9be65f3e9dceedda4b571d8cf50"
+      ],
+      "AOI_3_Paris_img796": [
+        784068,
+        "e481791dea7186b88c5196e1c09e0d008754a90eab1d0420e5cb655b387e3175"
+      ],
+      "AOI_3_Paris_img804": [
+        761791,
+        "eb26f9f1e4a39dc679d739b88679bafa2da6278614eb66aceb150af70f7a0613"
+      ],
+      "AOI_3_Paris_img805": [
+        731621,
+        "24af4ec417114066f917849870c0e7a6505d50e877e73f3721aa272020688224"
+      ],
+      "AOI_3_Paris_img807": [
+        764639,
+        "62c21956a739fe861bb406c8446a1a159bcc3bf5cc26a5e6a972207c9603bf09"
+      ],
+      "AOI_3_Paris_img811": [
+        731546,
+        "74037b545e7668df0e08646d4e5c2e06bb553b182fc7759d169244b171e77a2e"
+      ],
+      "AOI_3_Paris_img815": [
+        857286,
+        "9aa476c76b69fb73cf394a19d4694dfe98deca730cd05764dd3c26241f407703"
+      ],
+      "AOI_3_Paris_img816": [
+        854275,
+        "cb72ae218c29c368bd790886fd7874afadfbcd5ea0a4dbc9860fbecec5b2f5db"
+      ],
+      "AOI_3_Paris_img817": [
+        877961,
+        "b9c7d44cbb73876e359fbf376c327fc35a2d331e3068348174614c9b466688e7"
+      ],
+      "AOI_3_Paris_img820": [
+        842830,
+        "fe135c072c84f4b3e2a063ed19cdbfa88acb6b489047f02fdb370687205227e7"
+      ],
+      "AOI_3_Paris_img821": [
+        880236,
+        "a9a97d3904a0ae3ff5053d013cbdb0269375f497440201938731a102f5b5ddc5"
+      ],
+      "AOI_3_Paris_img822": [
+        891377,
+        "2d195e0ba3edb21e0e3fc55c4e8c75d31a3d0410cf19ac91e73003aa48b48055"
+      ],
+      "AOI_3_Paris_img824": [
+        873270,
+        "10a0f7f318728203323a7716bfbc1d13cbd314adc1485a81d7a8cad132345bd1"
+      ],
+      "AOI_3_Paris_img825": [
+        869200,
+        "8a6e91a49c905da370063c8499f13af448106107662eb9abe390454cd10959a4"
+      ],
+      "AOI_3_Paris_img827": [
+        864004,
+        "ba1000bf0e3d4416e6a7c823f8cde05a1f3bd0c3c48be1fd808499b352a57948"
+      ],
+      "AOI_3_Paris_img832": [
+        869152,
+        "852f8195633167ee7f3e2efef11fc4910ba6b76052fe94fa0891465d3621a814"
+      ],
+      "AOI_3_Paris_img833": [
+        858823,
+        "3d70de9b7eee9f8e385e675264ed3d5e58c23c48701fc36003650de3bafa5c9e"
+      ],
+      "AOI_3_Paris_img836": [
+        788338,
+        "82d374d7963630e0d26914a81d4e610f494496f38b8c6889358c9bc8c9350ac9"
+      ],
+      "AOI_3_Paris_img837": [
+        782065,
+        "91ca25318df4f0f449228303861e4973969158c315543d723d7b6852978d9447"
+      ],
+      "AOI_3_Paris_img838": [
+        822142,
+        "205e6d76cfe87c3921f80a368f5f7343f61560e6181efef46ddaf8f71451c51a"
+      ],
+      "AOI_3_Paris_img839": [
+        792480,
+        "299fa8921b8fb9f6fde4d165574709cdf408e7a1e8f63c7d318ae8be93f5604b"
+      ],
+      "AOI_3_Paris_img841": [
+        789256,
+        "1ef5fe97053f628679dab7641c0ee0f05340d24038b3afedeabadbd4accc7a0a"
+      ],
+      "AOI_3_Paris_img848": [
+        754467,
+        "36632de52803d7e623da469dad18ddf7066ece43c91fe537f37785bf480d028e"
+      ],
+      "AOI_3_Paris_img849": [
+        779672,
+        "7998479bb3005c0fc7fd43e3b3754e49414e662c51978522fc325822cb2ba13f"
+      ],
+      "AOI_3_Paris_img85": [
+        808547,
+        "2bf9f41ae2d321b43b4adef6d2b2f8437eb88895e7f1cd51de47c30893628ec6"
+      ],
+      "AOI_3_Paris_img850": [
+        735464,
+        "72570445d3be8b446bc39a9f748b780d64f48a2b662ab9281549b2cecb770810"
+      ],
+      "AOI_3_Paris_img851": [
+        757814,
+        "68ad60141c7bc4cf8ebb6f6a6fc797bff7673e755b90bd5b5cbb7441c241919f"
+      ],
+      "AOI_3_Paris_img852": [
+        771980,
+        "6b3410636a5b02d99c4a5d466ca486bfa87826447f5b7865be986e1d71b1da92"
+      ],
+      "AOI_3_Paris_img853": [
+        748251,
+        "1f8f76a366130b7deba00a1057cfda746a2563896e15fba42ba016362baa2f96"
+      ],
+      "AOI_3_Paris_img857": [
+        770620,
+        "0881bca47a9c023359650a336e9fae03956b30ff00f6457b2ea45491a8e01892"
+      ],
+      "AOI_3_Paris_img862": [
+        871102,
+        "1d78a56c4cf1bd3cc7c55ba3ebbc09c58ff7c65a258b21dd30fd42b266806a8b"
+      ],
+      "AOI_3_Paris_img863": [
+        879267,
+        "23b94b0e242f47c9f73635c3981ce2bf8a1a50dc561d41093e54996bd7db6382"
+      ],
+      "AOI_3_Paris_img864": [
+        864479,
+        "0e52f52afef501c5281f5348cb7a6645cb580178e0c94589bbd9845ef22ef4ee"
+      ],
+      "AOI_3_Paris_img867": [
+        835326,
+        "fb32b9d7b600085d9e3d3873f2ef03c94edfc8df9f4de1b4056ddbdf7d09d39c"
+      ],
+      "AOI_3_Paris_img868": [
+        873024,
+        "113f0bfd9a9121ad4f831e5799d8aed46468ec41c098478e5afaa308815a4fda"
+      ],
+      "AOI_3_Paris_img870": [
+        874954,
+        "f086969e004a6b994ca3e9cc59560c3bc5d7f1b16452bfd5d79f4b879ff4f150"
+      ],
+      "AOI_3_Paris_img871": [
+        883019,
+        "b85361ae0a414297ae4b0ecf568229e9d820ee597b12996b19feb5e67a2704c5"
+      ],
+      "AOI_3_Paris_img875": [
+        876242,
+        "36dc7adb611304cfa00ae2a4413f9c8c54a1f1faacf1cdda4ee85abd017bfacf"
+      ],
+      "AOI_3_Paris_img876": [
+        869025,
+        "36ff649472ed97cd4472cdfe5196dc2b16a8faf3ea257585aacf7b1b0b026609"
+      ],
+      "AOI_3_Paris_img879": [
+        763473,
+        "fe32a601b53c26cecec9e88f93698bc6d6bbb8bf3ca349d31c2c4bbc55208802"
+      ],
+      "AOI_3_Paris_img882": [
+        800751,
+        "7b1f24f7eaada9749f89a90b7992f562fbe4d3911a2c23f56f6da40b99034990"
+      ],
+      "AOI_3_Paris_img887": [
+        781413,
+        "31e92dee67c46b5e1d9da28c1a2f20236fc8bb717fb5a25960d0c4b63cc6b2cd"
+      ],
+      "AOI_3_Paris_img89": [
+        585433,
+        "82e630d4483c45aa7fdc809d3fe91dbb0275b4ebbb9b3347959b8006076db54f"
+      ],
+      "AOI_3_Paris_img891": [
+        753605,
+        "6b92838c62fc36e6c6e4f7f11a29c6a2a9e17b7fc7d667098d6bb84f92583e07"
+      ],
+      "AOI_3_Paris_img892": [
+        753559,
+        "7aed5f45f1761fd1374d8794bd5e24bba9bb6a12e9c94df8a0e8156fc3e6dfe9"
+      ],
+      "AOI_3_Paris_img895": [
+        786360,
+        "40b4f22aee74dd6b6aecc8171b7b47a04238b36e001eb4d81bf2f25ca523b9e0"
+      ],
+      "AOI_3_Paris_img896": [
+        783989,
+        "d5381893e352aa382e4ca5cc11d0fcbd7b58f7a12b3234b20b643a9813b6c926"
+      ],
+      "AOI_3_Paris_img907": [
+        582894,
+        "1f085314e1ffc70fce924c8737e23fd223e61ffe0bcf54488d98392d5ca48990"
+      ],
+      "AOI_3_Paris_img909": [
+        813220,
+        "a82e5e689a534e8d89972dc98eebe49564cce372f9a19aaf7801d0353fc7347c"
+      ],
+      "AOI_3_Paris_img913": [
+        872753,
+        "2eec72764abe9f05d694bb9d05c3e92aeb8be7a168f567f55d0835136b37ece7"
+      ],
+      "AOI_3_Paris_img914": [
+        876941,
+        "9db5e22900ef36af667896c8835f9d3f90c4c2f652e4f7ce9b23ed30c2b0f848"
+      ],
+      "AOI_3_Paris_img918": [
+        874511,
+        "4377c9c1419fdd51136bacc610bdd872db2aa00dbc2fd30e74041fdc64f4b1c7"
+      ],
+      "AOI_3_Paris_img921": [
+        867501,
+        "3f2133e3fc5e10a629ed747bdc110214fe29a78907ef570aa2b2120850dce501"
+      ],
+      "AOI_3_Paris_img923": [
+        885059,
+        "9bd4f006c8c2d957e812b6edf554a6573b29c197595379bf661913f5f60d2ef8"
+      ],
+      "AOI_3_Paris_img94": [
+        764964,
+        "ddeb6af7e01ef9a40a3583f783aa346ddea1c10c5f41d3b4a77daaa483b9e072"
+      ],
+      "AOI_3_Paris_img941": [
+        790932,
+        "48dee6318475c89213459cd539e583b7c0ba3f21d6de7294b9f2b792c616bff0"
+      ],
+      "AOI_3_Paris_img942": [
+        787167,
+        "18c3c143bc1bf31c82347b0a758b63485a76b94ff43a62dd275675c421250584"
+      ],
+      "AOI_3_Paris_img944": [
+        727149,
+        "fe6cae42a4ed1bfbd9926473231405a802ec1a1069a3f827c3404131119078fc"
+      ],
+      "AOI_3_Paris_img947": [
+        744574,
+        "d38b57bc588b5ce6e16721ca3bcc2e19df61862ca09f402507d92a78ebdf083b"
+      ],
+      "AOI_3_Paris_img948": [
+        715543,
+        "07763cb06634606ecb145190b06054dc8740ebeb7486b12256775d5f2b1f1f4a"
+      ],
+      "AOI_3_Paris_img95": [
+        802455,
+        "d0c1146d1c1b6cae03ffcbcedc0b4fec014343d649709e1efd4285194f2f3c3a"
+      ],
+      "AOI_3_Paris_img955": [
+        861990,
+        "ebcb20ab017d9d0715d0c49bf0dd07591570a05bec006c5df1c776793f59a948"
+      ],
+      "AOI_3_Paris_img956": [
+        846563,
+        "1c85078e9197d09f223700d47d97dca5a66277da83a98abc59d38a07c864fe3f"
+      ],
+      "AOI_3_Paris_img959": [
+        870907,
+        "19c4171ac8607cc2e4237ca72938927d72b8baa58f736172055da3ecb6edfd9b"
+      ],
+      "AOI_3_Paris_img960": [
+        871046,
+        "7a8257266cb01369f872ce454f996a44813eebfbba7a5ed11b07267fbd50a991"
+      ],
+      "AOI_3_Paris_img971": [
+        803692,
+        "6850c89a2f046b72af3e18059467f4e0052189ff9acf9931db1e6e54c9dee408"
+      ],
+      "AOI_3_Paris_img977": [
+        742019,
+        "c2cfd96a1eedf5491ec0e4d986d8783a3dda1273561e31cdec0fa357adad1c58"
+      ],
+      "AOI_3_Paris_img978": [
+        765065,
+        "24b464b9e88a6df3db5da226113aa195fcb527bcaea400e114c065c7d1204d1e"
+      ],
+      "AOI_3_Paris_img980": [
+        727533,
+        "9cd1b0af5ba3019d9cac70226c3b0d1df9c6c52747fa2c4bd13669e4a93dd16f"
+      ],
+      "AOI_3_Paris_img986": [
+        776851,
+        "9bd36d7715c2e49e928e897116b0d7f38c6c1fb43a1e706629617462a4cd3686"
+      ],
+      "AOI_3_Paris_img987": [
+        778370,
+        "5fff871be9c4237bf1770fc2ad9c97cf7275d9bb975050398ac77d8bb4c5118b"
+      ],
+      "AOI_3_Paris_img988": [
+        786482,
+        "3b511e877b0a9e80c20ce2ff2c2f954ccb462332541e7d27c1ce050be1fa5b32"
+      ],
+      "AOI_3_Paris_img990": [
+        726250,
+        "eeeff7360f04c8471ab5710b34fd36f00d0fa4a7c32b643636eff6911aee469d"
+      ],
+      "AOI_3_Paris_img991": [
+        778446,
+        "d9cd0e948a6fc2c26273cad4655b292b02f39d7d7cbce2fccbfdcaecce441927"
+      ],
+      "AOI_3_Paris_img994": [
+        718414,
+        "70374ae9f6fc65fac0d53a826fb1a53d4fde18cf67fcc053192ef14d667bb1d4"
+      ],
+      "AOI_3_Paris_img999": [
+        881929,
+        "80f75d548485d30b8a238e51917b0c483f5c595a4dff32b05539e1f95f36d5d1"
+      ]
+    },
+    "masks": {
+      "AOI_3_Paris_img1000": [
+        9478,
+        "3480f4fbcb53ddbb360c7c9296c427e4fc5bf3b5abe64fe8066a83ab7e1f2f87"
+      ],
+      "AOI_3_Paris_img1003": [
+        8433,
+        "826dc4e4416dcaaee5c9bbf5c01e60e61e60ce5fdeb7387ef98839be9eef1ebc"
+      ],
+      "AOI_3_Paris_img1007": [
+        11565,
+        "f770702792b13bbbd5336e7cdc8f380b8e9f625cd3cdc370e561dbaefe839646"
+      ],
+      "AOI_3_Paris_img1008": [
+        5956,
+        "2eff0bb96cdfa0a5c6b22df222ab8e8b940d9c6e98f2882b1098f90b05ab3755"
+      ],
+      "AOI_3_Paris_img101": [
+        7258,
+        "d5c0d7177617cb27e716d161d2a1d3d53ede179a55d1f78054ac4d0c307bd12f"
+      ],
+      "AOI_3_Paris_img1011": [
+        8811,
+        "99e0e8da9ddd856b97730fda6c29068a147eb5be9e5e04a44316a24940df8c97"
+      ],
+      "AOI_3_Paris_img1012": [
+        4317,
+        "f14559f984d741769ec3c7c441c019e6f3574466dbc7bfa042e0d941175106f0"
+      ],
+      "AOI_3_Paris_img1016": [
+        4586,
+        "da4a2d3730835e704ef650bef034617f99c406441a061a55d28472c19a6f2b76"
+      ],
+      "AOI_3_Paris_img102": [
+        11551,
+        "86f0800e218c104c6cb3f32441d1a6b9c5bbee8cbdad2641305eb9d1b2a94fee"
+      ],
+      "AOI_3_Paris_img1021": [
+        1353,
+        "8792dfb0513b7a54bbe98c74b85d589e6e95f31721ac874ca58a8743cf37be40"
+      ],
+      "AOI_3_Paris_img1022": [
+        1115,
+        "98c3e77b922068532765e12a0de5a4ae941dfdd21e7ed32154e59672e55f8d03"
+      ],
+      "AOI_3_Paris_img1029": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1030": [
+        1031,
+        "9bf89fb9801f5fff645a579caaf15ed3af572e70e98976b0c9beb415db247555"
+      ],
+      "AOI_3_Paris_img1032": [
+        1860,
+        "47ca74803b72085ec2ee2351fae67697b3e441b7ac3b2ccaf984f7a4d535956e"
+      ],
+      "AOI_3_Paris_img1034": [
+        2980,
+        "077f95cb9835ad81cecaeebc382cd44ef57081ab64a30516125237877293ab16"
+      ],
+      "AOI_3_Paris_img1035": [
+        3060,
+        "783df14730913f57d089b6766df57244389519438102c77a3cb06b72ef74c099"
+      ],
+      "AOI_3_Paris_img1036": [
+        1300,
+        "371bbd459f4d34e984079922bd6c03f814feb9e74901d381422645eb2edfd2fd"
+      ],
+      "AOI_3_Paris_img1038": [
+        1823,
+        "04c265c514e3706d35e6ebb38d75c7d661bcf752def10d9d17f0025d7b5f65ec"
+      ],
+      "AOI_3_Paris_img1041": [
+        9859,
+        "42f530c4ecc26dc1282897024430da1f9bdc3ed45b6d8549496a735db21ad09b"
+      ],
+      "AOI_3_Paris_img1045": [
+        8513,
+        "25e18fa1b94b68dc2137c5aa618b199a0eed88f19de4ac367c312b6a32ef0ad4"
+      ],
+      "AOI_3_Paris_img1059": [
+        9673,
+        "7ab1148dd1a53df5873e51cd602e4c5d9d3f55e857618a07bc9d50d12348ae25"
+      ],
+      "AOI_3_Paris_img1060": [
+        4644,
+        "3701b21140796fa8fe9025d0dee03eaedfe77c066315410303b7720c99a9b064"
+      ],
+      "AOI_3_Paris_img1062": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1063": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1064": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img107": [
+        7135,
+        "7f5eb27bf09a5885bce43dd967382d1f55fc789a9ec9c126347ca71417ed25fe"
+      ],
+      "AOI_3_Paris_img1071": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1072": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1076": [
+        680,
+        "b8cef0a41da494cfe34755d4aae8a441d07a9837be48da6159bae4dfaf239c99"
+      ],
+      "AOI_3_Paris_img1078": [
+        2440,
+        "b81bfcbd4f7e46be060dafc5bd25ff63a0d184fbf8f4d9757937819a929fe393"
+      ],
+      "AOI_3_Paris_img1079": [
+        4425,
+        "42fc05bd4a5ae629184cf03cb9ace0e3b778a402c55cf078db7ef7064113447e"
+      ],
+      "AOI_3_Paris_img1089": [
+        7932,
+        "ec27bab5bdf1e1c48a8902ae744470276a7919d2f7c42db1974626ba091f768b"
+      ],
+      "AOI_3_Paris_img109": [
+        7779,
+        "368411c8de201e5e9ae707d43b4a3bc507848bc80245810e9ad8198e0a06c1a7"
+      ],
+      "AOI_3_Paris_img1090": [
+        9738,
+        "61aceb74a1ad278e1855d395140f0cbc1a95e1d7d0140e1d0b98e6e45b777582"
+      ],
+      "AOI_3_Paris_img1103": [
+        8221,
+        "ad49406e0ab3ee6224a437237b38768bad077bcb21798740060e9277aeb5ac71"
+      ],
+      "AOI_3_Paris_img1104": [
+        4584,
+        "dbc9b70712d1e428bb98342e037fc041fc56537898886bae73ba0ebb9d2ce48d"
+      ],
+      "AOI_3_Paris_img1105": [
+        510,
+        "78496498eed54d7989f00504684b28a11a57e535a5692d5fc99c443b55acc72d"
+      ],
+      "AOI_3_Paris_img1108": [
+        773,
+        "fc76d28b1bddee63e215e668cac10f25e79f6cca4bf0bc0228f2339e1968cb1e"
+      ],
+      "AOI_3_Paris_img1120": [
+        1885,
+        "05fc4e1046e849b68aaaf64998be38109405109933df660b4bdd83e4a7966437"
+      ],
+      "AOI_3_Paris_img1122": [
+        1322,
+        "a812b48f969013a4ee3b88f6314f172cd5f1caf8fc4e7d31b4189584472ae4bb"
+      ],
+      "AOI_3_Paris_img1123": [
+        630,
+        "4bf031b05a64c538b9cfabedc98e8eb772ea57d7ddfec35f0423509341131d4c"
+      ],
+      "AOI_3_Paris_img1124": [
+        3297,
+        "2f50ba8727115265193ea6a91e676966a91758f28eb7af831192238d6d9353ea"
+      ],
+      "AOI_3_Paris_img1129": [
+        8992,
+        "6499a736ab352eeb3581a59626c4bc2104d16e168b728461790d2be28fa4a345"
+      ],
+      "AOI_3_Paris_img113": [
+        9314,
+        "4341d3978523861a69a2ba75d36eb3e328a137e1e003ade13497199d8fc98cd9"
+      ],
+      "AOI_3_Paris_img1130": [
+        8201,
+        "946fb285de6c3f68d3795ff8d3d9b0d317c6eeef750fd933b8b48e1f113630bf"
+      ],
+      "AOI_3_Paris_img1135": [
+        9435,
+        "054a5357ff8b403d674e475b8f4576a91850a648789559dcdc50a6661230a814"
+      ],
+      "AOI_3_Paris_img1146": [
+        8279,
+        "898262f1f9c9462583ea1e2622ac540041a20633f57dc33f4ec4b3b28a325de5"
+      ],
+      "AOI_3_Paris_img1147": [
+        5444,
+        "4836f0d2e7ddcf563abaf822c3d789f4e76b8ae7677ffab19f0f383706d9fc66"
+      ],
+      "AOI_3_Paris_img1149": [
+        3913,
+        "ce1f73bc115ac2f606edc0ed3cd2b2e7c4c095f35dc41ce2f6ffede6ef9b8256"
+      ],
+      "AOI_3_Paris_img1150": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1152": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1153": [
+        3208,
+        "f9b8f95671249855ca6bec67e36677e8fe312d8bf7162314b4f785947d67b13b"
+      ],
+      "AOI_3_Paris_img1154": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1155": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1156": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1158": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1159": [
+        2062,
+        "d81ab8b8b89afec56f06136971ca3397985e36dd4c07f4527d7c82ee7663f314"
+      ],
+      "AOI_3_Paris_img1174": [
+        8628,
+        "29d53ea233588eeb9082d6cc921f912382048c9d9667be0cf4d2d2d9477403f9"
+      ],
+      "AOI_3_Paris_img1175": [
+        7982,
+        "d23a43613c5369f8b7dacac810f9da8e2cfe1dd151ce7afa79ae37c24f99eaa1"
+      ],
+      "AOI_3_Paris_img1179": [
+        10574,
+        "37c05c740fe7ed441a410bcac3cba9e3948f27b497905b068c071ac084390f8b"
+      ],
+      "AOI_3_Paris_img118": [
+        8773,
+        "3902344a3e507802d856c7768a19990cd18ab4e660eb68539025f036e67930b4"
+      ],
+      "AOI_3_Paris_img1180": [
+        10649,
+        "ff1541d38fa199d2ba5165cc181640bb307d8fac34683f306d1eff52abfa0ef7"
+      ],
+      "AOI_3_Paris_img1184": [
+        5919,
+        "1808722be49e66bcea3365e5636a8165a20e031906323b254af75db2c8b1ee24"
+      ],
+      "AOI_3_Paris_img1189": [
+        4870,
+        "ef0e3e20167a2b6fe5cf12afd3e971104bd8f612436feb695bd77a488ad9c01c"
+      ],
+      "AOI_3_Paris_img1193": [
+        2357,
+        "fcf54baeaec977c27c5832186cc4837c01e78d68a3d7fd2c70c4bd528a979a4a"
+      ],
+      "AOI_3_Paris_img1194": [
+        2275,
+        "7fa5e8d4ca96932a4ac63d826cd6d3a9b4a505c3a4a741ac7aea75bb64e00ea9"
+      ],
+      "AOI_3_Paris_img1196": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1197": [
+        2570,
+        "9dab00e1fdfa9a48b3a14fe21f8273b5b211a146b3e7d8ef6df70708021b1db3"
+      ],
+      "AOI_3_Paris_img1199": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1201": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1203": [
+        1860,
+        "912fd4fd910c4d157eeb6fbf543100137edce3d3c008297abe16a4e0eb5e7ca0"
+      ],
+      "AOI_3_Paris_img1204": [
+        1353,
+        "09591bbd22216e7b96787abef671aa15109816e50c0c3b6582c8dab48fe65cf8"
+      ],
+      "AOI_3_Paris_img122": [
+        9634,
+        "e37c568233e6eda908031da851392ef4afc29f3afd729ff2832506db5e193ab8"
+      ],
+      "AOI_3_Paris_img1226": [
+        10150,
+        "9f93927b1073c89c02d43a541ea24313fb410a97cf0e3d0985afd9e3c2aa3078"
+      ],
+      "AOI_3_Paris_img1229": [
+        6738,
+        "27fea97f99c9c5ef8a0bde11cc0d536c49ad52e8ff74e167ccbb630afd7a647f"
+      ],
+      "AOI_3_Paris_img123": [
+        10219,
+        "546d7e80d998912328222339e2400226ed86d5bcf08ed00aaf258cadffdb70da"
+      ],
+      "AOI_3_Paris_img1230": [
+        7700,
+        "92a586b1b4de541cadbac84d9b869d5c21c908c21611ca7f600a0be7c74ee848"
+      ],
+      "AOI_3_Paris_img1232": [
+        2939,
+        "b307eedeb3e7159b2e5b66e044d72238110ac5ed8265eb2591fc22d411d46619"
+      ],
+      "AOI_3_Paris_img1234": [
+        1350,
+        "c528793ba66b48e4bf71538f502f62ed3bc7629a2a20aa5c1d9572ce84c8016a"
+      ],
+      "AOI_3_Paris_img124": [
+        9631,
+        "e7fc3e8dfd8bf3597476e60b07881962a9b526631bfb05151ee3303ad6e16a30"
+      ],
+      "AOI_3_Paris_img1240": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img125": [
+        8119,
+        "b2f007a2dfcc62aad469b948a4bee20f0044e947421796d5726444ad20f55053"
+      ],
+      "AOI_3_Paris_img1252": [
+        747,
+        "dc229f0500be9162318e961bb09f99b4f2a3a61dcaafa715ce6024cc95a55b5b"
+      ],
+      "AOI_3_Paris_img1253": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1254": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1255": [
+        914,
+        "41179f415570387e6f435fe8bf5bf3570dde4b8bd628922dde1d98f7448cbea9"
+      ],
+      "AOI_3_Paris_img1261": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1265": [
+        9267,
+        "f5e5c0c6af1e38ee2196e9ccce987c06424de1054e42a6808d7fdf9d3d85e5a0"
+      ],
+      "AOI_3_Paris_img127": [
+        6714,
+        "3796587d201533a13e709ea3dc3f08f6793f351585d57677170ecb257998fedc"
+      ],
+      "AOI_3_Paris_img1273": [
+        4713,
+        "1fc50d671c24ec1c981af6d86fa6c210b59b8554f729ae47b7e884897c249360"
+      ],
+      "AOI_3_Paris_img1274": [
+        4923,
+        "7780af1a3ff29d51cb96034963dbd41af976009b90b3bc8ed412f83b99b2753d"
+      ],
+      "AOI_3_Paris_img1275": [
+        4372,
+        "98e0c7e562005d08156b8cd01043029f5e7b9793031551262cc15f081c668dc4"
+      ],
+      "AOI_3_Paris_img1276": [
+        6659,
+        "8f9d3d83fed947ffdd0550bf9332ce26328f6aa461a2f2a533a501d98a7fe0a3"
+      ],
+      "AOI_3_Paris_img1277": [
+        2960,
+        "d1d81b0dd8a6fef6e781821658d6cdf29c3073b07bb294aac61bd0c71bd63c44"
+      ],
+      "AOI_3_Paris_img1278": [
+        3536,
+        "4d1bdc7a55a28e418777115bdf20482731209749e7f8a5bc9c8c3b88ea2704ee"
+      ],
+      "AOI_3_Paris_img1281": [
+        2396,
+        "eb9aab6768473e2629f7999a2c242806af7a0fa07f5766c280b892ea7eb7b05a"
+      ],
+      "AOI_3_Paris_img1285": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1286": [
+        2067,
+        "09c1efdffec61abdadf4761fc8730f21bfd8c59ecb81bc8fd5535dcb55464348"
+      ],
+      "AOI_3_Paris_img1289": [
+        3116,
+        "3af140dd119dee20a7e0c048da01aca064bbb30541fb7f2325426229ca74c236"
+      ],
+      "AOI_3_Paris_img1290": [
+        1701,
+        "1df4db2e81b2efd3cbbf6d15579234f6dec367bbefad2125c6d85d3368877478"
+      ],
+      "AOI_3_Paris_img1297": [
+        1045,
+        "0450b54b28ba368743e6eb462bbf6b278d2b7b574b019b47cc757d45fa3893dd"
+      ],
+      "AOI_3_Paris_img1299": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1312": [
+        11510,
+        "9678c51ec5a838bb78e2613ec07e56cb8137d4f3f0a768d77531505e2aa85d5d"
+      ],
+      "AOI_3_Paris_img1314": [
+        7228,
+        "67932c6c8c0799ebf3251fc0150445bc9ee01679a7aac1a6879d47883fba6e09"
+      ],
+      "AOI_3_Paris_img1315": [
+        8013,
+        "1976f22034160380ed1bdd8a417f18d2e4e72436018d10377da2f57c74448c85"
+      ],
+      "AOI_3_Paris_img1318": [
+        8852,
+        "aa37abdba4b8bde551275c66f2d00f97f34b40c4c32dc27bf99999f985014492"
+      ],
+      "AOI_3_Paris_img1320": [
+        3127,
+        "40a9a6f927a81a3108769792b59a463afaf9c06accef0d0a6c4036604180d996"
+      ],
+      "AOI_3_Paris_img1322": [
+        5975,
+        "582366f9a97cec06e4fb6de37c4b7a2ec325170d62d7c4701cb376a2ba2d8ee2"
+      ],
+      "AOI_3_Paris_img1324": [
+        3268,
+        "6a1bb769bebdce7d7192880141273fdef894e8f92b11993dfb8be116e1ea2fb3"
+      ],
+      "AOI_3_Paris_img133": [
+        4018,
+        "45364ca3c1eb44ebc7a18c80ea0c538ef4114001c83c52db7e14abdc3dcba315"
+      ],
+      "AOI_3_Paris_img1338": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1339": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1342": [
+        1363,
+        "987723ea7d8acc06a63d480bc1158f2791c4f7f86e8a7c07a8ce940f9a27d876"
+      ],
+      "AOI_3_Paris_img1343": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1347": [
+        1411,
+        "9a2e2e934f27640f54bc96198e2c30174b6fac3e24b65950cedae8ffe7f8318e"
+      ],
+      "AOI_3_Paris_img1350": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1354": [
+        10709,
+        "25f39dceb2e3f6855e4ee6a2418ea84a4330515c85c3aa58af532326bc36092e"
+      ],
+      "AOI_3_Paris_img1357": [
+        11169,
+        "0d45d55642e2d9cb434a9b6e74147a4cf0a23873926f90d1efd0b1ab95b447c6"
+      ],
+      "AOI_3_Paris_img1359": [
+        9005,
+        "9dc06d324a3053a894a918d7a55679113078efcb0b342c6c79232ff60acfe840"
+      ],
+      "AOI_3_Paris_img136": [
+        10451,
+        "df4bd546d41616efce512dcd769ac52190f6091d916ddc8e5573a0cd5a84398c"
+      ],
+      "AOI_3_Paris_img1360": [
+        7933,
+        "c7a9eef6d8f52842683765fea949690e6de1acd9abebe624217a53b486df6a29"
+      ],
+      "AOI_3_Paris_img1362": [
+        10199,
+        "d2ef7895840fb7dc0838cd469756666b3aae56229b3e21f7951d7bf34bcb47ed"
+      ],
+      "AOI_3_Paris_img1368": [
+        4390,
+        "011c11f0c99ba5bab6d45f35d2d7b6a8e7be0246de1f920394ddc5c3b0ec9300"
+      ],
+      "AOI_3_Paris_img137": [
+        10160,
+        "eede524523268e66d26fddf62fa897af32fe6671fcd970958d4b7c3f47a6482f"
+      ],
+      "AOI_3_Paris_img1383": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1388": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img139": [
+        8707,
+        "441e09ab02b583b74019c621153b20ad7649efeaf3069be04ed58d2868540a4a"
+      ],
+      "AOI_3_Paris_img1391": [
+        615,
+        "0f9a9718ab7f536094f24dee752ad13a2f1626657f8add18db6ce248272bceee"
+      ],
+      "AOI_3_Paris_img1392": [
+        1337,
+        "bf1856bf36aee1551a4e8c57b58f9eb85c3e7539c5d881654b7133c491c06285"
+      ],
+      "AOI_3_Paris_img1395": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1396": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1400": [
+        11303,
+        "a7e598566642e8e4eebb2c0aa83d71e41529a65efab1352b0c725c8ebba288f6"
+      ],
+      "AOI_3_Paris_img1404": [
+        12489,
+        "c0428ac1a8c356561d75ef2c25cae3a048bf4d551a4a7a48a7094234cdcb4249"
+      ],
+      "AOI_3_Paris_img1405": [
+        6634,
+        "eccefce296d82af4c51a5b14ccb2ee12c49f2ae728b528e9e1c6d152eb16ba85"
+      ],
+      "AOI_3_Paris_img1417": [
+        6624,
+        "03813eca9898fb3528b003e4bdb08289392779240e4d097ae97dcbc9c3b3e0d6"
+      ],
+      "AOI_3_Paris_img1420": [
+        4538,
+        "da1634c99494b6fbbe0784a00abf9981fc9b0517844d0c6fba30f2a63c1d7b58"
+      ],
+      "AOI_3_Paris_img1423": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1424": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1425": [
+        2100,
+        "f4560087fb760da035ddc141eeb59b21f1c51111a7d82f7ee4736c5c702bc1b9"
+      ],
+      "AOI_3_Paris_img1431": [
+        692,
+        "17c916b8081ee27a595bc2e844c0f656f497c69665282b2fe7654b1fdfd4a6a9"
+      ],
+      "AOI_3_Paris_img1432": [
+        3461,
+        "70ed4fac9f97e443e0a504059ec6c9d1942143524b93a0ca5c8b3e64c37a34d4"
+      ],
+      "AOI_3_Paris_img1436": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1438": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1446": [
+        6425,
+        "39bb0f95f7fa9f00617228a35bc16d5db335824d72defd9b1c180d09767634dd"
+      ],
+      "AOI_3_Paris_img1450": [
+        11973,
+        "a4831cb14781cbef42f76271c920fe954ef26591733907061af7470ae9a5d824"
+      ],
+      "AOI_3_Paris_img1451": [
+        10207,
+        "16184f40cecf8173301dbb3004b9e67d4306b98c64d263a5d9ee588ae433445a"
+      ],
+      "AOI_3_Paris_img1452": [
+        7143,
+        "437620f9485405dabef9a9a9ca7c609ac3f3cd4c9a113ad2d600533ed4bc32bf"
+      ],
+      "AOI_3_Paris_img1459": [
+        5182,
+        "d32fc9cc63eda2a461f24cd82c4bb00ad9d6e0e684813517643a3e9acb34d0f3"
+      ],
+      "AOI_3_Paris_img1464": [
+        7023,
+        "f8f853b7f5e4bc8ece59f01868a82ca7f52c776d70b49047522e63df5a7cd139"
+      ],
+      "AOI_3_Paris_img1466": [
+        3122,
+        "69d3307210902a764c0ce210fd2ecc2772f5b5299676aff431e3076b4a66d5c9"
+      ],
+      "AOI_3_Paris_img1467": [
+        6073,
+        "8bc87840d64f401e12813822a96680638a5f09d21b017feff70bd9b5f1741e76"
+      ],
+      "AOI_3_Paris_img147": [
+        4941,
+        "3812d42a4f23cfb5ae58911c0affa079f64c79bb10f859df495874313c63b5ef"
+      ],
+      "AOI_3_Paris_img1470": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1471": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1472": [
+        1609,
+        "6e0b4fdad9d95e3644d570247eeb5ef564acb1cd70eaae30a9ae6d15f7cfe5de"
+      ],
+      "AOI_3_Paris_img1474": [
+        970,
+        "1ee1f959c319793db558d5073b5c6d6c66d74d70ed460dc4cfa153d9aa3c6dd7"
+      ],
+      "AOI_3_Paris_img1478": [
+        1361,
+        "b310389208bb8304614e418bf07e370ee2f668e3e0e4fa2963b4cadc6115c142"
+      ],
+      "AOI_3_Paris_img1484": [
+        1319,
+        "122471d5c2137ca44fb870d6d46623ff73e5c5f4396ae35217004d5c3f234128"
+      ],
+      "AOI_3_Paris_img1485": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1486": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1487": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1496": [
+        5740,
+        "aa62148f516b35dd7e9edb66487ae4f1c16f656df4943b7b87ec8ad73d6de8b3"
+      ],
+      "AOI_3_Paris_img1499": [
+        7167,
+        "4a257e1ccf17359179475d63cad71359e0d3df5054e923ddcdd15892cce79bc1"
+      ],
+      "AOI_3_Paris_img151": [
+        10364,
+        "1e326e749f5ff5aad01042cd056fced9c21b88cd79cfa400c835d7b1176d6f1d"
+      ],
+      "AOI_3_Paris_img1511": [
+        7322,
+        "7564c707512c360823f61059eb039bc8ea86e4cdb208dd6f0986af8d94e4e81a"
+      ],
+      "AOI_3_Paris_img1515": [
+        621,
+        "552a833313e399ab1872d3b444d67d2e98ecd718c99dc3a68894d5b8bc98d13f"
+      ],
+      "AOI_3_Paris_img1525": [
+        1142,
+        "e0b0a82e71758c4867eea6258b6043f09c74955595fe5add01b90141b7bc8d90"
+      ],
+      "AOI_3_Paris_img1526": [
+        3043,
+        "6974ae7ca4d1d37cec8846a515cdf4a4de124cfb56a66804fdc22488d571232c"
+      ],
+      "AOI_3_Paris_img1530": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1532": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1533": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1534": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1535": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1536": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img154": [
+        10162,
+        "866b5d64476303f9d844671f0cf6294a24950dbe2b16aeb1fce8a7312e0c602f"
+      ],
+      "AOI_3_Paris_img1540": [
+        8336,
+        "e8dadae10a2044f134278298eda1862417713207fb0720b4145b43be4bf0dfd1"
+      ],
+      "AOI_3_Paris_img1541": [
+        8958,
+        "e7d678e8af4282fd7a1b6cef78b9a668ffb935c5f8b172ac8279cea5962d1843"
+      ],
+      "AOI_3_Paris_img1544": [
+        4074,
+        "4a412fdc0d22acbd26cd343eaaaf38198e55762f1041041dd453ea8fa2aabc17"
+      ],
+      "AOI_3_Paris_img1546": [
+        8034,
+        "af3825ee097201de6c6bf1ef0ac94bc0821136067ea3165167f96bfe0a8bc70b"
+      ],
+      "AOI_3_Paris_img1547": [
+        7698,
+        "47a5651793a9c69753cc746fe5ad103bab9ce6e6ca32b1c3d5302c671788dacd"
+      ],
+      "AOI_3_Paris_img1551": [
+        6228,
+        "cabf6eaf25892465ce2b4adf0f50e79110688010f320d3b46ea1ef899ae0a6d5"
+      ],
+      "AOI_3_Paris_img1555": [
+        7194,
+        "c6a2837892a0ef1e553754aee63d9288c36a576a46336b3d441e5d5da579b74b"
+      ],
+      "AOI_3_Paris_img1558": [
+        8403,
+        "5c1f0ff69b05b51e3110e6923530956dba55eca1bae734b29aa10c3264f97787"
+      ],
+      "AOI_3_Paris_img156": [
+        9604,
+        "2195025b950801e95247d9963dab788d7936a84505b56d0c55ac27319c63bc59"
+      ],
+      "AOI_3_Paris_img1560": [
+        8466,
+        "79cd1317d21406da831ce931cbfff86a9a0361c36c3273b4e9b6d6133f5e7cbd"
+      ],
+      "AOI_3_Paris_img1562": [
+        1503,
+        "4e345365c08250532966ba60e11a85c51c5bd804c5602d17f8636b093a3d1a93"
+      ],
+      "AOI_3_Paris_img1566": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img157": [
+        9611,
+        "4fdd6abe198a33597cd0210859f44058329a90f6ecb3c883a218074a3c5bb00f"
+      ],
+      "AOI_3_Paris_img1573": [
+        900,
+        "8bb96f279bb4cfc1dff710d39b18c9e96274f76d943d18d0f024c93c7577c162"
+      ],
+      "AOI_3_Paris_img1577": [
+        1325,
+        "e5c9214b1b716c05a9ae1ecbe540950a126b487a012eac245cf04fa67cea32a3"
+      ],
+      "AOI_3_Paris_img1579": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img158": [
+        8994,
+        "9039df8cea83aeff20ecfd6eafaad4e30b52f74a8d675bdd4750010d69f5bdaf"
+      ],
+      "AOI_3_Paris_img1581": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1583": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1586": [
+        8563,
+        "a3848ce4ec7b7d1f1a25b922a773e3b1c9f4604cf22b1abceae59dd131d1b8cc"
+      ],
+      "AOI_3_Paris_img1596": [
+        7463,
+        "eed1e5d990fa4e13418767568d4885d71eedc6a032347a3d829c2c80eff1827f"
+      ],
+      "AOI_3_Paris_img1605": [
+        3588,
+        "18870479a2f3b5549d6c72407b09b1a57e7d297fea01efc927dc9ae92a6abdca"
+      ],
+      "AOI_3_Paris_img1611": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1615": [
+        716,
+        "6078a20d7de9279fd18ed0df27fc92cc79b2559f82fefb95ecc0c4a266b48378"
+      ],
+      "AOI_3_Paris_img1617": [
+        1409,
+        "9249c9a5a3392fa2abf15f629c763702a5b85625f214dc7c67c8dd35cac03de0"
+      ],
+      "AOI_3_Paris_img1618": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1619": [
+        1145,
+        "704249b177edca9df1e815e130781a6feacc4dca204e688a4a0084527ca5bf04"
+      ],
+      "AOI_3_Paris_img1620": [
+        549,
+        "8e0cf019e914a995b03449bfaa7cacdf20357471d3a227f64ff2a51253ff70d0"
+      ],
+      "AOI_3_Paris_img1623": [
+        767,
+        "5c38aa4b94162d7f6b045f71c114183968335876d1aa9331fa8db2caa4e0412c"
+      ],
+      "AOI_3_Paris_img1627": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1629": [
+        2647,
+        "b440942f4108638a79150ea518aee666875258fb68e8014da06e9824cd700e4d"
+      ],
+      "AOI_3_Paris_img1630": [
+        2918,
+        "acf91571b985902346782c424f51b5761abafc0557bff0c022a8be2718664fbf"
+      ],
+      "AOI_3_Paris_img1633": [
+        7101,
+        "5d8293e3ef805913f7a280c72c1e24a2354d1ecc4f805aa09a19d9f36de6c5f4"
+      ],
+      "AOI_3_Paris_img164": [
+        9074,
+        "e42b270963b0404995599be771ad310c2f6afd2e2b19e13c2a90aa80ddcd3dec"
+      ],
+      "AOI_3_Paris_img1643": [
+        5346,
+        "d672defff4187f6b5e400ede114148526af7deb6e0fdeba30b64d94331745934"
+      ],
+      "AOI_3_Paris_img1647": [
+        11518,
+        "1ad1fa390577d5b0ee191dc7afa07f526fe6e95c6a5cb0dbf0ed4c79fcb3a62f"
+      ],
+      "AOI_3_Paris_img1648": [
+        10733,
+        "2f7db230edff557481d9e30db063d74f919f979425d5cec5a40434998cdc8ec9"
+      ],
+      "AOI_3_Paris_img1649": [
+        8175,
+        "c8a1aab1645ad3b942e079f1126a37caf0f9c0fdf22247944685f24bdb653591"
+      ],
+      "AOI_3_Paris_img165": [
+        5505,
+        "458976347c091e2342a91b8d3af90e87e8f54d617bb0b49b3c4fc8cf8aa7f8fd"
+      ],
+      "AOI_3_Paris_img1651": [
+        7973,
+        "5be8704eb0fed3b61ef8a4c784f3f1fbb93010806244e2f53495140ed2d0e92e"
+      ],
+      "AOI_3_Paris_img1658": [
+        857,
+        "b2bb5c9df0b4ec6f68560178fdac8ce847fc42ee8a55fd32bbdfee9fed48b24c"
+      ],
+      "AOI_3_Paris_img1659": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img166": [
+        6057,
+        "6f7fea5d8445f9e2a3a4be9f5b5e0924f574049d49b5a8ac1a3a83b939282bbe"
+      ],
+      "AOI_3_Paris_img1664": [
+        901,
+        "3fa429a1bec7acb121fa705ce3d97e19b3c0d493a85323bc9efead851f61172d"
+      ],
+      "AOI_3_Paris_img1665": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1666": [
+        542,
+        "50ff4a615305bb5716aeda919000b1d7876af814f58d815f4603ab83b8fbc2c2"
+      ],
+      "AOI_3_Paris_img1667": [
+        931,
+        "5ac43940db7059dabbf1155753b7735315f6a1437f77791490d04e7975a7aac0"
+      ],
+      "AOI_3_Paris_img1670": [
+        831,
+        "4467072804ed3fb0aff72364365f964aafb3c9b29c34239840eb0be15301f9e7"
+      ],
+      "AOI_3_Paris_img1676": [
+        1568,
+        "01056e8c695b951e9a5f011740bfb043f53f8e8a6e61989e2659d2ed788d09c5"
+      ],
+      "AOI_3_Paris_img1678": [
+        3387,
+        "ac2b9bb0189ac8676bfe7d7da7a7e2da5b5c2b82515aff9114f3071258b09382"
+      ],
+      "AOI_3_Paris_img1679": [
+        4601,
+        "9eb3a0e45efad045b3f2dfd1c5461d7737802683204b20daf24e354e9d1ba6a9"
+      ],
+      "AOI_3_Paris_img168": [
+        9602,
+        "3cb299f26d674a5f56f6a615ce8a0e5f79955d30ec66a55044fcb3b9eddc3e0c"
+      ],
+      "AOI_3_Paris_img1682": [
+        2884,
+        "a64e988db17ac73bf303c2dc4b6131353ee0fdc2d18c080c3d6f23e66d86b769"
+      ],
+      "AOI_3_Paris_img1683": [
+        4650,
+        "e8909caf80762027e63c134eb234b0ccc8944281dc089323d29a17887d1c65f5"
+      ],
+      "AOI_3_Paris_img1689": [
+        3686,
+        "66b1a6bd6980461c223bfeb4a130ccaa14b9e7ab32be0a29a22d8757d9b17c12"
+      ],
+      "AOI_3_Paris_img1691": [
+        9893,
+        "0163d29b2b8e230d08fac33e0028fe9c2c31183e8d27947dfa5f37b2b61b7706"
+      ],
+      "AOI_3_Paris_img1693": [
+        10747,
+        "494f263936f96bfe5c697d5185b759c201875343730fac885eb9261c92df7d63"
+      ],
+      "AOI_3_Paris_img1700": [
+        677,
+        "ba0804eb45863b145751514933ec327a4956424f6c0ea387c0de93777a6502ce"
+      ],
+      "AOI_3_Paris_img1701": [
+        2687,
+        "14df535072fbd98e618f35b5682acabdb674cf01680dee780b497555fd344bd7"
+      ],
+      "AOI_3_Paris_img1704": [
+        4510,
+        "e45e4f71d3d544d22eeb51f1b9abb83e03f6375a78eacc83a24913dfe46b3b20"
+      ],
+      "AOI_3_Paris_img1706": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1707": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1711": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1714": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1716": [
+        1434,
+        "4dc8f93c567a018432115517221e78091da6c9127497c98d3ed655275d008b4f"
+      ],
+      "AOI_3_Paris_img1717": [
+        922,
+        "1ea78a65b683c4e5d774f8504b4b799ce5aa3493a662d74328fc2e60bd489603"
+      ],
+      "AOI_3_Paris_img1728": [
+        4415,
+        "a16300c54dc238cf456ebc3505b3165415590611bc9ec38b6a1b4883e0bb01e9"
+      ],
+      "AOI_3_Paris_img173": [
+        8931,
+        "4cfdcbb72cc21c7d78ad3e157bb4abb341327a1bcb8adb36e96261b4e558af48"
+      ],
+      "AOI_3_Paris_img1735": [
+        5089,
+        "f17b63816809a64b688b99d5d69a80c9200a632f03db3b2dcc589edd9c26865a"
+      ],
+      "AOI_3_Paris_img1736": [
+        6870,
+        "4d08d9e198328d4b1aac71a641f7db418ea83fc324ecde70a5c3b8b0fa8cbb92"
+      ],
+      "AOI_3_Paris_img174": [
+        8748,
+        "33a982755ca02f06317f94c99564038ef6804e9d62381240f81f7973dff732e2"
+      ],
+      "AOI_3_Paris_img1740": [
+        8641,
+        "0841513cb42928bb7c4bd5aed2f6b43b2c089215da7a741e4ec345e40734a132"
+      ],
+      "AOI_3_Paris_img1741": [
+        3071,
+        "2b8c65f6ba773c4c031c2f5da5dd49114e6f10124b63706538953dad15d3e239"
+      ],
+      "AOI_3_Paris_img1746": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1747": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1750": [
+        3187,
+        "09640761507d585de780984fbda6dc98ec5287f27c743560215349e70c7421ca"
+      ],
+      "AOI_3_Paris_img1751": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1754": [
+        4960,
+        "616cc6901608e5df0aa38b3adb8db8d1261c1191d5bf119b97a6d671ddd941da"
+      ],
+      "AOI_3_Paris_img1760": [
+        1528,
+        "fe70a9bfbd3d25921cf6871e5331c2f19694b3254141d0872e5c53939072b2b9"
+      ],
+      "AOI_3_Paris_img1762": [
+        5335,
+        "4a9fc2128b4fe1752ab466a66a34246bcc7f2b2b411c80f9b54ac6fbfb5635d1"
+      ],
+      "AOI_3_Paris_img1763": [
+        578,
+        "ee89ef84c6fafe388fa5615e03fa07ea7885120fe3a33b2a4bb271e15670914e"
+      ],
+      "AOI_3_Paris_img1775": [
+        10196,
+        "6b0f6ff63bbc59ba3fc70a7cb2635e6ffcd40f9c45f405c640a721ecbf47ef45"
+      ],
+      "AOI_3_Paris_img1780": [
+        5089,
+        "4ce24596b5a11cabf7bda1739cbc71754842c3ecc18ca882753935c5f8379d3d"
+      ],
+      "AOI_3_Paris_img1788": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1792": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1793": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1799": [
+        3347,
+        "6715cb3516639b2445de0a5c6383bd363276628935d0cf5dc51b7777e06c763e"
+      ],
+      "AOI_3_Paris_img1800": [
+        3155,
+        "d2e46cb6f401f5f12c373404ecc69881e273a3da1feb5e86da203a6c3b57de18"
+      ],
+      "AOI_3_Paris_img1803": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1804": [
+        1550,
+        "8978081610b21b0573c8615735d3836d823d380bd3db0002af67f8626a50ead0"
+      ],
+      "AOI_3_Paris_img1805": [
+        661,
+        "eb61b0f2eda47766b04ece9f6516f2cad983256df554f8f88f44bc186241985c"
+      ],
+      "AOI_3_Paris_img1807": [
+        2183,
+        "6a285ba62e19253bc3c79b2901d505a29d1cd6062b2a093481ef61f3b61b9f0e"
+      ],
+      "AOI_3_Paris_img1809": [
+        1634,
+        "d0283c94b243a1041e42a260d75cefd488d29a59de520ccdb6de2a682467c3d1"
+      ],
+      "AOI_3_Paris_img1812": [
+        1746,
+        "37d62670a89b49b01534ef994683da11e5491eae4d97f1d9257585b5b1fab169"
+      ],
+      "AOI_3_Paris_img1820": [
+        8742,
+        "f58d1c28d075c8dca43104411fbf70e99bd429ef797195cdccfe3e48fb64e101"
+      ],
+      "AOI_3_Paris_img1821": [
+        9131,
+        "9e07b5d57062b7c0539679a3dcc4ff9185b4d1fdcb2690bde2646d671b2b35d6"
+      ],
+      "AOI_3_Paris_img1826": [
+        4706,
+        "cc140daec5a75b05bab4167aae9a329e2bffdb41b467d7d5247f63230e51cfbc"
+      ],
+      "AOI_3_Paris_img1831": [
+        8118,
+        "60a3b34dcf1010540e9a79e3a0fdf2941e0b4d0a7df5ddfe1eaeafee4a58519e"
+      ],
+      "AOI_3_Paris_img1834": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1836": [
+        984,
+        "b929bcf31e57dcccf6eb426369e1e790100b85920910e3a4e37d5a4d54616137"
+      ],
+      "AOI_3_Paris_img1838": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1839": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1844": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1845": [
+        2905,
+        "20f139b1ced2ab3d02e44a18657263ae9de24a0b6ce3d05082abc1d5d825bffb"
+      ],
+      "AOI_3_Paris_img1846": [
+        586,
+        "e540d3ae757073bb88cbcb54bd73e84de9e33365923f2ebb226dc4c831acbc2e"
+      ],
+      "AOI_3_Paris_img1849": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1850": [
+        1736,
+        "4b6a090bba6cc0f295b8e260221ccd202bc1b5386d75e9426fd4b32301fdc121"
+      ],
+      "AOI_3_Paris_img1851": [
+        860,
+        "0b6205f614564c3702a682ab54d5dc28b2e3374d9d1a3a55652a9b36bd7988e8"
+      ],
+      "AOI_3_Paris_img1852": [
+        1521,
+        "692b8274e9494394fb3b24044dc38d4c858b864e865af7c4fa7b35b6c1d82a6f"
+      ],
+      "AOI_3_Paris_img1854": [
+        6117,
+        "9640a6aec45f19107cd4fb9cf63192c6b28f72c0d0b4e6f15a04d8600146f428"
+      ],
+      "AOI_3_Paris_img1855": [
+        5864,
+        "ee99629f2222346eacdf1ef3906e9756b4fe00555349e8b9c83bc6eb87f5d73b"
+      ],
+      "AOI_3_Paris_img1858": [
+        915,
+        "d5779c37b82a53a74a4a1fdf1bfaee392a4dbeade890d7592c4dddb48eedc186"
+      ],
+      "AOI_3_Paris_img1859": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img186": [
+        9477,
+        "2cdae5d29a7ef87777940a18d7fcb21e28091654bcc0054b3ff1f2031ab6e583"
+      ],
+      "AOI_3_Paris_img1878": [
+        1873,
+        "c06af4dbaa04c4b63b43ca009899d2a1d8aa49c2773996754c91e03096dbc111"
+      ],
+      "AOI_3_Paris_img1879": [
+        4755,
+        "035d721cece0460b0eed996422d4ba21e3a2e2618fad454b32babd5ac0341541"
+      ],
+      "AOI_3_Paris_img1888": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img1889": [
+        689,
+        "6bdae4d1618f4d0b68faa013d04e1724ff3e6a0779a52e9e2b0595d5ed7d29eb"
+      ],
+      "AOI_3_Paris_img189": [
+        8343,
+        "d405aeffc8ce03198ea4d06ba4dd1a2093b2488e0c61bebb7fa2bc7d1fe5542a"
+      ],
+      "AOI_3_Paris_img1892": [
+        6182,
+        "e8b20cb9454af27ca9958a595a92eb7ad2308e29120e029966b51eeeb3e96669"
+      ],
+      "AOI_3_Paris_img1893": [
+        889,
+        "ebcfd030dc06931053d0eb88deba9d409ce779c8c66f91bad0cabfbccab28942"
+      ],
+      "AOI_3_Paris_img1898": [
+        2766,
+        "9cdcf64de8c5326305ffb1953cb82acc198d505732856f57a6a4d5d641380a6d"
+      ],
+      "AOI_3_Paris_img20": [
+        3331,
+        "ddb3428ee849e89099d74b6aa531ea4523b98638e24378be4e30dbbb8ee05a4a"
+      ],
+      "AOI_3_Paris_img202": [
+        9210,
+        "a58dd8339c3c2bc81dafb4fefb5cb902e3e4bb752e295ea76e75bc681d584030"
+      ],
+      "AOI_3_Paris_img203": [
+        8529,
+        "12d98b9c762f1b6a14112be84c5f156a23b1ea56cd9769cf6e84431d3d8eb607"
+      ],
+      "AOI_3_Paris_img234": [
+        3424,
+        "3f74919f5d31b412254eb1e4afb825f5a60816adf8fdf408afd894e9bb58d338"
+      ],
+      "AOI_3_Paris_img235": [
+        2309,
+        "5927edff2d046e052a3a7df552a46c8fa141d694aa5e77d7b3086ce3706930f2"
+      ],
+      "AOI_3_Paris_img24": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img240": [
+        8970,
+        "5621ac5c0e2b59b9dbed3f2ee86854f61fe6fdd8285ce65c49caf15503d93418"
+      ],
+      "AOI_3_Paris_img241": [
+        9538,
+        "0195e6a90130f4d899860f9d0b00c61727d8d8af1e8d3137c1bc127dd0987ee9"
+      ],
+      "AOI_3_Paris_img242": [
+        8213,
+        "6853863c386ed91c9a8e4ad617119411ce6e379ed793bbc173bda8c5ef22c7fc"
+      ],
+      "AOI_3_Paris_img243": [
+        4731,
+        "559c7e00e568c96594be6035d871682a132ff5772afb08cd8d847c014ba12459"
+      ],
+      "AOI_3_Paris_img250": [
+        8857,
+        "712172530cd4a586b78d45a7672f1f2bee365189a80ae3b2fd23972b1219fb7e"
+      ],
+      "AOI_3_Paris_img252": [
+        3521,
+        "cb6ab745af8690d48d913a9aae4ed41e8a4829b8074b7f2e7e54f0055c7a175d"
+      ],
+      "AOI_3_Paris_img258": [
+        6314,
+        "ebb00e46ffbe25ac85c46e5db4f7ac39853a220b51703725323818cdc06b18cc"
+      ],
+      "AOI_3_Paris_img26": [
+        3442,
+        "290a7949223800211a88e4a1faf85521c3ca8e7db580b21b38bc40ae6a7b12c7"
+      ],
+      "AOI_3_Paris_img269": [
+        3484,
+        "d8487d79b52e3a91504fbc237313e588208d13def6937dced3be78b14a9c17c3"
+      ],
+      "AOI_3_Paris_img271": [
+        3056,
+        "3d3c53f58de53ca5b18ae6f9363a16bd6f6ae6d57f5402e13c2f1c5f79042303"
+      ],
+      "AOI_3_Paris_img278": [
+        9831,
+        "5c073c56417424c02e183d326cf44a65a59c74ed71cc01a01633e166e8d09c0f"
+      ],
+      "AOI_3_Paris_img28": [
+        4579,
+        "3e63c7a842d855800ccb4f92286fa5639a3640406015562e3d520a6a98561563"
+      ],
+      "AOI_3_Paris_img280": [
+        11173,
+        "7105335eb95d317087094aba4d280020cd1466cd8386acafa8984dd38620a6b1"
+      ],
+      "AOI_3_Paris_img287": [
+        898,
+        "82ee736cb65d9b5e185718c729ae2fcfe8955f4a7f13f0a1ea74b8f55cc16aca"
+      ],
+      "AOI_3_Paris_img289": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img298": [
+        3914,
+        "e344074e8802d5d0b3322c33aa92d5c97341e7ecd8cc6e739ca6c7d98d6ec3fb"
+      ],
+      "AOI_3_Paris_img299": [
+        4265,
+        "1a21ed43e0089487ce73e34df290796b5888c137419bf5297cb445c95249df5d"
+      ],
+      "AOI_3_Paris_img300": [
+        9175,
+        "0a0e92920e65cf5bf672851edaf8acb22e30bbd959fe55679b581c51d6d96ecc"
+      ],
+      "AOI_3_Paris_img303": [
+        8152,
+        "f70c9b9bb8eb03a7c2b4f1050287b5902f8d232afd4d80eedf18bf68936b002c"
+      ],
+      "AOI_3_Paris_img304": [
+        9287,
+        "d96af4fc6b3350be7c6797a5712d31463d87abc87c68aa05339b2f9a6d29cf11"
+      ],
+      "AOI_3_Paris_img305": [
+        11667,
+        "8f6b9195a296f697515a8ed7e0f44ce0d9c98c3209e66568da52ea831ef63a05"
+      ],
+      "AOI_3_Paris_img306": [
+        10649,
+        "8092cae8023dda5c262fa2c6f0d5941ef47eaa19d502ff001581f8745cf216d4"
+      ],
+      "AOI_3_Paris_img311": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img313": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img314": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img32": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img328": [
+        10175,
+        "cd5fbd05c6d9f6c4e52930bf4f406ebe24e06b57c5bb1e623b4b1e59e8145992"
+      ],
+      "AOI_3_Paris_img334": [
+        7516,
+        "09c7d0d7b70802d4cacc64dad64360e7663f5b5d3c7e39d7a2a4590607af4d8f"
+      ],
+      "AOI_3_Paris_img335": [
+        5962,
+        "ee4a68359423943e4927e2685e15af9874d11f9ed6fa22fb8c1aa83140bcd404"
+      ],
+      "AOI_3_Paris_img336": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img337": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img338": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img339": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img34": [
+        1516,
+        "77c294372b582b5325b07ec6643485e9c41713b544eded28e5b7ace390333142"
+      ],
+      "AOI_3_Paris_img340": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img348": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img349": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img350": [
+        1170,
+        "6b46aeb28724672f9c92a7a71e270e088139db34be497e1f88831ed4ed9b42c4"
+      ],
+      "AOI_3_Paris_img353": [
+        4305,
+        "1512508f7719fa807438a44c7547b550db4c3d4808626cbc8aeb33d2b9b40a7d"
+      ],
+      "AOI_3_Paris_img354": [
+        9221,
+        "d26901afaee6bfb19a62e4df6c4bb70ed5acadd417ca05aa089e757e7da4e0ab"
+      ],
+      "AOI_3_Paris_img356": [
+        8337,
+        "debd289dd1f4d21c13d968faa3f38bf3edd86cc52393626cfeaedce90dfbb1b2"
+      ],
+      "AOI_3_Paris_img357": [
+        10098,
+        "17dde07f456bf4384838670914d79eee5de91b8d0c89e7f66153248f3ba80697"
+      ],
+      "AOI_3_Paris_img358": [
+        10727,
+        "69aded1f542f8d2819b4b4403d5bcbd42ee867ac177448d36b2f1f0d1e0ba1d1"
+      ],
+      "AOI_3_Paris_img359": [
+        9528,
+        "4ef864ff71046714a3b175da91a186bb75254f4841fa16938867f6eb7991d072"
+      ],
+      "AOI_3_Paris_img362": [
+        4978,
+        "f096afd9c221dff55d76dc8615df72f4ec542cbb76d331d6f33bdc4d8574c02b"
+      ],
+      "AOI_3_Paris_img365": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img367": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img368": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img369": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img377": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img378": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img379": [
+        1290,
+        "c1c81eb1edb20d2a4b906d5a874a2f0c45757efb70fd1dc493c6b374d7abe9a4"
+      ],
+      "AOI_3_Paris_img384": [
+        10986,
+        "fd5bd3089d55d0e0e4d282610eeb9d2476640e27d5d1d51c8d66f1a60ffda66a"
+      ],
+      "AOI_3_Paris_img387": [
+        8859,
+        "194b7319686ccd4f6f605670e1ba07f7406800fd317561ebc7cd5ab7489fd4fd"
+      ],
+      "AOI_3_Paris_img391": [
+        6797,
+        "3e4d20838bbab563aaada468dca77e60ccf41633197ab48400abc898ff1ac876"
+      ],
+      "AOI_3_Paris_img392": [
+        1316,
+        "c0170b38971c50fce1e4aee699cca4755995dd651fcd562a896859849eda25a4"
+      ],
+      "AOI_3_Paris_img393": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img403": [
+        661,
+        "c152b2c46436f22b5d77f60d526caa30ff8746aa07933fad9c16fe6b091b3b02"
+      ],
+      "AOI_3_Paris_img407": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img408": [
+        1191,
+        "dcdbe7a977409fe2b53953ef757f3b9adfbf5618668617d206656e0589eb6dd0"
+      ],
+      "AOI_3_Paris_img412": [
+        9117,
+        "0370218f2cbb19d2a7b184184d78e7204fbc56e15804ae554f82a35160648179"
+      ],
+      "AOI_3_Paris_img416": [
+        9065,
+        "30f206b14a38e77f3a4860bcbfa00e76b085f46794bc71e578040e0bffa15717"
+      ],
+      "AOI_3_Paris_img423": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img428": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img429": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img43": [
+        777,
+        "647857236980bcc634c2fe79777b0eb024408ed27fcf9ea1d247a5e7f86c1d06"
+      ],
+      "AOI_3_Paris_img434": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img435": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img437": [
+        3050,
+        "0caf569fccf83d26979a09975a6946525d9b38dba24e6f1eb35a28cd562e79b4"
+      ],
+      "AOI_3_Paris_img44": [
+        4842,
+        "1039cd922439c7ba45e2280df2e8b9958b306c2082bb057c466e74210592be0f"
+      ],
+      "AOI_3_Paris_img443": [
+        7904,
+        "89b4e7cd21a5719bb6cc5335565636aae5514f1107bef0e9da002f22d0c3deb0"
+      ],
+      "AOI_3_Paris_img444": [
+        6467,
+        "467a55ab5518a310f5d04e275509d28e345a8170a3e53b2719935c18a5cf65cf"
+      ],
+      "AOI_3_Paris_img445": [
+        8726,
+        "d88546d8f038afdca0def7df4b972b78fd0b6f99d78b3dafaaadd3c70c3ea470"
+      ],
+      "AOI_3_Paris_img451": [
+        7208,
+        "8e3388aed9ba2823eeae901deb32573d8c4aa845ef4208a828868362aad77ec4"
+      ],
+      "AOI_3_Paris_img452": [
+        3288,
+        "89e3465c3564c8417d1015a7c2220c022c2813924c5a404408417f87095e6891"
+      ],
+      "AOI_3_Paris_img453": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img455": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img462": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img463": [
+        4675,
+        "626ae3c7ed8d4247b2bbbd0b22a4b324e558884acf637a574103ca9c60b1f329"
+      ],
+      "AOI_3_Paris_img464": [
+        2739,
+        "fb141fe60558e0271d31515ba68b1ca14a11322125fe35ebadb7268924e37766"
+      ],
+      "AOI_3_Paris_img47": [
+        3650,
+        "44c8afb31480ea7561acd3517983419546afaeb341e8ff8ee05bb81aa8d790fe"
+      ],
+      "AOI_3_Paris_img473": [
+        3990,
+        "09ac84d01aae8e0111c8b6e42e504a5fdac2805b77eefb7bc3738d4e6e6deb9b"
+      ],
+      "AOI_3_Paris_img478": [
+        8691,
+        "e4d7d82091c4d52192a85b4572ab8002ee710db5801957fd29e86341a6a5822c"
+      ],
+      "AOI_3_Paris_img480": [
+        9753,
+        "e20499307da30ade2e8b6cf9ced67183ac9ec264eb1eb959239ef7ff1a6d4f28"
+      ],
+      "AOI_3_Paris_img481": [
+        9040,
+        "360bd3b5a0374add65dbc3fbe19c149ef41a733832b6870a1e1378bed67dd69a"
+      ],
+      "AOI_3_Paris_img482": [
+        9516,
+        "2f89a8aa7213530452d14f4185ea32c8d4519020d336e5f81d5e45386f1c7eb6"
+      ],
+      "AOI_3_Paris_img485": [
+        9270,
+        "70ac6e0950e9b2f7636507f902f0ec9a50272625ca3f0e8ef7576b94dfcf5b49"
+      ],
+      "AOI_3_Paris_img486": [
+        8870,
+        "a3a987e6c2f47bb9873fbbebd59292b161b539846dd93a7c88ac21d33228db58"
+      ],
+      "AOI_3_Paris_img488": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img49": [
+        2335,
+        "6f1a589abd3720c3d06a30fd3d31fdbdca563e857720a33492f78779d996ee17"
+      ],
+      "AOI_3_Paris_img490": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img491": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img492": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img493": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img494": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img499": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img50": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img507": [
+        7240,
+        "36e6ced0b87b37e909aae02115dc0af5550c93b87dce40eebe5672cbbd2ad354"
+      ],
+      "AOI_3_Paris_img515": [
+        8322,
+        "eff9c90d844a2acb60962cad570f61a4adcc78704b99edba8c3f5905fbcfe6a8"
+      ],
+      "AOI_3_Paris_img52": [
+        2859,
+        "0d5a6ea96a596f75bc0ac759ea619fb0cf8bb49f29dc04e64d360dbb34ff0903"
+      ],
+      "AOI_3_Paris_img520": [
+        10324,
+        "08c21faf4db57f66d72c323884fa84fc82e99988328737eac45d65be63047643"
+      ],
+      "AOI_3_Paris_img527": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img530": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img540": [
+        1783,
+        "1cefe77c7b79ca44c70f1504d9c3aeeae3ffc1bd21af110e9bd66842b9ca0a9a"
+      ],
+      "AOI_3_Paris_img542": [
+        1029,
+        "1c6a24f88dd43fc3befab3cce1443a254b27518f7482460d158518995419f060"
+      ],
+      "AOI_3_Paris_img543": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img546": [
+        7934,
+        "eb1b8144b50033291477cef2eedf3011501a026363f93f1366b416f7434ce965"
+      ],
+      "AOI_3_Paris_img554": [
+        5395,
+        "f650d2705d221368312a6983115c7b03f0d72a38599fd0428ad15f3338b690e3"
+      ],
+      "AOI_3_Paris_img555": [
+        4956,
+        "2b745a3d6c072f95b211032472896e1e594a5fb89ec114d6f54743bf0031504a"
+      ],
+      "AOI_3_Paris_img56": [
+        2700,
+        "e0ac114175f1dcbf0a75f3493aad811af041c59005974ce041766cf49fc6c77f"
+      ],
+      "AOI_3_Paris_img564": [
+        6946,
+        "fb3e6efeb3471232589577589a8dbe3880f9befdf01801cb1c07f6db80839a79"
+      ],
+      "AOI_3_Paris_img570": [
+        3631,
+        "5837a1c2fdc31e0a4599ad8dab3220aded37b6ffd8cdcc2ddc0096d09dc24174"
+      ],
+      "AOI_3_Paris_img571": [
+        549,
+        "d8ae2e745e5e3046e59e863f172843b04d831d7610fcb95f157416aefefd8557"
+      ],
+      "AOI_3_Paris_img574": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img582": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img584": [
+        1462,
+        "ea2aad80c37c3bb9ce808d5a354d3b2bcc7ed8de10b9600e73260451a7ff8c24"
+      ],
+      "AOI_3_Paris_img585": [
+        547,
+        "f954b525c651d1dcb77f933791f6a213b6e252dcca85fc408b631ba6f590339b"
+      ],
+      "AOI_3_Paris_img586": [
+        660,
+        "10bbe6b0943d3fae9b0ae231480ba5d8f2727f73966426d6a8c985527a754363"
+      ],
+      "AOI_3_Paris_img587": [
+        1745,
+        "44aa592887536cfbcd18fdac7d7e391705c1fa6bb166465eb28236f9c9df2e18"
+      ],
+      "AOI_3_Paris_img594": [
+        7365,
+        "24669b6b410839289f202c669402a5d9ceaca34dd112cf4d112d9ffa40a4a9c6"
+      ],
+      "AOI_3_Paris_img595": [
+        7497,
+        "c300e9898e907f7dcdbc87cf4d16f0267cdc2b9496c4b6a8c17954b4aafdb928"
+      ],
+      "AOI_3_Paris_img597": [
+        7314,
+        "435dbeab631d516e4e8ba6dbe832203fd0f79b4d537b0fc0a0616dd9f6a44987"
+      ],
+      "AOI_3_Paris_img602": [
+        7484,
+        "c7e4b2c6f74252a76771d431069ff268fa374cf7facb5a2968e210a7fbeaab0f"
+      ],
+      "AOI_3_Paris_img608": [
+        2672,
+        "f12695bf71c759ed8d88f2642f9864d4629bfa1241760f6b940c27041292a496"
+      ],
+      "AOI_3_Paris_img613": [
+        4030,
+        "b21e82f2beda04ad75db1426e4bb43a208b0f86e1e23ada1b3d90f053a5a57a6"
+      ],
+      "AOI_3_Paris_img614": [
+        2865,
+        "e7713892d26657ecd2f3ebeb17165b93e89f181a6cf6456360b55b52b388ee83"
+      ],
+      "AOI_3_Paris_img617": [
+        1022,
+        "900349c183abc72877d30fd536329bdf1e82520b410f14fe6ed4b609abdbc746"
+      ],
+      "AOI_3_Paris_img618": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img619": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img624": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img629": [
+        1187,
+        "22f7e91dfa106c5bdddae931ce8cec82af2d2ec29e2be8395d37f8b47a5932db"
+      ],
+      "AOI_3_Paris_img63": [
+        3974,
+        "8deffbb413004738c9eb86d378f95dcda4db591b820ca73279f5609e23a9b9fe"
+      ],
+      "AOI_3_Paris_img630": [
+        3130,
+        "6e60599a6884452fcfb481014fd8e520d1319d01ee839b8f52bf7ea81c8a3b3d"
+      ],
+      "AOI_3_Paris_img631": [
+        3456,
+        "4c0c472f1a852f90bdd55c6e7dd5e8313d3d896c11984d3ae1632dad2d8efb67"
+      ],
+      "AOI_3_Paris_img638": [
+        5331,
+        "4643a89f3e0b46a78671e5717b58e00f1d37b8f81b6d901f1e6908035e5be6d7"
+      ],
+      "AOI_3_Paris_img641": [
+        8631,
+        "5f4766391a66b54b821c037bc4d9a49b3a7703ce44cb2a8cd22e31e00186bb1e"
+      ],
+      "AOI_3_Paris_img642": [
+        7908,
+        "dc4598e5ca38667243ba9a60c7ef2c3e6249e5645720f02f8e6f8377b747bf30"
+      ],
+      "AOI_3_Paris_img643": [
+        8836,
+        "79906195c95ce9b1e7de989d92ac405c157f6bd1860c68858c57c1e1bd0243bd"
+      ],
+      "AOI_3_Paris_img652": [
+        11179,
+        "4ccedc2853a5561821dabb7cb3e003ec9d4e72fe7ba71218188163658c75f71a"
+      ],
+      "AOI_3_Paris_img653": [
+        9724,
+        "d9260d6734ec0513dd95dbb4a12124195e51b49bac585bb3fd57d5b9cec6677f"
+      ],
+      "AOI_3_Paris_img659": [
+        3688,
+        "f02c555e07ff8159f613456513b24b77df9a524925defc0774b4813ad5c3e682"
+      ],
+      "AOI_3_Paris_img663": [
+        1040,
+        "df705289130904be7429fab79745b3539ba833267ca1ce093898617d9abbc94a"
+      ],
+      "AOI_3_Paris_img664": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img665": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img669": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img672": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img673": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img674": [
+        2505,
+        "c7c19cc1ce1de7cc1024e09c9a5856f9a820699d36db19cec258fdbaf3e71d29"
+      ],
+      "AOI_3_Paris_img676": [
+        4179,
+        "73f5a088b090b9b090f3907ce0ba40ea4baffa0e09b5f537d258993ee3fd84fa"
+      ],
+      "AOI_3_Paris_img680": [
+        9588,
+        "27e9740f1a0b8cb3ca123b2a3690f0e8f078cb57313d7afd13397f21df4d15a1"
+      ],
+      "AOI_3_Paris_img685": [
+        11183,
+        "31c72e4b569ec9515f7c7e9889f682967c9a2a84f7c7eda9aac1392dc98ff91b"
+      ],
+      "AOI_3_Paris_img687": [
+        5923,
+        "8b144656afe7032b81569e374188b8b6701acc76557369e1a1a2e278c46e7047"
+      ],
+      "AOI_3_Paris_img69": [
+        2877,
+        "eaab6f1dedb18e44c8ca3c2dbd9f3b25ef2a9d32ad22af45d4701a87f9aef6ea"
+      ],
+      "AOI_3_Paris_img699": [
+        11720,
+        "f99b2e52b66fc5d36fdee6c338408d71f9735dfd94bdf07b67e51391587fa49d"
+      ],
+      "AOI_3_Paris_img703": [
+        5987,
+        "462428796658c61333d36ed197c5538dd10bf09184f6294cb97ce3b729b8c4ff"
+      ],
+      "AOI_3_Paris_img715": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img716": [
+        1446,
+        "adae8d25e53ad8e0cb3d6f0abd533394275368333e168a24c6bee5e05bd7df54"
+      ],
+      "AOI_3_Paris_img718": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img720": [
+        1891,
+        "83e1d8469d3d2a3298677b0ed5cb210f3b3a460cc3a1dd970eb6e3b68495d945"
+      ],
+      "AOI_3_Paris_img725": [
+        9387,
+        "06fdacc77cd7184689eb625e58985ba35bd8e0c4b3ad34eb44a1dfccd012ccce"
+      ],
+      "AOI_3_Paris_img73": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img730": [
+        10142,
+        "7a2a6dcc49d32d3bb45297d3a6fc0a0786abab7f6ae39be77c71bb8211ef3713"
+      ],
+      "AOI_3_Paris_img731": [
+        12539,
+        "fed288df61201a75a378b723fe87c9701d1686cbe58b5696ade6f3eb2ab0aa6a"
+      ],
+      "AOI_3_Paris_img733": [
+        7866,
+        "a26faa84590220d08f8e984e808c7923ab36adf4b02f85c56a49784283e57c50"
+      ],
+      "AOI_3_Paris_img748": [
+        3534,
+        "7603ec6672cba5d3cd0a0fe16fce62745c4bde0a8b7654804795f5ed979e532e"
+      ],
+      "AOI_3_Paris_img749": [
+        1225,
+        "bf5186bf303ab63826aebfdc4db1cd2acc3449b3ae1d7d38ee3e2ef5c349b100"
+      ],
+      "AOI_3_Paris_img760": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img765": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img775": [
+        8861,
+        "5518793e984061debb4f2303c0b35bec9773ee16760e45ad209ecbfe5db3338d"
+      ],
+      "AOI_3_Paris_img778": [
+        9007,
+        "41bc440365ddf407f1d3fe088173467b21cbf9a241d3d20c976a1667687f25a2"
+      ],
+      "AOI_3_Paris_img780": [
+        9185,
+        "a5e0703d736cbe79ead2f956f53134882dd2c122aea7d833467e19f0e820eac6"
+      ],
+      "AOI_3_Paris_img781": [
+        10802,
+        "c8a28030a031b7ee4efadfbb4f29cca2444fb73f7b4b4046b94f5fac4d0e844c"
+      ],
+      "AOI_3_Paris_img783": [
+        10414,
+        "757d5eb3a7f05f8d819073728f2883fc9a374adbc84e171860beccb646a126ef"
+      ],
+      "AOI_3_Paris_img788": [
+        7009,
+        "a637bb6610a8e86aa8f1bf7c7769f8ba053909cb8dfde0503af690fd71d10096"
+      ],
+      "AOI_3_Paris_img789": [
+        6400,
+        "1aee97197b8a53115920270ad020e0216b0c91c71ba257150790d53460ea2721"
+      ],
+      "AOI_3_Paris_img791": [
+        8844,
+        "f7b71be4007b2b68286187072beccb0a958266794d3cec0766d763d3061ada73"
+      ],
+      "AOI_3_Paris_img792": [
+        8402,
+        "26e2b07641a0a8bad6b89298c2596be7789d9d3eb06cf9ba748d9877436406f0"
+      ],
+      "AOI_3_Paris_img793": [
+        1070,
+        "630ba12134b50316d715afd8e7aebc7fd25a8fd72949fc18725a0c8cc5050987"
+      ],
+      "AOI_3_Paris_img794": [
+        1377,
+        "76a6772f8c610346fe61d4bf0e2745d59f735e8eb30ecb406cf295c55afd77f8"
+      ],
+      "AOI_3_Paris_img795": [
+        1371,
+        "7396d26f642378430cb94e9a80adce6c6e9953700dacd39df91e9dbdcbb492c5"
+      ],
+      "AOI_3_Paris_img796": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img804": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img805": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img807": [
+        1495,
+        "7b8e7604f8c237d8ce78e966a1d514d7190cb06ae4e6f9622cb0e219aead1209"
+      ],
+      "AOI_3_Paris_img811": [
+        546,
+        "2ad0475056d76cf752a4a74198c53810104926373f03a4a4649a0b799ecb7370"
+      ],
+      "AOI_3_Paris_img815": [
+        7115,
+        "8e711d89c077c4ad2801e02ba4fae583f7a5e155c019d1caffbf69abf240ef8f"
+      ],
+      "AOI_3_Paris_img816": [
+        8032,
+        "6583a65222a0e8d70bafac23241c59416f2ada89acf29e9ded837566990cdf99"
+      ],
+      "AOI_3_Paris_img817": [
+        9615,
+        "9c31c3c3d47f632f703183ce736bede6661bc5102e5be17af8c1a13dde271bc9"
+      ],
+      "AOI_3_Paris_img820": [
+        9310,
+        "4843addc6f8bc939b509d4cff5108d6d5e2988a15269c44499a9d084b7a25f51"
+      ],
+      "AOI_3_Paris_img821": [
+        9887,
+        "6f514a6263a27878e745cbfc775ed6cc2f48653b308ec32daca7f75009392cc7"
+      ],
+      "AOI_3_Paris_img822": [
+        7250,
+        "9d3745cfae29b1baf44a44ac085f8d8f9db19db30117ddcfba08f7fba90f973b"
+      ],
+      "AOI_3_Paris_img824": [
+        8324,
+        "916b9404ad9740535824e0bf742226145a7a2107bc3bddcc780d65afd03a8d6c"
+      ],
+      "AOI_3_Paris_img825": [
+        9871,
+        "30925b1fd0176f7a8a432595288b6d67202e644313911c565665ea2fa15040b5"
+      ],
+      "AOI_3_Paris_img827": [
+        7444,
+        "de113572dfd3b96879a521b82e7a07d2af3297fe8e9de76c1838e0fa61457778"
+      ],
+      "AOI_3_Paris_img832": [
+        8129,
+        "73cb00dc46daa8ffac0afb202d2595ac3a585e3aac83c072d2676187b0d87f45"
+      ],
+      "AOI_3_Paris_img833": [
+        6663,
+        "b3722b618b15bd042705369935b451792174c98bc4e17b48af3563a629d5569e"
+      ],
+      "AOI_3_Paris_img836": [
+        2853,
+        "02265955e5810860dbff4d79264045827af1a3f75f9432b4a9b07f0fde455774"
+      ],
+      "AOI_3_Paris_img837": [
+        2944,
+        "2e4f46808206145909c083a267bd137d5673dccac40f28923a5426321ae4117f"
+      ],
+      "AOI_3_Paris_img838": [
+        1141,
+        "40b28de306fd283c76bf09fac97fe6b392e3e6948763c88cf61d05f996bf47a4"
+      ],
+      "AOI_3_Paris_img839": [
+        2369,
+        "5a1751d1210258050d83921c27e9413bf404ef16f95d7641a547deac1fc173b2"
+      ],
+      "AOI_3_Paris_img841": [
+        2190,
+        "d90596c1afd01259248e3233b41b831a5278b9ef2e127d600fd63c61ae33cb03"
+      ],
+      "AOI_3_Paris_img848": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img849": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img85": [
+        3719,
+        "1addee084f57b0349d3513f5f06334dfd09259dbab4ec6214c766cb33da6f60b"
+      ],
+      "AOI_3_Paris_img850": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img851": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img852": [
+        1469,
+        "ff521551e0f22d1fdc70b985646e14e9c01e74f14f0ee1116b92f8a7c16cca88"
+      ],
+      "AOI_3_Paris_img853": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img857": [
+        1476,
+        "085220178dd347e1a2ee7926b98ad8c2a47483cff5d91518696589e123d0bb47"
+      ],
+      "AOI_3_Paris_img862": [
+        10725,
+        "46b7c1c9e76ef3016c1566c8acf9af85d48fc4286d4244a2b81e173ad5b1a3f2"
+      ],
+      "AOI_3_Paris_img863": [
+        11350,
+        "7b8b3bb2c88e9b61ef39a565d3dfa8a017e918f8d8854462bb3bb3ad34de6585"
+      ],
+      "AOI_3_Paris_img864": [
+        9986,
+        "4dc31a3409c0aa9d9d4be43245e21b7cbfd785651cb7d85a7cd1454dce637dc8"
+      ],
+      "AOI_3_Paris_img867": [
+        9372,
+        "31ba4b3b86cb178275b171d61c7adf3045d4d9c27cfb0a1225df8e3b037a6b68"
+      ],
+      "AOI_3_Paris_img868": [
+        9594,
+        "8a9b5b104d069a9c1771de8d6726be29d26c33e27dcfb9fbc6394724e837c893"
+      ],
+      "AOI_3_Paris_img870": [
+        9792,
+        "6d083fb2d5cc0c603807cbf1ee23689cc75d10f6bafd1db3ca43b5bd68f4b476"
+      ],
+      "AOI_3_Paris_img871": [
+        11106,
+        "049c459f9501955e4a77a79f06313e4d0b9ba1b5d8b0d0f110791839282f9553"
+      ],
+      "AOI_3_Paris_img875": [
+        9368,
+        "5d0cf0b8ab0a7ef881e3ebad67085484fb0b44c3c2f0848b7e2cfa84e520bb85"
+      ],
+      "AOI_3_Paris_img876": [
+        10841,
+        "af5a8b740e268208d1c9b22aef3077a6ae532ac0ba702a0465f72bcc60df4bf5"
+      ],
+      "AOI_3_Paris_img879": [
+        1808,
+        "961c5875b70c9facb852966b8f520ddfa753312237932fcf02d32e60cd5e219d"
+      ],
+      "AOI_3_Paris_img882": [
+        1437,
+        "c938d8686a36ce0e1afcda089e68adc69c491c5b1a46e2548d024fc76c90cf47"
+      ],
+      "AOI_3_Paris_img887": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img89": [
+        4910,
+        "691265737f79845896df3853d75a631c65c5c06abd8d5f14bcd7b2a00945c346"
+      ],
+      "AOI_3_Paris_img891": [
+        1829,
+        "4337df249f7c9815ac7bb6ec7e043e411c42e65d8340a6efc1529de3e55a1d75"
+      ],
+      "AOI_3_Paris_img892": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img895": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img896": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img907": [
+        8262,
+        "cefbd421ea0d236af85abdf620f63308bd504ee0370886662d8e71b195c5877b"
+      ],
+      "AOI_3_Paris_img909": [
+        6989,
+        "3d3f3f835ffdb33451d91f2825debbcdde0ed36c6396fa6186d6cbb0cc1768b4"
+      ],
+      "AOI_3_Paris_img913": [
+        10288,
+        "3bf37be4d093c7e699bb27ab034c89567c124969c669c62e35d484bf31a5412e"
+      ],
+      "AOI_3_Paris_img914": [
+        10803,
+        "d85d5ff254a2ccf63495b0c8181fe943b1b368fe7bca57e6fdcd4efef691f166"
+      ],
+      "AOI_3_Paris_img918": [
+        9623,
+        "988b3d65ec8283309772b56224dd3c488160ffd2e5b4f3f5fc5a3faf41217a29"
+      ],
+      "AOI_3_Paris_img921": [
+        9416,
+        "012b8733a9344e4fed9c3d0f74aa946fa0fed6ae5797ab59d2ea33bb0c3aaae5"
+      ],
+      "AOI_3_Paris_img923": [
+        9420,
+        "a96bb32062a59e1396616170a271b3abd63d06684fdeb3ec09ec15a3600731f2"
+      ],
+      "AOI_3_Paris_img94": [
+        601,
+        "3ee0b68d477b66137ca048d3a91fc4004f13d76d102ccd39a03feb10aad388fd"
+      ],
+      "AOI_3_Paris_img941": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img942": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img944": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img947": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img948": [
+        1205,
+        "9fd95e45563859bc834fbb26127ce738b64a62710d97b0e8a314cf7d08948105"
+      ],
+      "AOI_3_Paris_img95": [
+        1990,
+        "e98b656f7e0b00ab27e57f74f5a273ce6f06992a62a38635229cedc89adbfc25"
+      ],
+      "AOI_3_Paris_img955": [
+        9520,
+        "d15b8de84972ab702742b941969ce401cfd620e9a70c3924de0c9f6fc7b8bf51"
+      ],
+      "AOI_3_Paris_img956": [
+        7798,
+        "b169b9ecde27815e44503d3fa5286603aae8460665f04342ef1290eee9a44a82"
+      ],
+      "AOI_3_Paris_img959": [
+        9023,
+        "ccf6383545e819e220ce4bd3237cb412c021dd0501120176359659af28c0c50f"
+      ],
+      "AOI_3_Paris_img960": [
+        10609,
+        "3b2abae179c94f7c63a036cb7d0b59848fdf07f92e9b44ffe20827bf83cd9725"
+      ],
+      "AOI_3_Paris_img971": [
+        2308,
+        "4dacee1a54264b290008bd2b01524e82ed3676f21b34ccecd583bc4fe8d51b4c"
+      ],
+      "AOI_3_Paris_img977": [
+        1342,
+        "db0e63d1715656d58e7a82108865fc5d3031e00131011213508bdb27051f98a0"
+      ],
+      "AOI_3_Paris_img978": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img980": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img986": [
+        3520,
+        "14abd95b6d8c0f3276da726910c27f187bdd1f57f2c9457209a7f48d6dcbf7cd"
+      ],
+      "AOI_3_Paris_img987": [
+        3038,
+        "8da6ca57a64eb4292c02f24d723d257bf26c222f31dd85d03f7706ba9351c1d5"
+      ],
+      "AOI_3_Paris_img988": [
+        2985,
+        "53f8fde537315a39fcf5a76613660f8c787d755f0af7c14c2d2637f0a31e4bf1"
+      ],
+      "AOI_3_Paris_img990": [
+        833,
+        "475fb51b08b48a936f23bb61fde25ecab20ac93b490102ea89082a8b64df510c"
+      ],
+      "AOI_3_Paris_img991": [
+        490,
+        "3a4897b77d20603d19a6eb4c2b3f090afcdcbb34dda46b9a5562870efa259fdd"
+      ],
+      "AOI_3_Paris_img994": [
+        1980,
+        "3f1e4582e82c3384fd4d5eae4358db1e1b59a8169da71ddeabbea41f8cdb6d6c"
+      ],
+      "AOI_3_Paris_img999": [
+        10061,
+        "8110837f48edfe64cdd4a5e73eae1f21a362dfcbad7d1bee87723bbfb3c8cde4"
+      ]
+    }
+  },
+  "checksums_sealed": {
+    "by": "seal_dataset.py",
+    "manifest_sha256_before": "20b93335d8c894ecaa9417fce432b11dfeec39e819e494d9e45b68f5b1487cc3",
+    "regenerated_and_matched": [
+      "AOI_3_Paris_img1395",
+      "AOI_3_Paris_img1596",
+      "AOI_3_Paris_img464",
+      "AOI_3_Paris_img956",
+      "AOI_3_Paris_img304",
+      "AOI_3_Paris_img1805",
+      "AOI_3_Paris_img164",
+      "AOI_3_Paris_img597",
+      "AOI_3_Paris_img760",
+      "AOI_3_Paris_img494",
+      "AOI_3_Paris_img1689",
+      "AOI_3_Paris_img124",
+      "AOI_3_Paris_img1032",
+      "AOI_3_Paris_img348",
+      "AOI_3_Paris_img1368",
+      "AOI_3_Paris_img1879",
+      "AOI_3_Paris_img1487",
+      "AOI_3_Paris_img1391",
+      "AOI_3_Paris_img1683",
+      "AOI_3_Paris_img613"
+    ]
+  },
   "counts": {
     "test": 81,
     "train": 392,

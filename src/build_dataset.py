@@ -13,7 +13,7 @@ from PIL import Image
 import config as C
 import make_masks
 from road_coverage import road_coverage
-from provenance import dataset_identity, sha256
+from provenance import checksums, dataset_identity, sha256
 from spatial_split import SPLITS, random_ablation, stratified_split, verify_separation
 
 
@@ -103,6 +103,7 @@ def prepare(data_dir, method="spatial", reference_dir=None,
         "road_min_coverage_pct": C.MIN_ROAD_COVERAGE, "max_nodata_pct": C.MAX_NODATA,
         "source_sha256": {s: sha256(Path(__file__).parent / s) for s in sources},
         "files": {s: sha256(data_dir / s) for s in ("splits.csv", "stretch.json")},
+        "checksums": checksums(data_dir, [r["tile_id"] for r in active]),
     })
     from split import class_percentages
     distribution = [{"split": s, "tiles": counts[s],

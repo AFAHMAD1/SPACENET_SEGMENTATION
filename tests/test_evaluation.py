@@ -17,7 +17,7 @@ import dataset
 import evaluate
 import evaluate_external
 from experiments import matrix
-from provenance import sha256
+from provenance import active_tile_ids, checksums, sha256
 
 
 class StripeModel(torch.nn.Module):
@@ -47,7 +47,8 @@ class EvaluationTests(unittest.TestCase):
                 pd.DataFrame(rows).to_csv(data / "splits.csv", index=False)
                 (data / "stretch.json").write_text("{}")
                 manifest = {"protocol": C.PROTOCOL_VERSION, "method": method,
-                            "files": {s: sha256(data / s) for s in ("splits.csv", "stretch.json")}}
+                            "files": {s: sha256(data / s) for s in ("splits.csv", "stretch.json")},
+                            "checksums": checksums(data, active_tile_ids(data))}
                 if method == "random":
                     manifest["split_report"] = {"reference_manifest_sha256": sha256(main / "manifest.json")}
                 (data / "manifest.json").write_text(json.dumps(manifest))

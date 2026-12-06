@@ -10,6 +10,7 @@ import config as C
 from check_masks import overlay
 from inference import SIZE, segment
 from modeling import NAMES
+from provenance import verify_files
 from run_selection import select_best_validation
 from segmentation_metrics import cm_of, metrics
 
@@ -19,6 +20,7 @@ class DemoRuntime:
 
     def __init__(self, data_dir=C.ROOT / "data", runs_dir=C.ROOT / "runs"):
         self.data_dir = Path(data_dir)
+        verify_files(self.data_dir)  # never show stale test tiles
         self.models, self.selection = {}, {}
         for name in NAMES:
             model, ckpt, seed = select_best_validation(runs_dir, name, self.data_dir)

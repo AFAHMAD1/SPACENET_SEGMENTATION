@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import config as C
 import check_masks
 from build_dataset import prepare
-from provenance import dataset_identity
+from provenance import dataset_identity, verify_files
 from make_masks import percentile_stretch
 from spatial_split import verify_separation
 
@@ -81,6 +81,8 @@ class PreparationTests(unittest.TestCase):
                 fit_all = percentile_stretch([rgb / f"{t}.tif" for t in sorted(active)])
             self.assertTrue(np.allclose(stretch["lo"], fit_train[0]) and np.allclose(stretch["hi"], fit_train[1]))
             self.assertFalse(np.allclose(stretch["hi"], fit_all[1]))  # val/test pixels were not used
+            self.assertEqual(verify_files(main, full=True), 2 * len(active))  # build records checksums
+            self.assertEqual(verify_files(random, full=True), 2 * len(active))
             self.assertEqual(dataset_identity(main)["method"], "spatial")
             self.assertEqual(dataset_identity(random)["method"], "random")
             b = pd.read_csv(random / "splits.csv")

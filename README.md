@@ -106,6 +106,14 @@ At least ten mask overlays are selected for visual checking; human inspection
 is required. The historical 617-tile split lives in data/preliminary and is
 never read by the new training workflow.
 
+manifest.json records the size and SHA-256 of every image and mask. The data
+loader checks all sizes plus a fixed sample of hashes, evaluate.py and the demo
+check them too (evaluate.py hashes every file), and all of them stop with an
+error if any file does not belong to the manifest, e.g. images left over from an
+older stretch. A dataset built before checksums existed can be sealed with
+`python src/seal_dataset.py data`, which first regenerates a sample of tiles
+from the raw imagery and refuses if they are not byte-identical.
+
 Prepared datasets are immutable: to change preparation parameters, use a new
 empty --out_dir. A manifest is published only after successful image/mask
 generation. Deleting or regenerating splits independently of the fitted stretch

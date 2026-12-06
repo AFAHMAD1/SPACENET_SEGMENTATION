@@ -17,7 +17,7 @@ import train
 from evaluate import load_model
 from inference import segment, starts
 from modeling import build_model
-from provenance import sha256
+from provenance import active_tile_ids, checksums, sha256
 
 
 class TrainingTests(unittest.TestCase):
@@ -70,6 +70,7 @@ class TrainingTests(unittest.TestCase):
                 Image.fromarray(mask).save(data / "masks" / f"t{i:02}.png")
                 rows.append({"tile_id": f"t{i:02}", "split": "train"})
             pd.DataFrame(rows).to_csv(data / "splits.csv", index=False)
+            (data / "manifest.json").write_text(json.dumps({"checksums": checksums(data, active_tile_ids(data))}))
 
             def epochs(seed, n=2):
                 loader = train.make_train_loader(dataset.SpaceNetDataset("train", data_dir=data, seed=seed),
@@ -107,7 +108,8 @@ class TrainingTests(unittest.TestCase):
             (data / "stretch.json").write_text('{}')
             (data / "manifest.json").write_text(json.dumps({
                 "protocol": C.PROTOCOL_VERSION, "method": "spatial",
-                "files": {name: sha256(data / name) for name in ("splits.csv", "stretch.json")}}))
+                "files": {name: sha256(data / name) for name in ("splits.csv", "stretch.json")},
+                "checksums": checksums(data, active_tile_ids(data))}))
             args = ["train.py", "--model", "unet", "--experiment", "scratch", "--encoder_weights", "none",
                     "--data_dir", str(data), "--out_dir", str(out), "--epochs", "1", "--limit", "4"]
             with patch.object(dataset, "CROP", 64), patch.object(sys, "argv", args):

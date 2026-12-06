@@ -10,6 +10,7 @@ from PIL import Image
 from torch.utils.data import Dataset, get_worker_info
 
 import config as C
+from provenance import verify_files
 
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
@@ -37,6 +38,8 @@ class SpaceNetDataset(Dataset):
 
     def __init__(self, split, transform=None, data_dir=None, seed=C.SEED):
         self.data_dir = Path(data_dir) if data_dir else C.ROOT / "data"  # holds images/, masks/, splits.csv
+        # Refuse stale images/masks: sizes of all files + hashes of a fixed sample must match manifest.json.
+        verify_files(self.data_dir)
         df = pd.read_csv(self.data_dir / "splits.csv")
         if df.tile_id.duplicated().any() or not set(df.split).issubset({"train", "val", "test", "buffer"}):
             raise ValueError("Invalid or duplicate split assignments")

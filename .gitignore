@@ -9,6 +9,7 @@ venv/
 data/raw/
 data/images/
 data/masks/
+data/preliminary_images_old/
 kaggle_upload/
 data_random/
 runs/
