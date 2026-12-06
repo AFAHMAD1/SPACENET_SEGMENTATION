@@ -5,7 +5,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from experiments import matrix
-from spatial_split import distance, random_ablation, spatial_split, verify_separation
+import numpy as np
+
+from spatial_split import distance, label_score, random_ablation, spatial_split, stratified_split, verify_separation
 
 
 def grid():
@@ -49,6 +51,30 @@ class SpatialTests(unittest.TestCase):
         self.assertEqual(ablation, random_ablation(grid(), reference))  # seed 42 reproducible
         with self.assertRaises(ValueError):
             verify_separation(ablation, 30)
+
+    def test_stratified_split_whole_blocks_buffer_and_label_score(self):
+        rows = grid()
+        rng = np.random.default_rng(0)
+        counts = {r["tile_id"]: rng.integers(1, 1000, 3) for r in rows}
+        result, report = stratified_split(rows, counts, 1000, n_trials=50, min_tiles=300)
+        self.assertEqual((result, report), stratified_split(list(reversed(rows)), counts, 1000,
+                                                           n_trials=50, min_tiles=300))  # seed 42 reproducible
+        blocks = {}
+        for r in result:
+            blocks.setdefault(r["block_id"], set()).add(r["assigned_split"])
+        self.assertTrue(all(len(v) == 1 for v in blocks.values()))  # whole blocks
+        self.assertGreater(verify_separation(result, 30), 30)  # no cross-split tiles within the buffer
+        active = [r for r in result if r["split"] != "buffer"]
+        self.assertGreaterEqual(len(active), 300)
+        code = {"train": 0, "val": 1, "test": 2, "buffer": -1}
+        split = np.array([code[r["split"]] for r in result])
+        matrix = np.array([counts[r["tile_id"]] for r in result], dtype=float)
+        self.assertAlmostEqual(label_score(split, matrix)[0], report["score"])
+        # every other valid trial scores at least as badly: compare with a smaller search
+        _, fewer = stratified_split(rows, counts, 1000, n_trials=5, min_tiles=300)
+        self.assertLessEqual(report["score"], fewer["score"])
+        with self.assertRaises(ValueError):
+            stratified_split(rows, counts, 1000, n_trials=20, min_tiles=601)
 
     def test_rejects_missing_blocks_duplicate_ids_and_bad_coordinates(self):
         with self.assertRaises(ValueError):

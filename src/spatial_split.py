@@ -8,6 +8,8 @@ import random
 from collections import Counter, defaultdict
 from itertools import combinations
 
+import numpy as np
+
 SPLITS = ("train", "val", "test")
 
 
@@ -87,6 +89,93 @@ def spatial_split(rows, block_size_m=1000.0, buffer_m=30.0, seed=42):
         "axis": "xy"[axis], "block_size_m": block_size_m, "buffer_m": buffer_m,
         "minimum_cross_split_distance_m": closest,
         "counts": dict(Counter(r["split"] for r in result)), "seed": seed,
+    }
+
+
+CLASS_NAMES = ("land", "road", "building")
+
+
+def _block_key(row, block_size_m):
+    return (math.floor((row["xmin"] + row["xmax"]) / (2 * block_size_m)),
+            math.floor((row["ymin"] + row["ymax"]) / (2 * block_size_m)))
+
+
+def label_score(split_of_tile, class_counts, target=(0.70, 0.15, 0.15)):
+    """Label-statistics score (lower is better); split_of_tile: 0/1/2 = train/val/test, -1 = buffer.
+
+    Both terms are in percentage points: sum_s |100*n_s/N - 100*target_s| plus
+    sum_s sum_c |class %_(s,c) - overall class %_c|, overall = all active tiles of this assignment.
+    Uses label pixel counts only, never model output.
+    """
+    active = split_of_tile >= 0
+    n = active.sum()
+    overall = class_counts[active].sum(0)
+    overall_pct = 100 * overall / overall.sum()
+    size_term, class_term, per_split = 0.0, 0.0, []
+    for k, frac in enumerate(target):
+        members = split_of_tile == k
+        c = class_counts[members].sum(0)
+        pct = 100 * c / c.sum()
+        size_term += abs(100 * members.sum() / n - 100 * frac)
+        class_term += float(np.abs(pct - overall_pct).sum())
+        per_split.append(pct)
+    return size_term + class_term, size_term, class_term, per_split
+
+
+def stratified_split(rows, class_counts, block_size_m, buffer_m=30.0, seed=42, n_trials=2000,
+                     min_tiles=500, target=(0.70, 0.15, 0.15)):
+    """Search random whole-block assignments and keep the one with the most balanced labels.
+
+    rows: dicts with tile_id and metric bounds. class_counts: {tile_id: (land, road, building) pixel counts}.
+    Each trial shuffles the blocks with numpy RandomState(seed) and fills train, then val, then test
+    up to 70% / 85% of tiles in that order. The existing buffer rule then removes tiles of different
+    splits within buffer_m of each other (both sides). Trials with < min_tiles tiles, an empty split or
+    any remaining cross-split pair within buffer_m are discarded; the rest are ranked by label_score.
+    """
+    check_rows(rows)
+    rows = sorted(rows, key=lambda r: r["tile_id"])
+    counts = np.array([class_counts[r["tile_id"]] for r in rows], dtype="float64")
+    keys = [_block_key(r, block_size_m) for r in rows]
+    block_ids = sorted(set(keys))
+    if len(block_ids) < 3:
+        raise ValueError("Need at least three geographical blocks; reduce block_size_m")
+    block_of_tile = np.array([block_ids.index(k) for k in keys])
+    block_size = np.bincount(block_of_tile, minlength=len(block_ids))
+    close = np.array([(i, j) for i, j in combinations(range(len(rows)), 2)
+                      if distance(rows[i], rows[j]) <= buffer_m], dtype=int).reshape(-1, 2)
+    rng = np.random.RandomState(seed)
+    n, best, valid = len(rows), None, 0
+    for trial in range(n_trials):
+        order = rng.permutation(len(block_ids))
+        before = np.concatenate([[0], np.cumsum(block_size[order])[:-1]]) / n
+        split_of_block = np.empty(len(block_ids), dtype=int)
+        split_of_block[order] = np.where(before < target[0], 0, np.where(before < target[0] + target[1], 1, 2))
+        assigned = split_of_block[block_of_tile]
+        split = assigned.copy()
+        crossing = assigned[close[:, 0]] != assigned[close[:, 1]]
+        split[close[crossing].ravel()] = -1
+        if (split >= 0).sum() < min_tiles or any((split == k).sum() == 0 for k in range(3)):
+            continue
+        both_active = (split[close[:, 0]] >= 0) & (split[close[:, 1]] >= 0)
+        if (both_active & (split[close[:, 0]] != split[close[:, 1]])).any():
+            continue
+        valid += 1
+        score = label_score(split, counts, target)
+        if best is None or score[0] < best[0][0]:
+            best = (score, trial, assigned, split)
+    if best is None:
+        raise ValueError(f"No valid assignment among {n_trials} trials at {block_size_m:g} m")
+    (score, size_term, class_term, per_split), trial, assigned, split = best
+    names = {**dict(enumerate(SPLITS)), -1: "buffer"}
+    result = [dict(r, block_id=f"{keys[i][0]}:{keys[i][1]}", assigned_split=SPLITS[assigned[i]],
+                   split=names[int(split[i])]) for i, r in enumerate(rows)]
+    closest = verify_separation(result, buffer_m)
+    return result, {
+        "mode": "stratified", "block_size_m": block_size_m, "buffer_m": buffer_m, "seed": seed,
+        "n_trials": n_trials, "valid_trials": valid, "best_trial": trial,
+        "score": score, "size_term": size_term, "class_term": class_term,
+        "minimum_cross_split_distance_m": closest,
+        "counts": dict(Counter(r["split"] for r in result)),
     }
 
 

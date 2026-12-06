@@ -1,0 +1,2 @@
+block_m,axis,total,buffer_removed,meets_500,train_n,train_pct,train_land_pct,train_road_pct,train_building_pct,val_n,val_pct,val_land_pct,val_road_pct,val_building_pct,test_n,test_pct,test_land_pct,test_road_pct,test_building_pct,min_train_val_m,min_train_test_m,min_val_test_m
+1000,x,553,64,True,422,76.3,85.2,6.48,8.32,59,10.7,94.49,2.71,2.81,72,13.0,91.84,4.03,4.13,192.7,253.2,231.6

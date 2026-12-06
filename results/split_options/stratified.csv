@@ -1,0 +1,2 @@
+block_m,valid_trials,best_trial,score,size_term,class_term,total,buffer_removed,meets_500,train_n,train_pct,train_land_pct,train_road_pct,train_building_pct,val_n,val_pct,val_land_pct,val_road_pct,val_building_pct,test_n,test_pct,test_land_pct,test_road_pct,test_building_pct,min_train_val_m,min_train_test_m,min_val_test_m
+1000,207,1474,15.8,11.78,4.02,506,111,True,384,75.9,87.98,5.38,6.64,64,12.6,88.02,5.06,6.92,58,11.5,86.28,5.67,8.04,124.6,124.3,320.8
