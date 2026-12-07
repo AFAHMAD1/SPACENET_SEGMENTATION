@@ -156,6 +156,20 @@ class EvaluationTests(unittest.TestCase):
             self.assertEqual({m["seed"] for m in record["checkpoint_selection"].values()}, {42})
             self.assertFalse((qualitative_out / "generalization_drop.csv").exists())
 
+    def test_error_analysis_falls_back_to_most_labelled_tiles(self):
+        land = np.zeros((32, 32), dtype="uint8")
+        labelled = land.copy()
+        labelled[:8] = 1  # 25% road
+        weak = land.copy()
+        weak[0, :5] = 2  # < 2% building
+        targets = [labelled] * 6 + [weak] * 2 + [land] * 4
+        _, _, candidates, fallback = evaluate.error_analysis_candidates(targets, n_tiles=10)
+        self.assertEqual(candidates, list(range(6)))
+        self.assertEqual(len(fallback), 4)
+        self.assertEqual(fallback[:2], [6, 7])  # most labelled non-candidates first
+        _, _, candidates, fallback = evaluate.error_analysis_candidates([labelled] * 12, n_tiles=10)
+        self.assertEqual((len(candidates), fallback), (12, []))
+
     def test_best_validation_seed_selection_ignores_test_scores(self):
         import run_selection
         val = {42: .40, 43: .55, 44: .55}  # tie between 43 and 44 -> lowest seed

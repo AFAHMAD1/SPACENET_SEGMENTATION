@@ -11,7 +11,10 @@ data/images/
 data/masks/
 data/preliminary_images_old/
 kaggle_upload/
-data_random/
+# Random-split dataset: images/masks ignored, metadata tracked like data/
+data_random/*
+!data_random/*.json
+!data_random/*.csv
 runs/
 data/external/
 
@@ -37,3 +40,4 @@ flagged/
 
 # External qualitative figures embed Google Maps imagery: keep local, never commit (numbers stay in qualitative.json)
 results/external/qualitative/*.png
+data/dataset_check.png

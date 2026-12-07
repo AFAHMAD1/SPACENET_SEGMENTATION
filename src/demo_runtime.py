@@ -14,6 +14,16 @@ from provenance import verify_files
 from run_selection import select_best_validation
 from segmentation_metrics import cm_of, metrics
 
+MAX_UPLOAD_PX = 1024  # uploads: at most this centre crop per side, so three models stay near 10 s on a laptop CPU
+
+
+def centre_crop(image, max_px=MAX_UPLOAD_PX):
+    """Centre crop of at most max_px x max_px at the ORIGINAL resolution (no resizing)."""
+    h, w = image.shape[:2]
+    ch, cw = min(h, max_px), min(w, max_px)
+    top, left = (h - ch) // 2, (w - cw) // 2
+    return image[top:top + ch, left:left + cw]
+
 
 class DemoRuntime:
     """Loads, per architecture, the main-experiment seed with the highest validation mIoU."""

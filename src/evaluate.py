@@ -6,7 +6,9 @@ setting differs. --allow_smoke is for pipeline tests only and stamps every outpu
 """
 import argparse
 import json
+import shutil
 import time
+import warnings
 from itertools import combinations
 from pathlib import Path
 
@@ -91,25 +93,44 @@ def plot_log(log_path, output):
     plt.close(fig)
 
 
-def qualitative(ds, targets, predictions, out, n_tiles=10):
-    """Select >= n_tiles distinct, MEANINGFUL test tiles for human error analysis (reference seed).
+def error_analysis_candidates(targets, n_tiles=10):
+    """(labelled %, valid masks, candidate indices, fallback indices) for the error-analysis selection.
 
-    Candidates must have >= MIN_LABELLED_PCT road+building pixels and >= 50% valid pixels, so no
-    empty-land tile is chosen. Reasons: largest model disagreement (3), lowest mean tile mIoU (3),
-    densest labels (2), least dense labelled tiles (2); top-ups by disagreement if needed.
+    Candidates have >= MIN_LABELLED_PCT road+building pixels and >= 50% valid pixels. If fewer than
+    n_tiles qualify (small test sets), the remaining slots fall back to the most labelled other tiles.
     """
     valid = [(g != C.IGNORE) for g in targets]
     labelled = np.array([100 * np.isin(g, [1, 2]).sum() / max(v.sum(), 1) for g, v in zip(targets, valid)])
     valid_pct = np.array([100 * v.mean() for v in valid])
     candidates = [i for i in range(len(targets)) if labelled[i] >= MIN_LABELLED_PCT and valid_pct[i] >= 50]
-    if len(candidates) < n_tiles:
-        raise ValueError(f"Only {len(candidates)} test tiles have >= {MIN_LABELLED_PCT}% road/building pixels")
+    chosen = set(candidates)
+    others = sorted((i for i in range(len(targets)) if i not in chosen), key=lambda i: -labelled[i])
+    fallback = others[:max(0, n_tiles - len(candidates))]
+    return labelled, valid, candidates, fallback
+
+
+def qualitative(ds, targets, predictions, out, n_tiles=10):
+    """Select n_tiles distinct, MEANINGFUL test tiles for human error analysis (reference seed).
+
+    Candidates must have >= MIN_LABELLED_PCT road+building pixels and >= 50% valid pixels, so no
+    empty-land tile is chosen. Reasons: largest model disagreement (3), lowest mean tile mIoU (3),
+    densest labels (2), least dense labelled tiles (2); top-ups by disagreement if needed. If fewer
+    tiles qualify (small test sets), the most labelled remaining tiles fill the gap, with a warning
+    and a marked selection reason.
+    """
+    labelled, valid, candidates, fallback = error_analysis_candidates(targets, n_tiles)
+    if fallback:
+        warnings.warn(f"Only {len(candidates)} test tiles have >= {MIN_LABELLED_PCT}% road/building pixels; "
+                      f"{len(fallback)} less-labelled tile(s) fill the {n_tiles} error-analysis slots")
     tile_miou = {n: np.array([float(metrics(cm_of(p, g))["mIoU"]) for p, g in zip(predictions[n], targets)])
                  for n in NAMES}
     mean_miou = np.nanmean(np.stack(list(tile_miou.values())), axis=0)
     disagreement = np.array([np.mean([(predictions[a][i][v] != predictions[b][i][v]).mean()
                                       for a, b in combinations(NAMES, 2)]) for i, v in enumerate(valid)])
     chosen, reasons = [], {}
+    for i in fallback:  # only for small test sets; never used when enough tiles qualify
+        chosen.append(i)
+        reasons[i] = f"fallback: fewer than {n_tiles} tiles with >= {MIN_LABELLED_PCT:g}% labels"
     for key, count, why in ((-disagreement, 3, "largest model disagreement"),
                             (mean_miou, 3, "lowest mean tile mIoU"),
                             (-labelled, 2, "densest road/building labels"),
@@ -258,7 +279,19 @@ def main():
             settings = common
         elif common != settings:
             raise ValueError(f"Training settings differ between experiments: {path}")
-    a.out_dir.mkdir(parents=True, exist_ok=True)
+    # Error-analysis feasibility BEFORE the expensive loop (ground truth only).
+    main_targets = [datasets["main"][i][1].numpy() for i in range(len(datasets["main"]))]
+    _, _, candidates, fallback = error_analysis_candidates(main_targets)
+    if fallback:
+        print(f"WARNING: only {len(candidates)} test tiles have >= {MIN_LABELLED_PCT}% road/building pixels; "
+              f"the error analysis will add {len(fallback)} less-labelled tile(s).", flush=True)
+    # Write into a temporary sibling folder; it replaces the (empty) output folder only when complete.
+    final_dir = a.out_dir
+    work_dir = final_dir.parent / f".{final_dir.name}.partial"
+    if work_dir.exists():
+        shutil.rmtree(work_dir)  # leftover of an interrupted evaluation (written only by this script)
+    a.out_dir = work_dir
+    a.out_dir.mkdir(parents=True)
     (a.out_dir / "curves").mkdir()
     per_run, arrays, preview, reference_gt, seeds_of = [], {}, {}, {}, {}
     for experiment, name, seed, _, _ in runs:
@@ -350,6 +383,11 @@ def main():
         "random_split_test_ids": datasets["random_split"].ids,
         "human_error_analysis": "pending", "external_evaluation": "pending", "demo_benchmark": "pending",
     }, indent=2) + "\n", encoding="utf-8")
+    if final_dir.exists():
+        final_dir.rmdir()  # checked empty at start
+    work_dir.rename(final_dir)
+    a.out_dir = final_dir
+    print(f"evaluation written to {final_dir}", flush=True)
 
 
 if __name__ == "__main__":

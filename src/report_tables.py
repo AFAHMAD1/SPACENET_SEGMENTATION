@@ -33,6 +33,15 @@ def ms(row, metric, digits=4):
     return f"{mean:.{digits}f} ± {sd:.{digits}f}"
 
 
+def rel(path):
+    """Repository-relative path for the report (absolute paths only outside the repository)."""
+    path = Path(path).resolve()
+    try:
+        return path.relative_to(C.ROOT.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def ci(r):
     return f"{r.delta:+.4f} [{r.ci95_low:+.4f}, {r.ci95_high:+.4f}]"
 
@@ -49,7 +58,7 @@ def build(final, external, out):
     if smoke:
         L += ["> **SMOKE TEST - NOT RESULTS.** Generated from 1-epoch pipeline-test checkpoints. "
               "No number below is a finding.", ""]
-    L += [f"Generated from `{final.as_posix()}` (protocol {evaluation['protocol']}). "
+    L += [f"Generated from `{rel(final)}` (protocol {evaluation['protocol']}). "
           f"Main runs: 3 models × seeds {seeds}. Ablations: U-Net, seeds {ablation_seeds}. "
           f"Test set: {len(evaluation['test_ids'])} tiles (geographical block split); random-split ablation: "
           f"{len(evaluation['random_split_test_ids'])} tiles (its own test set). Mean ± SD over seeds (ddof = 1). "
@@ -90,18 +99,23 @@ def build(final, external, out):
     L += ["## Table 4. U-Net ablations (each changes one setting; compared with main U-Net at the same seeds)", ""]
     matched = summary[summary.experiment == "main_unet_matched"]
     reference = matched.iloc[0] if len(matched) else summary[(summary.experiment == "main") & (summary.model == "unet")].iloc[0]
-    rows = [["Main U-Net (reference)", int(reference.seeds), ms(reference, "mIoU"), ms(reference, "IoU_road"),
-             ms(reference, "IoU_building"), "-", "-", "-"]]
+    ref_seeds = ", ".join(map(str, ablation_seeds)) if len(matched) else ", ".join(map(str, seeds))
+    ref_label = f"Main U-Net (seed{'s' if ',' in ref_seeds else ''} {ref_seeds})"
+    rows = [[ref_label, int(reference.seeds), ms(reference, "mIoU"), ms(reference, "IoU_road"),
+             ms(reference, "IoU_building"), "-", "-", "-", "-"]]
     for variant, label in ABLATIONS.items():
         s = summary[summary.experiment == variant]
         if not len(s):
             continue
         s = s.iloc[0]
         d = diffs[(diffs.A == f"{variant}/unet") & (diffs.metric == "mIoU")].iloc[0]
-        rows.append([label, int(s.seeds), ms(s, "mIoU"), ms(s, "IoU_road"), ms(s, "IoU_building"), ci(d),
+        dr = diffs[(diffs.A == f"{variant}/unet") & (diffs.metric == "IoU_road")].iloc[0]
+        rows.append([label, int(s.seeds), ms(s, "mIoU"), ms(s, "IoU_road"), ms(s, "IoU_building"),
+                     ci(d),
+                     ci(dr) + (" **(sig.)**" if dr.significant else ""),
                      "**yes**" if d.significant else "no", d.design])
     L += table(["Variant", "Seeds", "mIoU", "IoU road", "IoU building", "Δ mIoU vs main U-Net [95% CI]",
-                "Significant", "Bootstrap"], rows)
+                "Δ road IoU vs main U-Net [95% CI]", "Δ mIoU significant", "Bootstrap"], rows)
     L += ["", "The random-split ablation is scored on its own random test set, so its comparison resamples "
           "both test sets independently (not paired); a higher score is expected if neighbouring tiles leak "
           "between sets.", ""]
@@ -171,7 +185,7 @@ def build(final, external, out):
         x = json.loads(q.read_text(encoding="utf-8"))
         L += ["## Appendix C. Out-of-region qualitative test (no labels, no accuracy claimed)", "",
               f"Source: {x['region']}. Predicted pixel shares at full resolution; figures in "
-              f"`{(external / 'qualitative').as_posix()}`.", ""]
+              f"`{rel(external / 'qualitative')}`.", ""]
         L += table(["Image", "Location", "Size (px)"] + [f"{MODEL_NAMES[m].split(' ')[0]} road / building %" for m in MODEL_NAMES],
                    [[r["image"], r.get("location", "not documented") + (" (training city)" if r.get("same_city_as_training") else ""),
                      "×".join(map(str, r["size_px"])) if "size_px" in r else "-",

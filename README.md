@@ -5,14 +5,41 @@ project proposal, *Derin Öğrenme ile Uydu Görüntülerinde Bina, Yol ve Arazi
 Segmentasyonu*. Code is provided for preparation, training, ablations, evaluation
 and a Gradio demo.
 
-**Status: protocol implemented; final experiments still need to be run.**
+**Status: all 12 runs trained (Kaggle GPU) and evaluated.** Every table of the report,
+with confidence intervals, is in [results/REPORT_TABLES.md](results/REPORT_TABLES.md);
+the protocol and completion checklist is in [docs/PROTOCOL.md](docs/PROTOCOL.md).
+
+### Results summary
+
+Test set: 81 tiles of the geographical block split. Main runs: mean ± SD over seeds
+42/43/44. Ablations: U-Net, seed 42, compared with main U-Net seed 42.
+95% CIs: 1,000-resample tile bootstrap (paired; unpaired for the random split).
+
+| Model | Params (M) | mIoU | Road IoU | Building IoU | Proposal targets* |
+|---|---|---|---|---|---|
+| U-Net (ResNet-34) | 24.4 | 0.689 ± 0.010 | 0.492 ± 0.016 | 0.649 ± 0.014 | road IoU missed |
+| DeepLabV3+ (ResNet-34) | 22.4 | 0.681 ± 0.015 | 0.489 ± 0.016 | 0.630 ± 0.025 | road IoU missed |
+| SegFormer (MiT-B1) | 13.7 | 0.699 ± 0.004 | 0.506 ± 0.006 | 0.662 ± 0.015 | all met |
+
+*mIoU ≥ 0.65, road IoU ≥ 0.50, building IoU ≥ 0.60.
+
+| U-Net ablation (seed 42) | mIoU | Δ mIoU vs main U-Net seed 42 (0.678) [95% CI] |
+|---|---|---|
+| No ImageNet pretraining | 0.628 | −0.050 [−0.073, −0.028] |
+| Cross-entropy only (no Dice) | 0.655 | −0.024 [−0.048, −0.003] |
+| Fully random 70/15/15 split (own test set) | 0.729 | +0.050 [+0.014, +0.086] |
+
+| Hypothesis | Verdict |
+|---|---|
+| Hp1: U-Net best on roads; SegFormer similar mIoU with fewer parameters | Partly. No road advantage for U-Net (SegFormer highest; differences not significant). SegFormer has the fewest parameters and the highest mIoU: +0.010 vs U-Net (n.s.), +0.018 vs DeepLabV3+ (significant). |
+| Hp2: random split gives a higher test mIoU | Supported: +0.050 [+0.014, +0.086] (one seed, different test sets). |
+| Hp3: pretraining and CE + Dice help, especially on roads | Partly. Pretraining: road IoU +0.035, significant. Dice: road IoU +0.009, n.s. (mIoU +0.024 and building IoU +0.053 significant). |
+| Hp4: SegFormer generalizes better outside Paris | Not testable: the five out-of-region images (Elazig, Istanbul, Madrid) have no labels; qualitative figures only. |
+
 The old ~0.725 mIoU scores came from preliminary random-split experiments. They
 are archived in [results/preliminary](results/preliminary) and described in
-[the historical report](docs/preliminary_results.md). They are not evidence of
-performance under the geographical protocol. No final scores, confidence
-intervals or external-generalization claims are available yet.
-
-See [the protocol and completion checklist](docs/PROTOCOL.md).
+[the historical report](docs/preliminary_results.md); they are not results of the
+geographical protocol.
 
 ## Data and labels
 
@@ -98,10 +125,12 @@ tar -xf data/raw/SN3_roads_train_AOI_3_Paris.tar.gz -C data/raw
 python src/build_dataset.py
 python src/build_dataset.py --method random --reference_dir data --out_dir data_random
 python src/check_dataset.py
+python src/check_dataset.py --data_dir data_random
 ```
 
 Expected raw directories are documented in src/config.py. Inspect
-results/mask_check, data/class_distribution.csv and data/split_report.json.
+results/mask_check (ten overlays of the current dataset, committed), data/class_distribution.csv
+and data/split_report.json.
 At least ten mask overlays are selected for visual checking; human inspection
 is required. The historical 617-tile split lives in data/preliminary and is
 never read by the new training workflow.
@@ -178,12 +207,25 @@ from an attached earlier output, and zip all run folders into
 
 ## Evaluate and review
 
-After all 12 runs:
+After all 12 runs, one command does the whole evaluation (unpack the Kaggle zips into
+runs/ first, or pass them with --kaggle_zips):
 
 ```powershell
-python src/evaluate.py
-python src/benchmark_demo.py
+python scripts/run_all_eval.py --region "where the external images come from"
 ```
+
+It verifies the 12 checkpoints and logs, then runs, stopping at the first failure:
+
+1. `src/evaluate.py` -> results/final/ (metrics, seed SD, bootstrap CIs, curves, confusion
+   matrices, error-analysis selection, hyperparameters.md)
+2. `src/evaluate_external.py` -> results/external/qualitative/ (figures + qualitative.json)
+3. `src/benchmark_demo.py` -> results/final/demo_benchmark.json (three-model CPU demo latency)
+4. `src/report_tables.py` -> results/REPORT_TABLES.md (every report table, from the files above)
+
+Existing results/final and results/external folders are never overwritten. For the
+efficiency table, measure CPU inference on an idle machine on mains power with
+`python src/cpu_benchmark.py` (3 repeats, mean ± SD -> results/final/cpu_timing.json),
+then rerun `python src/report_tables.py`.
 
 results/final contains per-run metrics, seed means and sample standard deviations,
 training curves, confusion matrices, per-tile matrices, and paired 1,000-resample
@@ -232,9 +274,12 @@ python app.py
 Open http://127.0.0.1:7860. For each architecture the demo loads the main-experiment
 seed with the highest VALIDATION mIoU stored in its checkpoint (ties: lowest seed);
 test scores are never consulted. SPACENET_DATA_DIR and SPACENET_RUNS_DIR override
-the locations.
-Dataset/checkpoint provenance must match. Uploads use overlapping windows at full
-resolution; the test-tile view uses the evaluation centre crop.
+the locations; SPACENET_PORT changes the port (default 7860).
+Dataset/checkpoint provenance must match. The test-tile view uses the evaluation
+centre crop (512 x 512) and offers four example tiles with dense roads and buildings.
+Uploads are processed at their original resolution (no resizing) but only the central
+1024 x 1024 px (src/demo_runtime.py, MAX_UPLOAD_PX), with overlapping 512 px windows,
+so the three models finish in about ten seconds on a laptop CPU; the interface says so.
 
 ## Checks
 

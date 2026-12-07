@@ -7,7 +7,7 @@ code does not mean that the corresponding scientific experiment is complete.
 
 | Proposal commitment | Implementation / evidence | Execution status (2026-12-07) |
 |---|---|---|
-| H1: >=500 tiles, ten visual mask checks, class distribution | build_dataset.py filters raw data, enforces count and writes overlays/distribution | Done: 558 tiles; 10 mask overlays in results/preliminary/mask_check (masks unchanged since); data/class_distribution.csv |
+| H1: >=500 tiles, ten visual mask checks, class distribution | build_dataset.py filters raw data, enforces count and writes overlays/distribution | Done: 558 tiles; 10 overlays of the current dataset in results/mask_check (+3 tiles without roads in results/mask_check/no_roads); data/class_distribution.csv |
 | H2: geographical blocks, boundary buffer, coordinate verification | spatial_split.stratified_split: 1,000 m blocks, best of 2,000 seeded assignments by label statistics, one-sided 30 m buffer, adjacency check; split_assignments.csv and split_report.json in UTM 31N | Implemented; 558 tiles (392/85/81) |
 | H2: preprocessing fitted on train only | build_dataset.py splits first, fits the percentile stretch on all 392 train tiles, saves stretch.json with their IDs | Implemented |
 | H3: three architectures, three seeds, nine main runs | experiments.py --group main; seeds 42/43/44, distinct run directories | Done: 9 runs on Kaggle with logs and curves (results/final/curves) |

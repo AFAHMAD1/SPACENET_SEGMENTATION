@@ -41,6 +41,13 @@ def summarize(cm):
                  for prefix in ("IoU", "Dice", "Precision", "Recall")) + (m["pixel_acc"],)
 
 
+def _finite_mean(values):
+    """Mean over finite values; NaN (without a RuntimeWarning) when a class is undefined everywhere."""
+    values = np.asarray(values, dtype=float)
+    finite = values[np.isfinite(values)]
+    return float(finite.mean()) if finite.size else float("nan")
+
+
 def paired_bootstrap(a, b, n_bootstrap=1000, seed=42, paired=True):
     """Inputs: (seeds, test_tiles, 3, 3); differences are a minus b.
 
@@ -56,7 +63,7 @@ def paired_bootstrap(a, b, n_bootstrap=1000, seed=42, paired=True):
     if n_bootstrap < 1:
         raise ValueError("n_bootstrap must be positive")
     ma, mb = metrics(a.sum(axis=1)), metrics(b.sum(axis=1))
-    delta = {k: float(np.nanmean(ma[k] - mb[k])) for k in ma}
+    delta = {k: _finite_mean(ma[k] - mb[k]) for k in ma}
     samples = {k: [] for k in ma}
     rng = np.random.default_rng(seed)
     for _ in range(n_bootstrap):
@@ -64,7 +71,7 @@ def paired_bootstrap(a, b, n_bootstrap=1000, seed=42, paired=True):
         idx_b = idx_a if paired else rng.integers(0, b.shape[1], size=b.shape[1])
         aa, bb = metrics(a[:, idx_a].sum(axis=1)), metrics(b[:, idx_b].sum(axis=1))
         for key in samples:
-            samples[key].append(float(np.nanmean(aa[key] - bb[key])))
+            samples[key].append(_finite_mean(aa[key] - bb[key]))
     rows = []
     for key, values in samples.items():
         values = np.asarray(values)

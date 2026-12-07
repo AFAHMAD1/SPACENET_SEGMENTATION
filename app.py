@@ -11,7 +11,7 @@ import gradio as gr
 import numpy as np
 
 from check_masks import overlay
-from demo_runtime import DemoRuntime
+from demo_runtime import MAX_UPLOAD_PX, DemoRuntime, centre_crop
 from modeling import NAMES
 
 LEGEND = """<div style="display:flex;gap:24px;align-items:center;font-size:15px">
@@ -25,8 +25,13 @@ LEGEND = """<div style="display:flex;gap:24px;align-items:center;font-size:15px"
 INTRO = """# Land / road / building segmentation
 Compare U-Net, DeepLabV3+ and SegFormer on a test tile or upload an RGB aerial image.
 For each model the demo uses the training seed with the highest **validation** mIoU (never a test score).
-Test tiles use a 512 x 512 centre crop; uploads use overlapping windows at their original size.
+Test tiles use a 512 x 512 centre crop. Uploads are processed at their original resolution (no resizing),
+but only the central **{max_px} x {max_px} px** (smaller images are used whole), with overlapping 512 px windows,
+so the three models finish in about ten seconds on a laptop CPU.
 Performance outside the Paris training region depends on image resolution and appearance."""
+
+# Test tiles with dense roads and buildings, offered as one-click examples when present in the test split.
+EXAMPLE_TILES = ["AOI_3_Paris_img164", "AOI_3_Paris_img1315", "AOI_3_Paris_img1129", "AOI_3_Paris_img1174"]
 
 
 def create_demo(runtime=None):
@@ -48,16 +53,25 @@ def create_demo(runtime=None):
         if pil is None:
             return [gr.skip()] * 9
         start = time.perf_counter()
-        img = np.array(pil.convert("RGB"))
+        full = np.array(pil.convert("RGB"))
+        img = centre_crop(full)
         overlays, stats = runtime.predict(img)
+        if img.shape != full.shape:
+            note = (f"  \n_Processed the central {img.shape[1]} x {img.shape[0]} px of the "
+                    f"{full.shape[1]} x {full.shape[0]} px upload._")
+            stats = [s + note for s in stats]
         return render(img, None, overlays, stats, time.perf_counter() - start)
 
     with gr.Blocks(title="SpaceNet Paris segmentation") as demo:
-        gr.Markdown(INTRO)
+        gr.Markdown(INTRO.format(max_px=MAX_UPLOAD_PX))
         gr.HTML(LEGEND)
         with gr.Row():
             tile = gr.Dropdown(runtime.test_ids, label="Test tile", value=None)
-            upload = gr.Image(type="pil", label="Upload an aerial image", height=200)
+            upload = gr.Image(type="pil", label=f"Upload an aerial image (central {MAX_UPLOAD_PX} px processed)",
+                              height=200)
+        examples = [[t] for t in EXAMPLE_TILES if t in runtime.test_ids]
+        if examples:
+            gr.Examples(examples=examples, inputs=tile, label="Example test tiles (dense roads and buildings)")
         with gr.Row():
             orig = gr.Image(label="Original", interactive=False)
             ground_truth = gr.Image(label="Ground truth", interactive=False, visible=False)
@@ -75,4 +89,5 @@ def create_demo(runtime=None):
 
 
 if __name__ == "__main__":
-    create_demo().launch(server_name="127.0.0.1", server_port=7860)
+    port = int(os.environ.get("SPACENET_PORT", "7860"))  # override if 7860 is busy
+    create_demo().launch(server_name="127.0.0.1", server_port=port)

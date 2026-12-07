@@ -1,0 +1,11 @@
+{
+  "counts": {
+    "excluded_by_block_split_buffer": 59,
+    "test": 83,
+    "train": 391,
+    "val": 84
+  },
+  "design": "fully random 70/15/15 split of the block split's tiles; own random test set",
+  "reference_manifest_sha256": "20b93335d8c894ecaa9417fce432b11dfeec39e819e494d9e45b68f5b1487cc3",
+  "seed": 42
+}

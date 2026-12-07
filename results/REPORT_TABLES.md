@@ -1,6 +1,6 @@
 # Report tables
 
-Generated from `D:/V CODES/SpaceNet_Segmentation/results/final` (protocol proposal-v2). Main runs: 3 models × seeds [42, 43, 44]. Ablations: U-Net, seeds [42]. Test set: 81 tiles (geographical block split); random-split ablation: 83 tiles (its own test set). Mean ± SD over seeds (ddof = 1). 95% CIs: 1000 tile-bootstrap resamples, percentile method.
+Generated from `results/final` (protocol proposal-v2). Main runs: 3 models × seeds [42, 43, 44]. Ablations: U-Net, seeds [42]. Test set: 81 tiles (geographical block split); random-split ablation: 83 tiles (its own test set). Mean ± SD over seeds (ddof = 1). 95% CIs: 1000 tile-bootstrap resamples, percentile method.
 
 ## Table 1. Main comparison (test set, mean ± SD over seeds)
 
@@ -47,12 +47,12 @@ Difference = A − B, averaged over the seeds; significant when the 95% CI exclu
 
 ## Table 4. U-Net ablations (each changes one setting; compared with main U-Net at the same seeds)
 
-| Variant | Seeds | mIoU | IoU road | IoU building | Δ mIoU vs main U-Net [95% CI] | Significant | Bootstrap |
-|---|---|---|---|---|---|---|---|
-| Main U-Net (reference) | 1 | 0.6782 (1 seed) | 0.4759 (1 seed) | 0.6342 (1 seed) | - | - | - |
-| No ImageNet pretraining (scratch encoder) | 1 | 0.6284 (1 seed) | 0.4411 (1 seed) | 0.5316 (1 seed) | -0.0498 [-0.0732, -0.0279] | **yes** | paired |
-| Cross-entropy only (no Dice) | 1 | 0.6546 (1 seed) | 0.4673 (1 seed) | 0.5807 (1 seed) | -0.0235 [-0.0476, -0.0025] | **yes** | paired |
-| Fully random 70/15/15 split (own test set) | 1 | 0.7286 (1 seed) | 0.5566 (1 seed) | 0.6806 (1 seed) | +0.0505 [+0.0135, +0.0861] | **yes** | independent |
+| Variant | Seeds | mIoU | IoU road | IoU building | Δ mIoU vs main U-Net [95% CI] | Δ road IoU vs main U-Net [95% CI] | Δ mIoU significant | Bootstrap |
+|---|---|---|---|---|---|---|---|---|
+| Main U-Net (seed 42) | 1 | 0.6782 (1 seed) | 0.4759 (1 seed) | 0.6342 (1 seed) | - | - | - | - |
+| No ImageNet pretraining (scratch encoder) | 1 | 0.6284 (1 seed) | 0.4411 (1 seed) | 0.5316 (1 seed) | -0.0498 [-0.0732, -0.0279] | -0.0348 [-0.0639, -0.0095] **(sig.)** | **yes** | paired |
+| Cross-entropy only (no Dice) | 1 | 0.6546 (1 seed) | 0.4673 (1 seed) | 0.5807 (1 seed) | -0.0235 [-0.0476, -0.0025] | -0.0086 [-0.0325, +0.0140] | **yes** | paired |
+| Fully random 70/15/15 split (own test set) | 1 | 0.7286 (1 seed) | 0.5566 (1 seed) | 0.6806 (1 seed) | +0.0505 [+0.0135, +0.0861] | +0.0807 [-0.0107, +0.1727] | **yes** | independent |
 
 The random-split ablation is scored on its own random test set, so its comparison resamples both test sets independently (not paired); a higher score is expected if neighbouring tiles leak between sets.
 
@@ -143,7 +143,7 @@ Activation counts are read from the instantiated networks. ReLU is used by the R
 
 ## Appendix C. Out-of-region qualitative test (no labels, no accuracy claimed)
 
-Source: user-supplied Google Maps satellite screenshots; location of each image taken from its file name (Elazig, Istanbul, Madrid; Paris = training city, extra examples). Predicted pixel shares at full resolution; figures in `D:/V CODES/SpaceNet_Segmentation/results/external/qualitative`.
+Source: user-supplied Google Maps satellite screenshots; location of each image taken from its file name (Elazig, Istanbul, Madrid; Paris = training city, extra examples). Predicted pixel shares at full resolution; figures in `results/external/qualitative`.
 
 | Image | Location | Size (px) | U-Net road / building % | DeepLabV3+ road / building % | SegFormer road / building % |
 |---|---|---|---|---|---|
