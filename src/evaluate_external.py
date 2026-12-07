@@ -37,8 +37,9 @@ TRAINING_CITY = "Paris"  # SpaceNet AOI_3_Paris
 
 
 def location_of(path):
-    """Location taken from the file name: 'Istanbul.png' -> 'Istanbul', 'Paris_1.png' -> 'Paris'."""
-    return re.sub(r"[_\-\s]*\d+$", "", Path(path).stem).replace("_", " ").strip() or "not documented"
+    """Location taken from the file name: 'Istanbul.png' -> 'Istanbul', 'Paris_1.png' / 'Madrid (2).png' -> city."""
+    stem = re.sub(r"[_\-\s]*(\(\d+\)|\d+)$", "", Path(path).stem)
+    return stem.replace("_", " ").strip() or "not documented"
 
 
 def list_images(folder):

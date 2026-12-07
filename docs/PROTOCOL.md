@@ -5,21 +5,21 @@ redistributed here because its team table contains personal information. This
 document records how its commitments map to the implementation. Availability of
 code does not mean that the corresponding scientific experiment is complete.
 
-| Proposal commitment | Implementation / evidence | Execution status |
+| Proposal commitment | Implementation / evidence | Execution status (2026-12-07) |
 |---|---|---|
-| H1: >=500 tiles, ten visual mask checks, class distribution | build_dataset.py filters raw data, enforces count and writes overlays/distribution | Must rebuild and inspect |
+| H1: >=500 tiles, ten visual mask checks, class distribution | build_dataset.py filters raw data, enforces count and writes overlays/distribution | Done: 558 tiles; 10 mask overlays in results/preliminary/mask_check (masks unchanged since); data/class_distribution.csv |
 | H2: geographical blocks, boundary buffer, coordinate verification | spatial_split.stratified_split: 1,000 m blocks, best of 2,000 seeded assignments by label statistics, one-sided 30 m buffer, adjacency check; split_assignments.csv and split_report.json in UTM 31N | Implemented; 558 tiles (392/85/81) |
 | H2: preprocessing fitted on train only | build_dataset.py splits first, fits the percentile stretch on all 392 train tiles, saves stretch.json with their IDs | Implemented |
-| H3: three architectures, three seeds, nine main runs | experiments.py --group main; seeds 42/43/44, distinct run directories | Training pending |
-| H3: mean mIoU >=0.65, road IoU >=0.50, building IoU >=0.60 | evaluate.py compares three-seed means against targets | Not yet measured |
-| H4/Hp3: U-Net scratch and CE-only ablations | experiments.py --group ablations; each changes one training setting | Training pending |
-| H4/Hp2: random versus geographical allocation | random_ablation re-splits the block split's tiles fully at random 70/15/15 (seed 42); own stretch, own test set, unpaired bootstrap vs block-split U-Net | Preparation/training pending |
-| H5/Hp1: paired 1,000-sample bootstrap, 95% intervals | segmentation_metrics.py; evaluate.py reports every model-pair/class metric difference | Real-data statistics pending |
-| H5: seed mean +/- sample SD | evaluate.py, three seeds per experiment, ddof=1 | Real-data statistics pending |
-| H5: error analysis on ten test images | evaluate.py generates ten selections and an editable error-analysis CSV | Human review pending |
-| H5/Hp4: >=5 external images | evaluate_external.py: qualitative 4-panel figures for every image in data/external/ (no masks; best-validation seed per model); optional annotated mode reports descriptive mIoU drops | External images pending |
-| H6: three-model CPU demo under ten seconds | app.py, demo_runtime.py, benchmark_demo.py | Target-machine benchmark pending |
-| H6: open-source publication | Existing Git repository; branch changes prepared locally | Publication of this branch not performed |
+| H3: three architectures, three seeds, nine main runs | experiments.py --group main; seeds 42/43/44, distinct run directories | Done: 9 runs on Kaggle with logs and curves (results/final/curves) |
+| H3: mean mIoU >=0.65, road IoU >=0.50, building IoU >=0.60 | evaluate.py compares three-seed means against targets | Measured: mIoU and building IoU met by all three; road IoU >=0.50 only by SegFormer (0.506; U-Net 0.492, DeepLabV3+ 0.489) |
+| H4/Hp3: U-Net scratch and CE-only ablations | experiments.py --group ablations; each changes one training setting | Done: seed 42 each, compared with main U-Net seed 42 (Table 4) |
+| H4/Hp2: random versus geographical allocation | random_ablation re-splits the block split's tiles fully at random 70/15/15 (seed 42); own stretch, own test set, unpaired bootstrap vs block-split U-Net | Done: seed 42, unpaired bootstrap (Table 4) |
+| H5/Hp1: paired 1,000-sample bootstrap, 95% intervals | segmentation_metrics.py; evaluate.py reports every model-pair/class metric difference | Done: results/final/paired_bootstrap.csv |
+| H5: seed mean +/- sample SD | evaluate.py, three seeds per experiment, ddof=1 | Done for main runs; ablations have one seed (no SD) |
+| H5: error analysis on ten test images | evaluate.py generates ten selections and an editable error-analysis CSV | Ten tiles selected with figures; written error descriptions pending (by hand) |
+| H5/Hp4: >=5 external images | evaluate_external.py: qualitative 4-panel figures for every image in data/external/ (no masks; best-validation seed per model); optional annotated mode reports descriptive mIoU drops | Done: 5 out-of-region images (Elazig x2, Istanbul, Madrid x2) + 2 Paris examples; qualitative only, so Hp4 cannot be tested |
+| H6: three-model CPU demo under ten seconds | app.py, demo_runtime.py, benchmark_demo.py | Done: mean 2.45 s, max 3.70 s per tile on the evaluation laptop CPU (demo_benchmark.json) |
+| H6: open-source publication | GitHub repository AFAHMAD1/SPACENET_SEGMENTATION, branch main | Done: code and results pushed to main |
 
 ## Fixed experimental choices
 

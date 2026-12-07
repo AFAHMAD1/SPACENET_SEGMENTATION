@@ -60,14 +60,14 @@ The random-split ablation is scored on its own random test set, so its compariso
 
 | Model | Parameters (M) | CPU inference, ms per 512² crop | Training time, min | Epochs run (mean) | Best epoch (mean) | Training device |
 |---|---|---|---|---|---|---|
-| U-Net (ResNet-34) | 24.44 | 895 ± 100 | 13.7 ± 3.6 | 49 | 39 | cuda |
-| DeepLabV3+ (ResNet-34) | 22.44 | 754 ± 16 | 9.9 ± 6.1 | 46 | 36 | cuda |
-| SegFormer (MiT-B1) | 13.68 | 850 ± 139 | 13.8 ± 3.8 | 58 | 48 | cuda |
+| U-Net (ResNet-34) | 24.44 | 572 ± 45 | 13.7 ± 3.6 | 49 | 39 | cuda |
+| DeepLabV3+ (ResNet-34) | 22.44 | 525 ± 31 | 9.9 ± 6.1 | 46 | 36 | cuda |
+| SegFormer (MiT-B1) | 13.68 | 614 ± 25 | 13.8 ± 3.8 | 58 | 48 | cuda |
 
 Demo (all three models on one test tile, CPU `Intel64 Family 6 Model 140 Stepping 1, GenuineIntel`, 10 tiles after warm-up): mean 2.45 s, max 3.70 s; under 10 s on every tile: yes. Checkpoints (best validation mIoU): U-Net (ResNet-34) seed 44, DeepLabV3+ (ResNet-34) seed 44, SegFormer (MiT-B1) seed 42.
 
 Training time is the sum of epoch times (training + validation).
-CPU inference: 3 repeats on `Intel64 Family 6 Model 140 Stepping 1, GenuineIntel` (4 torch threads, 2026-12-07 11:59:55), best-validation checkpoint per model; each repeat = mean of 15 single 512 × 512 forward passes after 2 warm-up passes; mean ± SD over repeats. Machine state: On AC power (charger connected, Balanced power plan); no other Python/training running; only Edge and VS Code open. Earlier on-battery attempts in the same session were throttled (0.45-1.1 s per pass) and were discarded. CPU frequency still varied during the run (Windows '% Processor Performance' 57-81% of nominal on the Balanced plan), so the SD reflects laptop frequency scaling; differences between models within ~150 ms are not meaningful.
+CPU inference: 3 repeats on `Intel64 Family 6 Model 140 Stepping 1, GenuineIntel` (4 torch threads, 2026-12-07 12:16:48), best-validation checkpoint per model; each repeat = mean of 15 single 512 × 512 forward passes after 2 warm-up passes; mean ± SD over repeats. Machine state: On AC power, Windows power mode Best performance (set by the user); no other Python/training running; only Edge and VS Code open; total CPU load 14-21% just before the run.
 
 ## Table 6. Training hyperparameters
 
@@ -143,15 +143,19 @@ Activation counts are read from the instantiated networks. ReLU is used by the R
 
 ## Appendix C. Out-of-region qualitative test (no labels, no accuracy claimed)
 
-Source: user-supplied satellite screenshots; location of each image taken from its file name (Elazig, Istanbul, Paris). Predicted pixel shares at full resolution; figures in `D:/V CODES/SpaceNet_Segmentation/results/external/qualitative`.
+Source: user-supplied Google Maps satellite screenshots; location of each image taken from its file name (Elazig, Istanbul, Madrid; Paris = training city, extra examples). Predicted pixel shares at full resolution; figures in `D:/V CODES/SpaceNet_Segmentation/results/external/qualitative`.
 
 | Image | Location | Size (px) | U-Net road / building % | DeepLabV3+ road / building % | SegFormer road / building % |
 |---|---|---|---|---|---|
 | Elazig.png | Elazig | 1556×602 | 2.9 / 2.9 | 0.1 / 2.2 | 1.9 / 19.4 |
 | Elazig_1.png | Elazig | 1563×732 | 1.3 / 0.6 | 0.9 / 1.2 | 4.1 / 14.6 |
 | Istanbul.png | Istanbul | 1602×703 | 3.1 / 1.7 | 0.4 / 2.9 | 6.6 / 18.2 |
+| Madrid (1).png | Madrid | 1797×718 | 8.5 / 10.6 | 5.3 / 8.8 | 7.3 / 19.0 |
+| Madrid (2).png | Madrid | 1747×718 | 15.7 / 8.0 | 11.7 / 6.5 | 12.4 / 14.3 |
 | Paris.png | Paris (training city) | 1520×661 | 16.2 / 11.8 | 14.1 / 10.2 | 15.4 / 17.7 |
 | Paris_1.png | Paris (training city) | 1497×652 | 14.1 / 15.6 | 13.4 / 11.0 | 12.8 / 13.8 |
 
-2 of 5 images (Paris.png, Paris_1.png) are from Paris, the training city (SpaceNet AOI_3_Paris), so they are not out-of-region; their exact position relative to the training tiles is not documented. Out-of-region images: 3.
+Out-of-region images: 5 (Elazig, Istanbul, Madrid); the proposal (Hedef 5) asks for at least 5.
+Extra examples from Paris, the training city (SpaceNet AOI_3_Paris), not counted as out-of-region: Paris.png, Paris_1.png; their exact position relative to the training tiles is not documented.
+Figures are kept locally and not in the repository because they contain Google Maps imagery.
 

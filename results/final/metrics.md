@@ -40,8 +40,10 @@ The training settings are listed in hyperparameters.md.
 Random minus block mIoU: 0.0505, 95% CI [0.0135, 0.0861], excludes zero: True (independent bootstrap).
 Both splits use the same tiles. The random split has its OWN random test set and its stretch is fitted on its own training tiles, so the two scores are measured on DIFFERENT test tiles: the CI resamples each test set independently (not paired). A higher random-split score is expected if neighbouring tiles leak between sets; it is not by itself proof of leakage.
 
-## Still requiring review
-- Complete predictions/error_analysis.csv for at least ten test images.
-- Run evaluate_external.py on non-Paris images (qualitative figures need no masks).
-- Measure benchmark_demo.py on the target CPU (all three models in under ten seconds).
-- Compare the findings with the SpaceNet literature; no external benchmark is claimed here.
+## Status (updated 2026-12-07)
+- Done: external qualitative test, 5 out-of-region images (Elazig x2, Istanbul, Madrid x2) plus 2 Paris examples;
+  numbers in results/external/qualitative/qualitative.json (figures kept locally: they contain Google Maps imagery).
+- Done: three-model CPU demo latency in demo_benchmark.json (under 10 s on every measured tile).
+- Done: repeated CPU inference timing (3 repeats, mean +/- SD) in cpu_timing.json.
+- Pending (by hand): error description and likely cause for the ten tiles in predictions/error_analysis.csv.
+- Pending (by hand): comparison with the SpaceNet literature; no external benchmark is claimed here.

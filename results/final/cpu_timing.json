@@ -4,41 +4,41 @@
   "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
   "torch_threads": 4,
   "torch": "2.14.1+cpu",
-  "measured_at": "2026-12-07 11:59:55",
-  "note": "On AC power (charger connected, Balanced power plan); no other Python/training running; only Edge and VS Code open. Earlier on-battery attempts in the same session were throttled (0.45-1.1 s per pass) and were discarded. CPU frequency still varied during the run (Windows '% Processor Performance' 57-81% of nominal on the Balanced plan), so the SD reflects laptop frequency scaling; differences between models within ~150 ms are not meaningful.",
+  "measured_at": "2026-12-07 12:16:48",
+  "note": "On AC power, Windows power mode Best performance (set by the user); no other Python/training running; only Edge and VS Code open; total CPU load 14-21% just before the run.",
   "checkpoint_selection": "best validation mIoU per model (main experiment)",
   "models": {
     "unet": {
       "seed": 44,
       "params_M": 24.436659,
-      "cpu_ms_mean": 894.6360733314781,
-      "cpu_ms_sd": 100.43199686217436,
+      "cpu_ms_mean": 572.4865311113211,
+      "cpu_ms_sd": 45.26751326530413,
       "repeats_ms": [
-        959.597519999564,
-        778.9592333283508,
-        945.3514666665191
+        573.1259000002561,
+        617.4309733323753,
+        526.9027200013321
       ]
     },
     "deeplabv3plus": {
       "seed": 44,
       "params_M": 22.437971,
-      "cpu_ms_mean": 754.1293088889992,
-      "cpu_ms_sd": 16.42423762154433,
+      "cpu_ms_mean": 525.1590644439501,
+      "cpu_ms_sd": 31.337876806114185,
       "repeats_ms": [
-        735.5783999994552,
-        759.9910533317598,
-        766.8184733357824
+        531.6645199966539,
+        552.7336266677594,
+        491.07904666743707
       ]
     },
     "segformer": {
       "seed": 42,
       "params_M": 13.678019,
-      "cpu_ms_mean": 850.0690933355751,
-      "cpu_ms_sd": 138.8988744572461,
+      "cpu_ms_mean": 614.3888355549684,
+      "cpu_ms_sd": 25.035478854771814,
       "repeats_ms": [
-        808.2772400045845,
-        1005.0656466657529,
-        736.8643933363879
+        637.3720066670406,
+        618.0829533317592,
+        587.7115466661053
       ]
     }
   }

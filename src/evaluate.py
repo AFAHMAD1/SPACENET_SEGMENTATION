@@ -191,11 +191,12 @@ def write_report(summary, differences, output, seeds, n_bootstrap, test_sizes, a
               "fitted on its own training tiles, so the two scores are measured on DIFFERENT test tiles: the CI "
               "resamples each test set independently (not paired). A higher random-split score is expected if "
               "neighbouring tiles leak between sets; it is not by itself proof of leakage.",
-              "", "## Still requiring review",
-              "- Complete predictions/error_analysis.csv for at least ten test images.",
-              "- Run evaluate_external.py on non-Paris images (qualitative figures need no masks).",
-              "- Measure benchmark_demo.py on the target CPU (all three models in under ten seconds).",
-              "- Compare the findings with the SpaceNet literature; no external benchmark is claimed here."]
+              "", "## Not produced by this script",
+              "- External qualitative test: evaluate_external.py -> results/external/ (run_all_eval.py step 3).",
+              "- Three-model CPU demo latency: benchmark_demo.py -> demo_benchmark.json (run_all_eval.py step 4).",
+              "- Repeated CPU inference timing for Table 5: cpu_benchmark.py -> cpu_timing.json.",
+              "- By hand: error description and likely cause in predictions/error_analysis.csv (ten tiles selected here).",
+              "- By hand: comparison with the SpaceNet literature; no external benchmark is claimed here."]
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

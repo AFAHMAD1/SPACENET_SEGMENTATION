@@ -178,10 +178,13 @@ def build(final, external, out):
                      *[f"{r['predicted_share_pct'][m]['road']:.1f} / {r['predicted_share_pct'][m]['building']:.1f}"
                        for m in MODEL_NAMES]] for r in x["images"]]) + [""]
         same = [r["image"] for r in x["images"] if r.get("same_city_as_training")]
+        outside = sorted({r.get("location", "?") for r in x["images"] if not r.get("same_city_as_training")})
+        L += [f"Out-of-region images: {len(x['images']) - len(same)} ({', '.join(outside)}); the proposal "
+              "(Hedef 5) asks for at least 5."]
         if same:
-            L += [f"{len(same)} of {len(x['images'])} images ({', '.join(same)}) are from Paris, the training city "
-                  "(SpaceNet AOI_3_Paris), so they are not out-of-region; their exact position relative to the "
-                  f"training tiles is not documented. Out-of-region images: {len(x['images']) - len(same)}.", ""]
+            L += [f"Extra examples from Paris, the training city (SpaceNet AOI_3_Paris), not counted as out-of-region: "
+                  f"{', '.join(same)}; their exact position relative to the training tiles is not documented."]
+        L += ["Figures are kept locally and not in the repository because they contain Google Maps imagery.", ""]
     out.write_text("\n".join(L) + "\n", encoding="utf-8")
     return out
 

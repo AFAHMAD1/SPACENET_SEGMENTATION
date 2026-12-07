@@ -1,3 +1,11 @@
+# ORIGINAL RUN LOG, kept unchanged below this header (2026-12-07, 11:02-11:23, 20.7 min, exit 0).
+# Later changes NOT reflected in this log:
+#  - External images were renamed by location and two Madrid images added; step 3 was rerun on
+#    7 images (5 out-of-region + 2 Paris) -> results/external/qualitative/qualitative.json.
+#    The "Screenshot ..." names and the "non-Paris residential area" region text below are outdated.
+#  - Table 5 CPU timing was re-measured with src/cpu_benchmark.py (3 repeats) -> results/final/cpu_timing.json.
+#  - results/REPORT_TABLES.md and results/final/hyperparameters.md were regenerated afterwards.
+# ----------------------------------------------------------------------------------------------
 
 === 1. verify checkpoints and logs
 run                                epochs  best  val mIoU  train min  ckpt MB

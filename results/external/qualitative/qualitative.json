@@ -1,6 +1,6 @@
 {
   "mode": "qualitative: no labels, no accuracy claimed",
-  "region": "user-supplied satellite screenshots; location of each image taken from its file name (Elazig, Istanbul, Paris)",
+  "region": "user-supplied Google Maps satellite screenshots; location of each image taken from its file name (Elazig, Istanbul, Madrid; Paris = training city, extra examples)",
   "location_source": "image file name (trailing _N removed)",
   "figure_dpi": 150,
   "inference": "full resolution, 512 px sliding windows (stride 384), no resizing",
@@ -107,6 +107,66 @@
           "road": 6.619748074508572,
           "building": 18.199157170180232,
           "windows": 8
+        }
+      }
+    },
+    {
+      "image": "Madrid (1).png",
+      "location": "Madrid",
+      "same_city_as_training": false,
+      "size_px": [
+        1797,
+        718
+      ],
+      "sha256": "3eade88572ddc6f0cc38030c80945116393000f9ab53281507bc13d5da1e853d",
+      "predicted_share_pct": {
+        "unet": {
+          "land": 80.8497759342017,
+          "road": 8.525893511779923,
+          "building": 10.624330554018382,
+          "windows": 10
+        },
+        "deeplabv3plus": {
+          "land": 85.88431973437623,
+          "road": 5.280853418650397,
+          "building": 8.834826846973368,
+          "windows": 10
+        },
+        "segformer": {
+          "land": 73.67393504804511,
+          "road": 7.297910630995949,
+          "building": 19.028154320958947,
+          "windows": 10
+        }
+      }
+    },
+    {
+      "image": "Madrid (2).png",
+      "location": "Madrid",
+      "same_city_as_training": false,
+      "size_px": [
+        1747,
+        718
+      ],
+      "sha256": "5f5e91616947b82afa0b08b87590f762a3207c50279e9078ace4054d7535cfad",
+      "predicted_share_pct": {
+        "unet": {
+          "land": 76.29960154534714,
+          "road": 15.680601684064843,
+          "building": 8.01979677058802,
+          "windows": 10
+        },
+        "deeplabv3plus": {
+          "land": 81.84145363400529,
+          "road": 11.680110591495488,
+          "building": 6.4784357744992205,
+          "windows": 10
+        },
+        "segformer": {
+          "land": 73.29102177549098,
+          "road": 12.378641937710967,
+          "building": 14.33033628679806,
+          "windows": 10
         }
       }
     },
