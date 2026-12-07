@@ -1,0 +1,68 @@
+{
+  "smoke_test": false,
+  "device": "cpu",
+  "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "torch_threads": 4,
+  "checkpoint_selection": {
+    "unet": {
+      "seed": 44,
+      "val_mIoU": 0.7395779708275724
+    },
+    "deeplabv3plus": {
+      "seed": 44,
+      "val_mIoU": 0.7346164233895274
+    },
+    "segformer": {
+      "seed": 42,
+      "val_mIoU": 0.7442206193763322
+    }
+  },
+  "includes": "file reads, crop, three models, overlays and metric texts",
+  "excludes": "model loading, browser rendering and network transfer",
+  "warmup_calls": 1,
+  "timings": [
+    {
+      "tile_id": "AOI_3_Paris_img1034",
+      "seconds": 3.555909899994731
+    },
+    {
+      "tile_id": "AOI_3_Paris_img1035",
+      "seconds": 3.7016651000012644
+    },
+    {
+      "tile_id": "AOI_3_Paris_img1036",
+      "seconds": 3.5108593000040855
+    },
+    {
+      "tile_id": "AOI_3_Paris_img1038",
+      "seconds": 3.366569599995273
+    },
+    {
+      "tile_id": "AOI_3_Paris_img1041",
+      "seconds": 2.823566300008679
+    },
+    {
+      "tile_id": "AOI_3_Paris_img1078",
+      "seconds": 1.4147767999966163
+    },
+    {
+      "tile_id": "AOI_3_Paris_img1079",
+      "seconds": 1.4180728000064846
+    },
+    {
+      "tile_id": "AOI_3_Paris_img1122",
+      "seconds": 1.4104145000019344
+    },
+    {
+      "tile_id": "AOI_3_Paris_img1123",
+      "seconds": 1.726241399999708
+    },
+    {
+      "tile_id": "AOI_3_Paris_img1124",
+      "seconds": 1.540640799998073
+    }
+  ],
+  "mean_seconds": 2.446871650000685,
+  "max_seconds": 3.7016651000012644,
+  "under_10_seconds_all_measured_tiles": true
+}

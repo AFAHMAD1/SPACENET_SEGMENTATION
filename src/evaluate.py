@@ -1,4 +1,9 @@
-"""Evaluate all proposal runs, report seed variability and paired bootstrap CIs."""
+"""Evaluate all proposal runs, report seed variability and paired bootstrap CIs.
+
+Default: 9 main runs (3 models x --seeds) plus the U-Net ablations (scratch, ce_only, random_split)
+for --ablation_seeds. Ablations are compared with main/unet at the SAME seeds, so exactly one
+setting differs. --allow_smoke is for pipeline tests only and stamps every output as a smoke test.
+"""
 import argparse
 import json
 import time
@@ -23,9 +28,14 @@ from provenance import checkpoint_path, dataset_identity, log_path, verify_files
 from segmentation_metrics import CLASSES, cm_of, metrics, paired_bootstrap, summarize
 
 MEAN, STD = np.array(IMAGENET_MEAN), np.array(IMAGENET_STD)
+ALLOW_SMOKE = False  # set by --allow_smoke (pipeline tests only); also governs run_selection/demo
+SMOKE_BANNER = ("> **SMOKE TEST - NOT RESULTS.** Checkpoints were trained for 1 epoch on a few tiles "
+                "to test the evaluation pipeline. No number in this file is a finding.")
+MIN_LABELLED_PCT = 2.0  # error-analysis tiles must have >= 2% road+building pixels
 
 
-def load_model(name, run_dir, data_dir=None, allow_smoke=False):
+def load_model(name, run_dir, data_dir=None, allow_smoke=None):
+    allow_smoke = ALLOW_SMOKE if allow_smoke is None else allow_smoke
     run_dir = Path(run_dir)
     checkpoint = torch.load(checkpoint_path(run_dir, name), map_location="cpu", weights_only=True)
     if checkpoint.get("model") != name or checkpoint.get("dataset", {}).get("protocol") != C.PROTOCOL_VERSION:
@@ -81,21 +91,32 @@ def plot_log(log_path, output):
     plt.close(fig)
 
 
-def qualitative(ds, targets, predictions, out):
-    # Fixed reference seed; select ten distinct tiles for subsequent HUMAN analysis.
-    scores = np.array([[float(metrics(cm_of(p, g))["mIoU"]) for p, g in zip(predictions[n], targets)]
-                       for n in NAMES])
-    density = np.array([np.isin(g, [1, 2]).sum() / max((g != C.IGNORE).sum(), 1) for g in targets])
-    disagreement = []
-    for i, gt in enumerate(targets):
-        valid = gt != C.IGNORE
-        disagreement.append(np.mean([(predictions[a][i][valid] != predictions[b][i][valid]).mean()
-                                     for a, b in combinations(NAMES, 2)]))
+def qualitative(ds, targets, predictions, out, n_tiles=10):
+    """Select >= n_tiles distinct, MEANINGFUL test tiles for human error analysis (reference seed).
+
+    Candidates must have >= MIN_LABELLED_PCT road+building pixels and >= 50% valid pixels, so no
+    empty-land tile is chosen. Reasons: largest model disagreement (3), lowest mean tile mIoU (3),
+    densest labels (2), least dense labelled tiles (2); top-ups by disagreement if needed.
+    """
+    valid = [(g != C.IGNORE) for g in targets]
+    labelled = np.array([100 * np.isin(g, [1, 2]).sum() / max(v.sum(), 1) for g, v in zip(targets, valid)])
+    valid_pct = np.array([100 * v.mean() for v in valid])
+    candidates = [i for i in range(len(targets)) if labelled[i] >= MIN_LABELLED_PCT and valid_pct[i] >= 50]
+    if len(candidates) < n_tiles:
+        raise ValueError(f"Only {len(candidates)} test tiles have >= {MIN_LABELLED_PCT}% road/building pixels")
+    tile_miou = {n: np.array([float(metrics(cm_of(p, g))["mIoU"]) for p, g in zip(predictions[n], targets)])
+                 for n in NAMES}
+    mean_miou = np.nanmean(np.stack(list(tile_miou.values())), axis=0)
+    disagreement = np.array([np.mean([(predictions[a][i][v] != predictions[b][i][v]).mean()
+                                      for a, b in combinations(NAMES, 2)]) for i, v in enumerate(valid)])
     chosen, reasons = [], {}
-    for order, count, why in ((np.argsort(-np.array(disagreement)), 3, "largest model disagreement"),
-                              (np.argsort(np.nanmean(scores, axis=0)), 3, "lowest mean tile mIoU"),
-                              (np.argsort(-density), 2, "dense labels"), (np.argsort(density), 2, "sparse labels")):
-        for i in [j for j in order if j not in reasons][:count]:
+    for key, count, why in ((-disagreement, 3, "largest model disagreement"),
+                            (mean_miou, 3, "lowest mean tile mIoU"),
+                            (-labelled, 2, "densest road/building labels"),
+                            (labelled, 2, "least dense labelled tile"),
+                            (-disagreement, n_tiles, "top-up: model disagreement")):
+        ranked = [i for i in sorted(candidates, key=lambda i: (key[i], ds.ids[i])) if i not in reasons]
+        for i in ranked[:max(0, min(count, n_tiles - len(chosen)))]:
             chosen.append(i)
             reasons[i] = why
     out.mkdir(parents=True, exist_ok=True)
@@ -103,36 +124,49 @@ def qualitative(ds, targets, predictions, out):
     for i in chosen:
         x = ds[i][0].numpy().transpose(1, 2, 0)
         image = (np.clip(x * STD + MEAN, 0, 1) * 255).round().astype("uint8")
-        fig, axes = plt.subplots(1, 5, figsize=(20, 4))
+        fig, axes = plt.subplots(1, 5, figsize=(20, 4.4))
         axes[0].imshow(image)
-        axes[0].set_title(ds.ids[i])
+        axes[0].set_title(ds.ids[i] + "\n" + reasons[i])
         axes[1].imshow(overlay(image, targets[i]))
-        axes[1].set_title("Ground truth")
+        axes[1].set_title(f"Ground truth ({labelled[i]:.1f}% road+building)")
         for ax, n in zip(axes[2:], NAMES):
             ax.imshow(overlay(image, predictions[n][i]))
-            ax.set_title(NAMES[n])
+            ax.set_title(f"{NAMES[n]} (tile mIoU {tile_miou[n][i]:.3f})")
         for ax in axes:
             ax.axis("off")
+        if ALLOW_SMOKE:
+            fig.suptitle("SMOKE TEST - NOT RESULTS (1-epoch pipeline-test checkpoints)", color="red", fontsize=14)
         fig.tight_layout()
         fig.savefig(out / f"{ds.ids[i]}.png", dpi=90)
         plt.close(fig)
-        rows.append({"tile_id": ds.ids[i], "selection_reason": reasons[i], "reviewed": False,
-                     "error_description": "", "likely_cause": ""})
+        g = targets[i]
+        rows.append({"tile_id": ds.ids[i], "selection_reason": reasons[i],
+                     "road_pct": round(100 * (g == 1).sum() / max(valid[i].sum(), 1), 2),
+                     "building_pct": round(100 * (g == 2).sum() / max(valid[i].sum(), 1), 2),
+                     **{f"mIoU_{n}": round(float(tile_miou[n][i]), 4) for n in NAMES},
+                     "reviewed": False, "error_description": "", "likely_cause": ""})
     pd.DataFrame(rows).to_csv(out / "error_analysis.csv", index=False)
+    return rows
 
 
-def write_report(summary, differences, output, seeds, n_bootstrap, test_sizes):
-    lines = ["# Proposal-protocol evaluation", "",
-             f"Seeds: {seeds}. Tile bootstrap: {n_bootstrap} resamples, percentile 95% CIs.",
+def fmt_sd(mean, sd, digits=4):
+    return f"{mean:.{digits}f} +/- {sd:.{digits}f}" if np.isfinite(sd) else f"{mean:.{digits}f} (1 seed)"
+
+
+def write_report(summary, differences, output, seeds, n_bootstrap, test_sizes, ablation_seeds=None, smoke=False):
+    lines = ["# Proposal-protocol evaluation", ""] + ([SMOKE_BANNER, ""] if smoke else []) + [
+             f"Main seeds: {seeds}. Ablation seeds: {ablation_seeds or seeds} (ablations are compared with "
+             "main/unet at the same seeds). Tile bootstrap: "
+             f"{n_bootstrap} resamples, percentile 95% CIs.",
              "Seed standard deviation uses ddof=1. Differences are A minus B.",
              "CIs resample tiles conditional on these trained seeds; residual spatial correlation may remain.",
              "They are unadjusted for multiple comparisons; absence of significance does not establish equivalence.", "",
-             "| Experiment | Model | mIoU mean +/- SD | Road IoU | Building IoU | Train time, min (mean +/- SD) | Targets met* |",
-             "|---|---|---|---|---|---|---|"]
+             "| Experiment | Model | Seeds | mIoU mean +/- SD | Road IoU | Building IoU | Train time, min | Targets met* |",
+             "|---|---|---|---|---|---|---|---|"]
     for _, r in summary.iterrows():
-        lines.append(f"| {r.experiment} | {r.model} | {r.mIoU_mean:.4f} +/- {r.mIoU_std:.4f} | "
+        lines.append(f"| {r.experiment} | {r.model} | {r.seeds} | {fmt_sd(r.mIoU_mean, r.mIoU_std)} | "
                      f"{r.IoU_road_mean:.4f} | {r.IoU_building_mean:.4f} | "
-                     f"{r.train_time_min_mean:.1f} +/- {r.train_time_min_std:.1f} | {r.targets_met} |")
+                     f"{fmt_sd(r.train_time_min_mean, r.train_time_min_std, 1)} | {r.targets_met} |")
     lines += ["", "*Targets: mean mIoU >=0.65, road IoU >=0.50, building IoU >=0.60.",
               "Training time is the sum of per-epoch times (training plus validation) on the device recorded in per_run.csv.",
               "All per-class IoU/Dice/precision/recall, seed SDs and CPU timings are in summary.csv and per_run.csv.",
@@ -145,10 +179,11 @@ def write_report(summary, differences, output, seeds, n_bootstrap, test_sizes):
     block = summary[(summary.experiment == "main") & (summary.model == "unet")].iloc[0]
     rand = summary[(summary.experiment == "random_split") & (summary.model == "unet")].iloc[0]
     cmp = differences[(differences.metric == "mIoU") & (differences.A == "random_split/unet")].iloc[0]
-    lines += ["", "## Hp2: random split versus geographical block split (U-Net)", "",
+    block = summary[(summary.experiment == "main_unet_matched")].iloc[0] if (summary.experiment == "main_unet_matched").any() else block
+    lines += ["", "## Hp2: random split versus geographical block split (U-Net, same seeds)", "",
               "| Split | Test tiles | mIoU mean +/- SD | IoU land | IoU road | IoU building |", "|---|---|---|---|---|---|"]
     for label, row, n in (("Geographical blocks", block, test_sizes["main"]), ("Fully random 70/15/15", rand, test_sizes["random_split"])):
-        lines.append(f"| {label} | {n} | {row.mIoU_mean:.4f} +/- {row.mIoU_std:.4f} | "
+        lines.append(f"| {label} | {n} | {fmt_sd(row.mIoU_mean, row.mIoU_std)} | "
                      f"{row.IoU_land_mean:.4f} | {row.IoU_road_mean:.4f} | {row.IoU_building_mean:.4f} |")
     lines += ["", f"Random minus block mIoU: {cmp.delta:.4f}, 95% CI [{cmp.ci95_low:.4f}, {cmp.ci95_high:.4f}], "
               f"excludes zero: {cmp.significant} ({cmp.design} bootstrap).",
@@ -171,10 +206,18 @@ def main():
     ap.add_argument("--random_data_dir", type=Path, default=C.ROOT / "data_random")
     ap.add_argument("--out_dir", type=Path, default=C.ROOT / "results" / "final")
     ap.add_argument("--seeds", type=int, nargs=3, default=list(C.TRAIN_SEEDS))
+    ap.add_argument("--ablation_seeds", type=int, nargs="+", default=list(C.ABLATION_SEEDS),
+                    help="seeds of the U-Net ablations (subset of --seeds), e.g. 42")
     ap.add_argument("--bootstrap", type=int, default=1000)
+    ap.add_argument("--allow_smoke", action="store_true",
+                    help="PIPELINE TEST ONLY: accept smoke checkpoints; every output is stamped as a smoke test")
     a = ap.parse_args()
     if len(set(a.seeds)) != 3 or a.bootstrap != 1000:
         ap.error("The final protocol requires three distinct seeds and 1000 bootstrap resamples")
+    if not a.ablation_seeds or len(set(a.ablation_seeds)) != len(a.ablation_seeds) or not set(a.ablation_seeds) <= set(a.seeds):
+        ap.error("--ablation_seeds must be distinct and a subset of --seeds (ablations are matched to main/unet seeds)")
+    global ALLOW_SMOKE
+    ALLOW_SMOKE = a.allow_smoke
     if a.out_dir.exists() and any(a.out_dir.iterdir()):
         raise FileExistsError("Use an empty evaluation output directory to preserve reports and human reviews")
     main_id, random_id = dataset_identity(a.data_dir), dataset_identity(a.random_data_dir)
@@ -196,8 +239,8 @@ def main():
              for key, folder in (("main", a.data_dir), ("random_split", a.random_data_dir))}
     if tiles["main"] != tiles["random_split"]:
         raise ValueError("The random-split ablation must use exactly the tiles of the block split")
-    # Preflight all 18 checkpoints before writing any report.
-    runs = matrix("all", a.seeds)
+    # Preflight every checkpoint (9 main + ablations) before writing any report.
+    runs = matrix("all", a.seeds, a.ablation_seeds)
     for experiment, name, seed, _, _ in runs:
         path = a.runs_dir / experiment / name / f"seed_{seed}"
         checkpoint_path(path, name)  # FileNotFoundError unless exactly one checkpoint
@@ -208,7 +251,7 @@ def main():
         run = json.loads((path / "run.json").read_text(encoding="utf-8"))
         arguments = run["arguments"]
         common = {k: arguments[k] for k in ("epochs", "batch_size", "lr", "weight_decay", "patience", "num_workers")}
-        if run.get("smoke_test") or arguments.get("limit") is not None:
+        if (run.get("smoke_test") or arguments.get("limit") is not None) and not a.allow_smoke:
             raise ValueError(f"Smoke run cannot be evaluated as final: {path}")
         if settings is None:
             settings = common
@@ -216,7 +259,7 @@ def main():
             raise ValueError(f"Training settings differ between experiments: {path}")
     a.out_dir.mkdir(parents=True, exist_ok=True)
     (a.out_dir / "curves").mkdir()
-    per_run, arrays, preview, reference_gt = [], {}, {}, {}
+    per_run, arrays, preview, reference_gt, seeds_of = [], {}, {}, {}, {}
     for experiment, name, seed, _, _ in runs:
         path = a.runs_dir / experiment / name / f"seed_{seed}"
         data = a.random_data_dir if experiment == "random_split" else a.data_dir
@@ -232,6 +275,7 @@ def main():
             raise ValueError("Paired comparisons require identical ground truth within each test set")
         key = f"{experiment}/{name}"
         arrays.setdefault(key, []).append(cms)
+        seeds_of.setdefault(key, []).append(seed)
         np.savez_compressed(a.out_dir / f"{experiment}_{name}_seed_{seed}.npz",
                             tile_ids=np.array(ds.ids), confusion_matrices=cms)
         m = {k: float(v) for k, v in metrics(cms.sum(axis=0)).items()}
@@ -269,6 +313,13 @@ def main():
             row[f"{m}_mean"], row[f"{m}_std"] = group[m].mean(), group[m].std(ddof=1)
         row["targets_met"] = row["mIoU_mean"] >= .65 and row["IoU_road_mean"] >= .50 and row["IoU_building_mean"] >= .60
         summaries.append(row)
+    if sorted(a.ablation_seeds) != sorted(a.seeds):  # main/unet restricted to the ablation seeds
+        group = frame[(frame.experiment == "main") & (frame.model == "unet") & frame.seed.isin(a.ablation_seeds)]
+        row = {"experiment": "main_unet_matched", "model": "unet", "seeds": len(group)}
+        for m in metric_names + ["params_M", "cpu_ms_per_image", "train_time_min"]:
+            row[f"{m}_mean"], row[f"{m}_std"] = group[m].mean(), group[m].std(ddof=1)
+        row["targets_met"] = row["mIoU_mean"] >= .65 and row["IoU_road_mean"] >= .50 and row["IoU_building_mean"] >= .60
+        summaries.append(row)
     summary = pd.DataFrame(summaries)
     summary.to_csv(a.out_dir / "summary.csv", index=False)
     pairs = list(combinations([f"main/{name}" for name in NAMES], 2))
@@ -277,17 +328,22 @@ def main():
     for key_a, key_b in pairs:
         # The random-split ablation has its own test set, so its comparison cannot be paired.
         same_tiles = not key_a.startswith("random_split")
-        for row in paired_bootstrap(np.array(arrays[key_a]), np.array(arrays[key_b]), a.bootstrap, C.SEED,
-                                    paired=same_tiles):
-            differences.append({"A": key_a, "B": key_b, **row})
+        # Ablations are compared with main/unet at the SAME seeds, so exactly one setting differs.
+        common = [s for s in seeds_of[key_a] if s in seeds_of[key_b]]
+        pick = lambda key: np.array([arrays[key][seeds_of[key].index(s)] for s in common])
+        for row in paired_bootstrap(pick(key_a), pick(key_b), a.bootstrap, C.SEED, paired=same_tiles):
+            differences.append({"A": key_a, "B": key_b, "seeds": " ".join(map(str, common)), **row})
     diffs = pd.DataFrame(differences)
     diffs.to_csv(a.out_dir / "paired_bootstrap.csv", index=False)
-    qualitative(datasets["main"], reference_gt["main"], preview, a.out_dir / "predictions")
+    reviewed = qualitative(datasets["main"], reference_gt["main"], preview, a.out_dir / "predictions")
     test_sizes = {key: len(ds) for key, ds in datasets.items()}
-    write_report(summary, diffs, a.out_dir / "metrics.md", a.seeds, a.bootstrap, test_sizes)
+    write_report(summary, diffs, a.out_dir / "metrics.md", a.seeds, a.bootstrap, test_sizes,
+                 a.ablation_seeds, a.allow_smoke)
     write_hyperparameters(a.out_dir / "hyperparameters.md")
     (a.out_dir / "evaluation.json").write_text(json.dumps({
-        "protocol": C.PROTOCOL_VERSION, "seeds": a.seeds, "bootstrap": a.bootstrap,
+        "protocol": C.PROTOCOL_VERSION, "seeds": a.seeds, "ablation_seeds": a.ablation_seeds,
+        "bootstrap": a.bootstrap, "smoke_test": a.allow_smoke, "runs": len(runs),
+        "error_analysis_tiles": [r["tile_id"] for r in reviewed],
         "training_settings": settings,
         "dataset": main_id, "random_dataset": random_id, "test_ids": datasets["main"].ids,
         "random_split_test_ids": datasets["random_split"].ids,

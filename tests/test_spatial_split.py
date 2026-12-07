@@ -112,12 +112,14 @@ class SpatialTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             spatial_split(bad)
 
-    def test_experiment_matrix_has_nine_main_and_nine_ablation_runs(self):
+    def test_experiment_matrix_has_nine_main_and_three_ablation_runs(self):
         runs = matrix()
-        self.assertEqual(len(runs), 18)
-        self.assertEqual(len(set((e, m, s) for e, m, s, _, _ in runs)), 18)
+        self.assertEqual(len(runs), 12)
+        self.assertEqual(len(set((e, m, s) for e, m, s, _, _ in runs)), 12)
         self.assertEqual(Counter(e for e, _, _, _, _ in runs),
-                         {"main": 9, "scratch": 3, "ce_only": 3, "random_split": 3})
+                         {"main": 9, "scratch": 1, "ce_only": 1, "random_split": 1})
+        self.assertEqual({s for e, _, s, _, _ in runs if e != "main"}, {42})
+        self.assertEqual(len(matrix(ablation_seeds=(42, 43, 44))), 18)
         self.assertEqual(matrix("main"), runs[:9])
 
 

@@ -8,7 +8,8 @@ from pathlib import Path
 import config as C
 
 
-def matrix(group="all", seeds=C.TRAIN_SEEDS):
+def matrix(group="all", seeds=C.TRAIN_SEEDS, ablation_seeds=C.ABLATION_SEEDS):
+    """(experiment, model, seed, encoder_weights, loss) for every run; ablations use ablation_seeds."""
     runs = []
     if group in ("all", "main"):
         for model in ("unet", "deeplabv3plus", "segformer"):
@@ -17,7 +18,7 @@ def matrix(group="all", seeds=C.TRAIN_SEEDS):
         for experiment, weights, loss in (("scratch", "none", "ce_dice"),
                                           ("ce_only", "imagenet", "ce"),
                                           ("random_split", "imagenet", "ce_dice")):
-            runs.extend((experiment, "unet", s, weights, loss) for s in seeds)
+            runs.extend((experiment, "unet", s, weights, loss) for s in ablation_seeds)
     return runs
 
 
@@ -28,13 +29,14 @@ def main():
     ap.add_argument("--random_data_dir", type=Path, default=C.ROOT / "data_random")
     ap.add_argument("--runs_dir", type=Path, default=C.ROOT / "runs")
     ap.add_argument("--seeds", nargs="+", type=int, default=list(C.TRAIN_SEEDS))
+    ap.add_argument("--ablation_seeds", nargs="+", type=int, default=list(C.ABLATION_SEEDS))
     ap.add_argument("--epochs", type=int, default=C.MAX_EPOCHS)
     ap.add_argument("--num_workers", type=int, default=0)
     ap.add_argument("--dry_run", action="store_true")
     a = ap.parse_args()
-    if len(set(a.seeds)) != len(a.seeds):
-        ap.error("Seeds must be unique")
-    for experiment, model, seed, weights, loss in matrix(a.group, a.seeds):
+    if len(set(a.seeds)) != len(a.seeds) or not set(a.ablation_seeds) <= set(a.seeds):
+        ap.error("Seeds must be unique and --ablation_seeds a subset of --seeds")
+    for experiment, model, seed, weights, loss in matrix(a.group, a.seeds, a.ablation_seeds):
         data = a.random_data_dir if experiment == "random_split" else a.data_dir
         out = a.runs_dir / experiment / model / f"seed_{seed}"
         cmd = [sys.executable, str(Path(__file__).with_name("train.py")), "--model", model,

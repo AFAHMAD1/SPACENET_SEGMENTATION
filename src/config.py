@@ -25,6 +25,7 @@ MIN_WIDTH_M, MAX_WIDTH_M = 3.0, 20.0
 STRETCH_PCT = (2, 98)
 SEED = 42
 TRAIN_SEEDS = (42, 43, 44)
+ABLATION_SEEDS = (42,)  # U-Net ablations: one seed each, compared with main/unet at the same seed
 MAX_EPOCHS = 100
 BLOCK_SIZE_M = 1000.0
 SPLIT_BUFFER_M = 30.0

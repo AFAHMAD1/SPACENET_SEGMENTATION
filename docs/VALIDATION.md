@@ -27,7 +27,8 @@ Coverage includes:
 - Forward passes through U-Net, DeepLabV3+ and SegFormer, ignored-loss pixels,
   one actual U-Net optimizer epoch, checkpoint reload, smoke-run rejection and
   existing-run protection. The short training uses 64px crops to keep it cheap.
-- Full report orchestration for 18 synthetic runs, six experiment summaries,
+- Full report orchestration for 18 synthetic runs (ablations with three seeds) and
+  for the default 12 runs (ablations with seed 42 only), six experiment summaries,
   1,000-resample paired comparisons, ten review images and an external workflow
   with five synthetic annotated images. Cheap deterministic models are used in
   report tests; their metrics are not scientific results.

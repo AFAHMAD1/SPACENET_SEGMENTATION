@@ -1,0 +1,180 @@
+{
+  "mode": "qualitative: no labels, no accuracy claimed",
+  "region": "user-supplied satellite screenshots; location of each image taken from its file name (Elazig, Istanbul, Paris)",
+  "location_source": "image file name (trailing _N removed)",
+  "figure_dpi": 150,
+  "inference": "full resolution, 512 px sliding windows (stride 384), no resizing",
+  "smoke_test": false,
+  "checkpoint_selection": {
+    "unet": {
+      "seed": 44,
+      "val_mIoU": 0.7395779708275724
+    },
+    "deeplabv3plus": {
+      "seed": 44,
+      "val_mIoU": 0.7346164233895274
+    },
+    "segformer": {
+      "seed": 42,
+      "val_mIoU": 0.7442206193763322
+    }
+  },
+  "images": [
+    {
+      "image": "Elazig.png",
+      "location": "Elazig",
+      "same_city_as_training": false,
+      "size_px": [
+        1556,
+        602
+      ],
+      "sha256": "b8aa9e0d09abb31de058853cbebdbc66da56f727cd6811dee765e0864b22f8ac",
+      "predicted_share_pct": {
+        "unet": {
+          "land": 94.19533431833904,
+          "road": 2.8907497715413064,
+          "building": 2.9139159101196523,
+          "windows": 8
+        },
+        "deeplabv3plus": {
+          "land": 97.70025365320397,
+          "road": 0.11390907771011793,
+          "building": 2.185837269085909,
+          "windows": 8
+        },
+        "segformer": {
+          "land": 78.66964445848885,
+          "road": 1.8957801330611757,
+          "building": 19.434575408449984,
+          "windows": 8
+        }
+      }
+    },
+    {
+      "image": "Elazig_1.png",
+      "location": "Elazig",
+      "same_city_as_training": false,
+      "size_px": [
+        1563,
+        732
+      ],
+      "sha256": "7b79f29ea08a48c01e54d3c43a303de4d8c55c891b83a3862e5e4a387d324c0e",
+      "predicted_share_pct": {
+        "unet": {
+          "land": 98.14948833859503,
+          "road": 1.2718990032479223,
+          "building": 0.57861265815704,
+          "windows": 8
+        },
+        "deeplabv3plus": {
+          "land": 97.94408958532176,
+          "road": 0.8991221169881375,
+          "building": 1.1567882976900943,
+          "windows": 8
+        },
+        "segformer": {
+          "land": 81.34690887986883,
+          "road": 4.0850752895685405,
+          "building": 14.568015830562636,
+          "windows": 8
+        }
+      }
+    },
+    {
+      "image": "Istanbul.png",
+      "location": "Istanbul",
+      "same_city_as_training": false,
+      "size_px": [
+        1602,
+        703
+      ],
+      "sha256": "de8c4fe2b6ea70a73f52d988686622b5c9c6ccf007ad88e166c526f9812956f3",
+      "predicted_share_pct": {
+        "unet": {
+          "land": 95.25761716772952,
+          "road": 3.061695640051642,
+          "building": 1.6806871922188302,
+          "windows": 8
+        },
+        "deeplabv3plus": {
+          "land": 96.67680690743967,
+          "road": 0.42842961234445565,
+          "building": 2.8947634802158753,
+          "windows": 8
+        },
+        "segformer": {
+          "land": 75.1810947553112,
+          "road": 6.619748074508572,
+          "building": 18.199157170180232,
+          "windows": 8
+        }
+      }
+    },
+    {
+      "image": "Paris.png",
+      "location": "Paris",
+      "same_city_as_training": true,
+      "size_px": [
+        1520,
+        661
+      ],
+      "sha256": "8f2cdab4e7bc49a49b4f571f07edd705132fc8286c43476fd3d8b60e940cb7a5",
+      "predicted_share_pct": {
+        "unet": {
+          "land": 72.0816744963771,
+          "road": 16.167987100883828,
+          "building": 11.750338402739072,
+          "windows": 8
+        },
+        "deeplabv3plus": {
+          "land": 75.70049366987817,
+          "road": 14.141054224062424,
+          "building": 10.1584521060594,
+          "windows": 8
+        },
+        "segformer": {
+          "land": 66.82528465642169,
+          "road": 15.445696313400747,
+          "building": 17.72901903017756,
+          "windows": 8
+        }
+      }
+    },
+    {
+      "image": "Paris_1.png",
+      "location": "Paris",
+      "same_city_as_training": true,
+      "size_px": [
+        1497,
+        652
+      ],
+      "sha256": "d9abb6866a2d2e4169f71cfeb2bc5226f079ca66f2249f47b736d6ee3e120b53",
+      "predicted_share_pct": {
+        "unet": {
+          "land": 70.27972099618461,
+          "road": 14.122416612365837,
+          "building": 15.597862391449565,
+          "windows": 8
+        },
+        "deeplabv3plus": {
+          "land": 75.60058767842433,
+          "road": 13.360053440213763,
+          "building": 11.039358881361906,
+          "windows": 8
+        },
+        "segformer": {
+          "land": 73.44689378757515,
+          "road": 12.763563937691332,
+          "building": 13.789542274733515,
+          "windows": 8
+        }
+      }
+    }
+  ],
+  "dataset": {
+    "manifest_sha256": "def64b05bfdce2464088a4dfca1525d7418c9a3781d8c488a167e6068fdaf056",
+    "splits_sha256": "aeacf57183aa9f25961dca4c4bd34dc2ad8425b11b1705069aace673371b68b6",
+    "method": "spatial",
+    "protocol": "proposal-v2"
+  }
+}

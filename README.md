@@ -142,9 +142,10 @@ python src/experiments.py --group main
 python src/experiments.py --group ablations
 ```
 
-Seeds 42, 43 and 44 give nine main runs. U-Net ablations also use all three
-seeds: scratch encoder, CE-only loss, and random spatial allocation. Total:
-18 runs. Outputs never overwrite one another:
+Seeds 42, 43 and 44 give nine main runs. The three U-Net ablations (scratch
+encoder, CE-only loss, random spatial allocation) use seed 42 only
+(config.ABLATION_SEEDS) and are compared with main U-Net seed 42. Total:
+12 runs = 3 architectures x 3 seeds + 3 ablations x 1 seed. Outputs never overwrite one another:
 
 ```text
 runs/<main|scratch|ce_only|random_split>/<model>/seed_<seed>/
@@ -167,7 +168,7 @@ Kaggle dataset, and run with GPU and internet enabled:
 
 - notebooks/03_train_kaggle_main.ipynb: the 9 main runs (3 models x seeds 42/43/44)
 - notebooks/03_train_kaggle_ablations.ipynb: U-Net scratch, ce_only and
-  random_split, seed 42 (the full protocol uses seeds 42/43/44; edit SEEDS)
+  random_split, seed 42 (config.ABLATION_SEEDS)
 
 Both unpack the package, check the GPU, segmentation-models-pytorch >= 0.5 and
 every image/mask hash, never reinstall torch, skip runs that already finished
@@ -177,7 +178,7 @@ from an attached earlier output, and zip all run folders into
 
 ## Evaluate and review
 
-After all 18 runs:
+After all 12 runs:
 
 ```powershell
 python src/evaluate.py

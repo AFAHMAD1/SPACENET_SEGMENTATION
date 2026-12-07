@@ -9,6 +9,7 @@ independently annotated images with the evaluation centre-crop protocol.
 """
 import argparse
 import json
+import re
 from pathlib import Path
 
 import matplotlib
@@ -31,6 +32,13 @@ from run_selection import select_best_validation
 from segmentation_metrics import cm_of, metrics
 
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".tif", ".tiff")
+FIGURE_DPI = 150
+TRAINING_CITY = "Paris"  # SpaceNet AOI_3_Paris
+
+
+def location_of(path):
+    """Location taken from the file name: 'Istanbul.png' -> 'Istanbul', 'Paris_1.png' -> 'Paris'."""
+    return re.sub(r"[_\-\s]*\d+$", "", Path(path).stem).replace("_", " ").strip() or "not documented"
 
 
 def list_images(folder):
@@ -57,7 +65,7 @@ def qualitative(images, runs_dir, data_dir, out_dir, region=""):
             rgb = np.array(im.convert("RGB"))
         fig, axes = plt.subplots(1, 4, figsize=(24, 6.5))
         axes[0].imshow(rgb)
-        axes[0].set_title(f"{path.name} ({rgb.shape[1]}x{rgb.shape[0]})")
+        axes[0].set_title(f"{path.name}: {location_of(path)} ({rgb.shape[1]}x{rgb.shape[0]})")
         shares = {}
         for ax, (name, model) in zip(axes[1:], models.items()):
             pred, windows = segment(model, rgb)
@@ -67,13 +75,22 @@ def qualitative(images, runs_dir, data_dir, out_dir, region=""):
             ax.set_title(f"{NAMES[name]} (seed {selection[name]['seed']})\nroad {frac[1]:.1f}% | building {frac[2]:.1f}%")
         for ax in axes:
             ax.axis("off")
+        if __import__("evaluate").ALLOW_SMOKE:
+            fig.suptitle("SMOKE TEST - NOT RESULTS (1-epoch pipeline-test checkpoints)", color="red", fontsize=14)
         fig.tight_layout()
-        fig.savefig(figures / f"{path.stem}.png", dpi=70)
+        fig.savefig(figures / f"{path.stem}.png", dpi=FIGURE_DPI)
         plt.close(fig)
-        records.append({"image": path.name, "sha256": sha256(path), "predicted_share_pct": shares})
+        location = location_of(path)
+        records.append({"image": path.name, "location": location,
+                        "same_city_as_training": location.lower() == TRAINING_CITY.lower(),
+                        "size_px": [int(rgb.shape[1]), int(rgb.shape[0])], "sha256": sha256(path),
+                        "predicted_share_pct": shares})
         print("qualitative:", path.name, flush=True)
     (figures / "qualitative.json").write_text(json.dumps({
         "mode": "qualitative: no labels, no accuracy claimed", "region": region or "not documented",
+        "location_source": "image file name (trailing _N removed)", "figure_dpi": FIGURE_DPI,
+        "inference": "full resolution, 512 px sliding windows (stride 384), no resizing",
+        "smoke_test": __import__("evaluate").ALLOW_SMOKE,
         "checkpoint_selection": selection, "images": records,
         "dataset": dataset_identity(data_dir)}, indent=2) + "\n", encoding="utf-8")
     return selection
@@ -155,7 +172,10 @@ def main():
     ap.add_argument("--seeds", type=int, nargs=3, default=list(C.TRAIN_SEEDS))
     ap.add_argument("--in_domain_summary", type=Path, default=C.ROOT / "results" / "final" / "summary.csv")
     ap.add_argument("--out_dir", type=Path, default=C.ROOT / "results" / "external")
+    ap.add_argument("--allow_smoke", action="store_true", help="PIPELINE TEST ONLY: accept smoke checkpoints")
     a = ap.parse_args()
+    import evaluate
+    evaluate.ALLOW_SMOKE = a.allow_smoke
     if a.out_dir.exists() and any(a.out_dir.iterdir()):
         raise FileExistsError("Use an empty external evaluation directory")
     frame = None

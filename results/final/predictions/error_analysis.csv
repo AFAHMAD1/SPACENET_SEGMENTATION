@@ -1,0 +1,11 @@
+tile_id,selection_reason,road_pct,building_pct,mIoU_unet,mIoU_deeplabv3plus,mIoU_segformer,reviewed,error_description,likely_cause
+AOI_3_Paris_img1174,largest model disagreement,12.17,25.77,0.4753,0.4671,0.4856,False,,
+AOI_3_Paris_img164,largest model disagreement,32.43,14.99,0.4962,0.5612,0.685,False,,
+AOI_3_Paris_img1315,largest model disagreement,11.71,29.96,0.5874,0.5486,0.6701,False,,
+AOI_3_Paris_img44,lowest mean tile mIoU,7.29,0.39,0.3077,0.3077,0.3879,False,,
+AOI_3_Paris_img69,lowest mean tile mIoU,3.7,0.5,0.4646,0.4487,0.3917,False,,
+AOI_3_Paris_img1845,lowest mean tile mIoU,6.76,0.0,0.4662,0.4662,0.4662,False,,
+AOI_3_Paris_img1129,densest road/building labels,12.35,33.05,0.6231,0.5531,0.5657,False,,
+AOI_3_Paris_img1879,densest road/building labels,0.0,42.62,0.5723,0.452,0.5609,False,,
+AOI_3_Paris_img1615,least dense labelled tile,2.28,0.0,0.6546,0.4886,0.4886,False,,
+AOI_3_Paris_img1474,least dense labelled tile,2.33,0.0,0.7363,0.7082,0.7085,False,,

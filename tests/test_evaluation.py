@@ -52,7 +52,7 @@ class EvaluationTests(unittest.TestCase):
                 if method == "random":
                     manifest["split_report"] = {"reference_manifest_sha256": sha256(main / "manifest.json")}
                 (data / "manifest.json").write_text(json.dumps(manifest))
-            for experiment, model, seed, _, _ in matrix():
+            for experiment, model, seed, _, _ in matrix(ablation_seeds=(42, 43, 44)):
                 run = runs / experiment / model / f"seed_{seed}"
                 (run / "models").mkdir(parents=True)
                 (run / "results").mkdir()
@@ -67,7 +67,7 @@ class EvaluationTests(unittest.TestCase):
                                        "experiment": run_dir.parent.parent.name, "epoch": 1, "val_miou": .5}
 
             args = ["evaluate.py", "--data_dir", str(main), "--random_data_dir", str(random),
-                    "--runs_dir", str(runs), "--out_dir", str(out)]
+                    "--runs_dir", str(runs), "--out_dir", str(out), "--ablation_seeds", "42", "43", "44"]
             with patch.object(sys, "argv", args), patch.object(dataset, "CROP", 32), \
                     patch.object(evaluate, "load_model", side_effect=fake_load):
                 evaluate.main()
@@ -90,6 +90,31 @@ class EvaluationTests(unittest.TestCase):
             self.assertEqual(len(pd.read_csv(out / "predictions" / "error_analysis.csv")), 10)
             provenance = json.loads((out / "evaluation.json").read_text())
             self.assertEqual(provenance["human_error_analysis"], "pending")
+            self.assertFalse(provenance["smoke_test"])
+            selected = pd.read_csv(out / "predictions" / "error_analysis.csv")
+            self.assertEqual(selected.tile_id.nunique(), 10)
+            self.assertTrue(((selected.road_pct + selected.building_pct) >= evaluate.MIN_LABELLED_PCT).all())
+
+            # 12-run variant: ablations with seed 42 only, compared with main/unet seed 42.
+            out12 = root / "reports12"
+            args12 = args[:-5] + [str(out12)]  # default --ablation_seeds = config.ABLATION_SEEDS = (42,)
+            with patch.object(sys, "argv", args12), patch.object(dataset, "CROP", 32),                     patch.object(evaluate, "load_model", side_effect=fake_load):
+                evaluate.main()
+            self.assertEqual(len(pd.read_csv(out12 / "per_run.csv")), 12)
+            summary12 = pd.read_csv(out12 / "summary.csv").set_index("experiment")
+            self.assertEqual(int(summary12.loc["scratch", "seeds"]), 1)
+            self.assertTrue(np.isnan(summary12.loc["scratch", "mIoU_std"]))
+            self.assertEqual(int(summary12.loc["main_unet_matched", "seeds"]), 1)
+            diffs12 = pd.read_csv(out12 / "paired_bootstrap.csv", dtype={"seeds": str})
+            self.assertEqual(set(diffs12[diffs12.A == "scratch/unet"].seeds), {"42"})
+            self.assertEqual(set(diffs12[diffs12.A == "main/unet"].seeds), {"42 43 44"})
+            self.assertIn("(1 seed)", (out12 / "metrics.md").read_text(encoding="utf-8"))
+            import report_tables
+            text = report_tables.build(out12, root / "no_external", root / "REPORT_TABLES.md").read_text(encoding="utf-8")
+            for heading in ("Table 1. Main comparison", "Table 2. Per-class", "Table 3. Pairwise", "Table 4. U-Net ablations",
+                            "Table 5. Efficiency", "Table 6. Training hyperparameters", "Appendix A", "Appendix B"):
+                self.assertIn(heading, text)
+            self.assertNotIn("SMOKE TEST", text)
             external = root / "external_images"
             external.mkdir()
             manifest = []

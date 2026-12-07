@@ -82,7 +82,9 @@ code does not mean that the corresponding scientific experiment is complete.
 - Training augmentation: every DataLoader worker, every epoch, reseeds the
   albumentations pipeline from torch.initial_seed(), so workers never repeat each
   other's crops/flips and the same seed reproduces the same batches.
-- Each ablation uses all three training seeds as well, for 18 total runs.
+- Each ablation uses seed 42 only (config.ABLATION_SEEDS) and is compared with
+  main U-Net seed 42: 12 total runs = 3 architectures x 3 seeds + 3 ablations x 1 seed.
+  Ablation results therefore have no seed SD.
 
 ## Statistical interpretation
 

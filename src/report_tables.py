@@ -1,0 +1,195 @@
+"""Collect every table the course report needs into ONE Markdown file.
+
+Reads only files written by evaluate.py, evaluate_external.py and benchmark_demo.py (no metric is
+recomputed here), so the tables always match the CSVs they came from.
+
+    python src/report_tables.py                      # results/final + results/external -> results/REPORT_TABLES.md
+"""
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+import config as C
+
+MODEL_NAMES = {"unet": "U-Net (ResNet-34)", "deeplabv3plus": "DeepLabV3+ (ResNet-34)", "segformer": "SegFormer (MiT-B1)"}
+CLASSES = ("land", "road", "building")
+ABLATIONS = {"scratch": "No ImageNet pretraining (scratch encoder)", "ce_only": "Cross-entropy only (no Dice)",
+             "random_split": "Fully random 70/15/15 split (own test set)"}
+
+
+def table(header, rows):
+    out = ["| " + " | ".join(header) + " |", "|" + "|".join("---" for _ in header) + "|"]
+    out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
+    return out
+
+
+def ms(row, metric, digits=4):
+    mean, sd = row[f"{metric}_mean"], row[f"{metric}_std"]
+    if not np.isfinite(sd):
+        return f"{mean:.{digits}f} (1 seed)"
+    return f"{mean:.{digits}f} ± {sd:.{digits}f}"
+
+
+def ci(r):
+    return f"{r.delta:+.4f} [{r.ci95_low:+.4f}, {r.ci95_high:+.4f}]"
+
+
+def build(final, external, out):
+    summary = pd.read_csv(final / "summary.csv")
+    per_run = pd.read_csv(final / "per_run.csv")
+    diffs = pd.read_csv(final / "paired_bootstrap.csv")
+    evaluation = json.loads((final / "evaluation.json").read_text(encoding="utf-8"))
+    smoke = bool(evaluation.get("smoke_test"))
+    main = summary[summary.experiment == "main"].set_index("model").loc[[m for m in MODEL_NAMES if m in set(summary.model)]]
+    seeds, ablation_seeds = evaluation["seeds"], evaluation.get("ablation_seeds", evaluation["seeds"])
+    L = ["# Report tables", ""]
+    if smoke:
+        L += ["> **SMOKE TEST - NOT RESULTS.** Generated from 1-epoch pipeline-test checkpoints. "
+              "No number below is a finding.", ""]
+    L += [f"Generated from `{final.as_posix()}` (protocol {evaluation['protocol']}). "
+          f"Main runs: 3 models × seeds {seeds}. Ablations: U-Net, seeds {ablation_seeds}. "
+          f"Test set: {len(evaluation['test_ids'])} tiles (geographical block split); random-split ablation: "
+          f"{len(evaluation['random_split_test_ids'])} tiles (its own test set). Mean ± SD over seeds (ddof = 1). "
+          f"95% CIs: {evaluation['bootstrap']} tile-bootstrap resamples, percentile method.", ""]
+
+    # 1. Main comparison
+    L += ["## Table 1. Main comparison (test set, mean ± SD over seeds)", ""]
+    L += table(["Model", "Seeds", "mIoU", "Mean Dice", "Pixel accuracy", "IoU land", "IoU road", "IoU building", "Targets met*"],
+               [[MODEL_NAMES[m], int(r.seeds), ms(r, "mIoU"), ms(r, "mean_Dice"), ms(r, "pixel_acc"),
+                 ms(r, "IoU_land"), ms(r, "IoU_road"), ms(r, "IoU_building"), "yes" if r.targets_met else "no"]
+                for m, r in main.iterrows()])
+    L += ["", "*Proposal targets: mean mIoU ≥ 0.65, road IoU ≥ 0.50, building IoU ≥ 0.60. "
+          "Pixel accuracy is dominated by land and is secondary.", ""]
+
+    # 2. Per-class metrics
+    L += ["## Table 2. Per-class metrics (test set, mean ± SD over seeds)", ""]
+    rows = []
+    for m, r in main.iterrows():
+        for c in CLASSES:
+            rows.append([MODEL_NAMES[m], c, ms(r, f"IoU_{c}"), ms(r, f"Dice_{c}"), ms(r, f"Precision_{c}"), ms(r, f"Recall_{c}")])
+    L += table(["Model", "Class", "IoU", "Dice (F1)", "Precision", "Recall"], rows) + [""]
+
+    # 3. Significance tests between models
+    L += ["## Table 3. Pairwise model comparisons (paired tile bootstrap, same test tiles)", "",
+          "Difference = A − B, averaged over the seeds; significant when the 95% CI excludes 0. "
+          "Unadjusted for multiple comparisons; a CI containing 0 does not show equivalence.", ""]
+    rows = []
+    model_pairs = diffs[diffs.A.str.startswith("main/") & diffs.B.str.startswith("main/")]
+    for (a, b), group in model_pairs.groupby(["A", "B"], sort=False):
+        g = group.set_index("metric")
+        for metric in ("mIoU", "IoU_land", "IoU_road", "IoU_building"):
+            r = g.loc[metric]
+            rows.append([MODEL_NAMES[a.split("/")[1]], MODEL_NAMES[b.split("/")[1]], metric, ci(r),
+                         "**yes**" if r.significant else "no"])
+    L += table(["A", "B", "Metric", "Difference [95% CI]", "Significant"], rows) + [""]
+
+    # 4. Ablations
+    L += ["## Table 4. U-Net ablations (each changes one setting; compared with main U-Net at the same seeds)", ""]
+    matched = summary[summary.experiment == "main_unet_matched"]
+    reference = matched.iloc[0] if len(matched) else summary[(summary.experiment == "main") & (summary.model == "unet")].iloc[0]
+    rows = [["Main U-Net (reference)", int(reference.seeds), ms(reference, "mIoU"), ms(reference, "IoU_road"),
+             ms(reference, "IoU_building"), "-", "-", "-"]]
+    for variant, label in ABLATIONS.items():
+        s = summary[summary.experiment == variant]
+        if not len(s):
+            continue
+        s = s.iloc[0]
+        d = diffs[(diffs.A == f"{variant}/unet") & (diffs.metric == "mIoU")].iloc[0]
+        rows.append([label, int(s.seeds), ms(s, "mIoU"), ms(s, "IoU_road"), ms(s, "IoU_building"), ci(d),
+                     "**yes**" if d.significant else "no", d.design])
+    L += table(["Variant", "Seeds", "mIoU", "IoU road", "IoU building", "Δ mIoU vs main U-Net [95% CI]",
+                "Significant", "Bootstrap"], rows)
+    L += ["", "The random-split ablation is scored on its own random test set, so its comparison resamples "
+          "both test sets independently (not paired); a higher score is expected if neighbouring tiles leak "
+          "between sets.", ""]
+
+    # 5. Efficiency
+    L += ["## Table 5. Efficiency", ""]
+    timing_file = final / "cpu_timing.json"
+    timing = json.loads(timing_file.read_text(encoding="utf-8")) if timing_file.exists() else None
+    rows = []
+    for m, r in main.iterrows():
+        runs = per_run[(per_run.experiment == "main") & (per_run.model == m)]
+        if timing:
+            t = timing["models"][m]
+            cpu = f"{t['cpu_ms_mean']:.0f} ± {t['cpu_ms_sd']:.0f}"
+        else:
+            cpu = ms(r, "cpu_ms_per_image", 0)
+        rows.append([MODEL_NAMES[m], f"{r.params_M_mean:.2f}", cpu,
+                     ms(r, "train_time_min", 1), f"{runs.epochs_run.mean():.0f}", f"{runs.best_epoch.mean():.0f}",
+                     ", ".join(sorted(set(runs.train_device)))])
+    L += table(["Model", "Parameters (M)", "CPU inference, ms per 512² crop", "Training time, min",
+                "Epochs run (mean)", "Best epoch (mean)", "Training device"], rows)
+    bench = final / "demo_benchmark.json"
+    if bench.exists():
+        b = json.loads(bench.read_text(encoding="utf-8"))
+        sel = ", ".join(f"{MODEL_NAMES[k]} seed {v['seed']}" for k, v in b["checkpoint_selection"].items())
+        L += ["", f"Demo (all three models on one test tile, CPU `{b['cpu']}`, {len(b['timings'])} tiles after warm-up): "
+              f"mean {b['mean_seconds']:.2f} s, max {b['max_seconds']:.2f} s; under 10 s on every tile: "
+              f"{'yes' if b['under_10_seconds_all_measured_tiles'] else 'no'}. Checkpoints (best validation mIoU): {sel}."]
+    L += ["", "Training time is the sum of epoch times (training + validation)."]
+    if timing:
+        L += [f"CPU inference: {timing['repeats']} repeats on `{timing['cpu']}` ({timing['torch_threads']} torch threads, "
+              f"{timing['measured_at']}), best-validation checkpoint per model; each repeat = mean of 15 single "
+              f"512 × 512 forward passes after 2 warm-up passes; mean ± SD over repeats. Machine state: {timing['note']}"]
+    else:
+        L += ["CPU inference: mean of 15 single-crop forward passes after warm-up, on the evaluation machine "
+              "(single measurement per run; SD is over seeds)."]
+    L += [""]
+
+    # 6. Hyperparameters
+    hp = (final / "hyperparameters.md").read_text(encoding="utf-8").splitlines()
+    L += ["## Table 6. Training hyperparameters", ""] + [l for l in hp if not l.startswith("# ")] + [""]
+
+    # Appendix A: every run
+    L += ["## Appendix A. Every run (test set)", ""]
+    L += table(["Experiment", "Model", "Seed", "mIoU", "IoU land", "IoU road", "IoU building", "Val mIoU (best)",
+                "Best epoch", "Epochs", "Train min"],
+               [[r.experiment, r.model, r.seed, f"{r.mIoU:.4f}", f"{r.IoU_land:.4f}", f"{r.IoU_road:.4f}",
+                 f"{r.IoU_building:.4f}", f"{r.val_mIoU:.4f}", r.best_epoch, r.epochs_run, f"{r.train_time_min:.1f}"]
+                for r in per_run.itertuples()]) + [""]
+
+    # Appendix B: error analysis selection
+    ea = final / "predictions" / "error_analysis.csv"
+    if ea.exists():
+        e = pd.read_csv(ea)
+        L += ["## Appendix B. Test tiles selected for error analysis", "",
+              f"{len(e)} tiles with ≥ 2% road/building pixels; figures in `predictions/`. "
+              "The error description and likely cause columns are filled in by hand in error_analysis.csv.", ""]
+        L += table(["Tile", "Why selected", "Road %", "Building %"] + [f"mIoU {MODEL_NAMES[m].split(' ')[0]}" for m in MODEL_NAMES]
+                   + ["Reviewed"],
+                   [[r.tile_id, r.selection_reason, f"{r.road_pct:.1f}", f"{r.building_pct:.1f}",
+                     *[f"{getattr(r, 'mIoU_' + m):.3f}" for m in MODEL_NAMES], "yes" if r.reviewed else "no"]
+                    for r in e.itertuples()]) + [""]
+
+    # Appendix C: external qualitative test
+    q = external / "qualitative" / "qualitative.json"
+    if q.exists():
+        x = json.loads(q.read_text(encoding="utf-8"))
+        L += ["## Appendix C. Out-of-region qualitative test (no labels, no accuracy claimed)", "",
+              f"Source: {x['region']}. Predicted pixel shares at full resolution; figures in "
+              f"`{(external / 'qualitative').as_posix()}`.", ""]
+        L += table(["Image", "Location", "Size (px)"] + [f"{MODEL_NAMES[m].split(' ')[0]} road / building %" for m in MODEL_NAMES],
+                   [[r["image"], r.get("location", "not documented") + (" (training city)" if r.get("same_city_as_training") else ""),
+                     "×".join(map(str, r["size_px"])) if "size_px" in r else "-",
+                     *[f"{r['predicted_share_pct'][m]['road']:.1f} / {r['predicted_share_pct'][m]['building']:.1f}"
+                       for m in MODEL_NAMES]] for r in x["images"]]) + [""]
+        same = [r["image"] for r in x["images"] if r.get("same_city_as_training")]
+        if same:
+            L += [f"{len(same)} of {len(x['images'])} images ({', '.join(same)}) are from Paris, the training city "
+                  "(SpaceNet AOI_3_Paris), so they are not out-of-region; their exact position relative to the "
+                  f"training tiles is not documented. Out-of-region images: {len(x['images']) - len(same)}.", ""]
+    out.write_text("\n".join(L) + "\n", encoding="utf-8")
+    return out
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--final_dir", type=Path, default=C.ROOT / "results" / "final")
+    ap.add_argument("--external_dir", type=Path, default=C.ROOT / "results" / "external")
+    ap.add_argument("--out", type=Path, default=C.ROOT / "results" / "REPORT_TABLES.md")
+    a = ap.parse_args()
+    print(build(a.final_dir, a.external_dir, a.out))

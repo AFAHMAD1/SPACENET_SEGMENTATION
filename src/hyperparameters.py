@@ -64,8 +64,9 @@ def build_text():
                            "augmentation is reseeded per DataLoader worker and per epoch)"),
         ("Split seed", f"{C.SEED} (block orientation and random-split ablation)"),
         ("Determinism", "cudnn.deterministic=True, cudnn.benchmark=False"),
-        ("Runs", f"{len(matrix())} = 3 architectures x 3 seeds (main) + U-Net x 3 seeds x 3 ablations "
-                 "(scratch encoder, CE-only loss, random split)"),
+        ("Runs", f"{len(matrix())} = 3 architectures x {len(C.TRAIN_SEEDS)} seeds (main) + "
+                 f"{len(matrix('ablations'))} U-Net ablations x {len(C.ABLATION_SEEDS)} seed "
+                 f"({', '.join(map(str, C.ABLATION_SEEDS))}) (scratch encoder, CE-only loss, random split)"),
         ("Data preparation", f"road-label coverage >= {C.MIN_ROAD_COVERAGE:g}%, no-data <= {C.MAX_NODATA:g}%, roads buffered in "
                              f"{C.METRIC_CRS} to lanes x {C.LANE_WIDTH_M} m (clamped {C.MIN_WIDTH_M:g}-{C.MAX_WIDTH_M:g} m, "
                              f"{C.DEFAULT_LANES} lanes if unknown), stretch percentiles {C.STRETCH_PCT} over all "

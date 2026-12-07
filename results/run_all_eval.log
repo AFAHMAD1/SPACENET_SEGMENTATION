@@ -1,0 +1,121 @@
+
+=== 1. verify checkpoints and logs
+run                                epochs  best  val mIoU  train min  ckpt MB
+main/unet/seed_42                      40    30    0.7317       11.0     97.9
+main/unet/seed_43                      44    34    0.7328       12.2     97.9
+main/unet/seed_44                      64    54    0.7396       17.8     97.9
+main/deeplabv3plus/seed_42             19     9    0.7009        4.1     89.9
+main/deeplabv3plus/seed_43             44    34    0.7307        9.4     89.9
+main/deeplabv3plus/seed_44             76    66    0.7346       16.3     89.9
+main/segformer/seed_42                 67    57    0.7442       16.0     54.8
+main/segformer/seed_43                 39    29    0.7351        9.3     54.8
+main/segformer/seed_44                 67    57    0.7415       16.0     54.8
+scratch/unet/seed_42                   49    39    0.6957       12.8     97.9
+ce_only/unet/seed_42                   19     9    0.7067        4.9     97.9
+random_split/unet/seed_42              55    45    0.7226       14.1     97.9
+all 12 runs present and finished
+
+=== 2. evaluate.py
+D:\V CODES\SpaceNet_Segmentation\.venv\Scripts\python.exe D:\V CODES\SpaceNet_Segmentation\src\evaluate.py --runs_dir D:\V CODES\SpaceNet_Segmentation\runs --data_dir D:\V CODES\SpaceNet_Segmentation\data --random_data_dir D:\V CODES\SpaceNet_Segmentation\data_random --out_dir D:\V CODES\SpaceNet_Segmentation\results\final --seeds 42 43 44 --ablation_seeds 42
+verified 1116 image/mask hashes in D:\V CODES\SpaceNet_Segmentation\data
+verified 1116 image/mask hashes in D:\V CODES\SpaceNet_Segmentation\data_random
+main/unet 42 0.6781659126628928
+main/unet 43 0.6940810714948816
+main/unet 44 0.6951374124270172
+main/deeplabv3plus 42 0.6655651313902972
+main/deeplabv3plus 43 0.6813402750517509
+main/deeplabv3plus 44 0.6964520186861914
+main/segformer 42 0.702994141563321
+main/segformer 43 0.6985229495881393
+main/segformer 44 0.6947215473691147
+scratch/unet 42 0.6283874093868863
+ce_only/unet 42 0.6546225437115599
+random_split/unet 42 0.7286379345522006
+
+=== 3. evaluate_external.py (qualitative)
+D:\V CODES\SpaceNet_Segmentation\.venv\Scripts\python.exe D:\V CODES\SpaceNet_Segmentation\src\evaluate_external.py --images_dir D:\V CODES\SpaceNet_Segmentation\data\external --runs_dir D:\V CODES\SpaceNet_Segmentation\runs --data_dir D:\V CODES\SpaceNet_Segmentation\data --out_dir D:\V CODES\SpaceNet_Segmentation\results\external --region user-supplied satellite screenshots of a non-Paris residential area (exact location not documented)
+qualitative: Screenshot 2026-12-07 104215.png
+qualitative: Screenshot 2026-12-07 104301.png
+qualitative: Screenshot 2026-12-07 104415.png
+qualitative: Screenshot 2026-12-07 104526.png
+qualitative: Screenshot 2026-12-07 104545.png
+
+=== 4. benchmark_demo.py
+D:\V CODES\SpaceNet_Segmentation\.venv\Scripts\python.exe D:\V CODES\SpaceNet_Segmentation\src\benchmark_demo.py --runs_dir D:\V CODES\SpaceNet_Segmentation\runs --data_dir D:\V CODES\SpaceNet_Segmentation\data --tiles 10 --out D:\V CODES\SpaceNet_Segmentation\results\final\demo_benchmark.json
+{
+  "smoke_test": false,
+  "device": "cpu",
+  "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "torch_threads": 4,
+  "checkpoint_selection": {
+    "unet": {
+      "seed": 44,
+      "val_mIoU": 0.7395779708275724
+    },
+    "deeplabv3plus": {
+      "seed": 44,
+      "val_mIoU": 0.7346164233895274
+    },
+    "segformer": {
+      "seed": 42,
+      "val_mIoU": 0.7442206193763322
+    }
+  },
+  "includes": "file reads, crop, three models, overlays and metric texts",
+  "excludes": "model loading, browser rendering and network transfer",
+  "warmup_calls": 1,
+  "timings": [
+    {
+      "tile_id": "AOI_3_Paris_img1034",
+      "seconds": 3.555909899994731
+    },
+    {
+      "tile_id": "AOI_3_Paris_img1035",
+      "seconds": 3.7016651000012644
+    },
+    {
+      "tile_id": "AOI_3_Paris_img1036",
+      "seconds": 3.5108593000040855
+    },
+    {
+      "tile_id": "AOI_3_Paris_img1038",
+      "seconds": 3.366569599995273
+    },
+    {
+      "tile_id": "AOI_3_Paris_img1041",
+      "seconds": 2.823566300008679
+    },
+    {
+      "tile_id": "AOI_3_Paris_img1078",
+      "seconds": 1.4147767999966163
+    },
+    {
+      "tile_id": "AOI_3_Paris_img1079",
+      "seconds": 1.4180728000064846
+    },
+    {
+      "tile_id": "AOI_3_Paris_img1122",
+      "seconds": 1.4104145000019344
+    },
+    {
+      "tile_id": "AOI_3_Paris_img1123",
+      "seconds": 1.726241399999708
+    },
+    {
+      "tile_id": "AOI_3_Paris_img1124",
+      "seconds": 1.540640799998073
+    }
+  ],
+  "mean_seconds": 2.446871650000685,
+  "max_seconds": 3.7016651000012644,
+  "under_10_seconds_all_measured_tiles": true
+}
+
+=== 5. report_tables.py
+D:\V CODES\SpaceNet_Segmentation\.venv\Scripts\python.exe D:\V CODES\SpaceNet_Segmentation\src\report_tables.py --final_dir D:\V CODES\SpaceNet_Segmentation\results\final --external_dir D:\V CODES\SpaceNet_Segmentation\results\external --out D:\V CODES\SpaceNet_Segmentation\results\REPORT_TABLES.md
+D:\V CODES\SpaceNet_Segmentation\results\REPORT_TABLES.md
+
+DONE in 20.7 min: 12 runs, 5 external images
+  D:\V CODES\SpaceNet_Segmentation\results\final/metrics.md, summary.csv, per_run.csv, paired_bootstrap.csv, curves/, predictions/
+  D:\V CODES\SpaceNet_Segmentation\results\external/qualitative/   D:\V CODES\SpaceNet_Segmentation\results\REPORT_TABLES.md
+  Still by hand: fill in predictions/error_analysis.csv (error description, likely cause).

@@ -16,13 +16,16 @@ def main():
     ap.add_argument("--runs_dir", type=Path, default=C.ROOT / "runs")
     ap.add_argument("--tiles", type=int, default=10)
     ap.add_argument("--out", type=Path, default=C.ROOT / "results" / "final" / "demo_benchmark.json")
+    ap.add_argument("--allow_smoke", action="store_true", help="PIPELINE TEST ONLY: accept smoke checkpoints")
     a = ap.parse_args()
+    import evaluate
+    evaluate.ALLOW_SMOKE = a.allow_smoke
     if a.tiles < 1:
         ap.error("--tiles must be positive")
     runtime = DemoRuntime(a.data_dir, a.runs_dir)  # best-validation seed per model
     runtime.run_tile(runtime.test_ids[0])  # warm-up
     timings = [{"tile_id": tid, "seconds": runtime.run_tile(tid)[-1]} for tid in runtime.test_ids[:a.tiles]]
-    report = {"device": "cpu", "cpu": platform.processor(), "torch_threads": torch.get_num_threads(),
+    report = {"smoke_test": a.allow_smoke, "device": "cpu", "cpu": platform.processor(), "torch_threads": torch.get_num_threads(),
               "checkpoint_selection": runtime.selection,
               "includes": "file reads, crop, three models, overlays and metric texts",
               "excludes": "model loading, browser rendering and network transfer",
