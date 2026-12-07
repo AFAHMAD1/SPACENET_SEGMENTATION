@@ -45,5 +45,6 @@ Both splits use the same tiles. The random split has its OWN random test set and
   numbers in results/external/qualitative/qualitative.json (figures kept locally: they contain Google Maps imagery).
 - Done: three-model CPU demo latency in demo_benchmark.json (under 10 s on every measured tile).
 - Done: repeated CPU inference timing (3 repeats, mean +/- SD) in cpu_timing.json.
-- Pending (by hand): error description and likely cause for the ten tiles in predictions/error_analysis.csv.
+- Done (by hand): error description and likely cause for the ten tiles in predictions/error_analysis.csv
+  (patterns summarised in results/REPORT_TABLES.md, section "Error analysis").
 - Pending (by hand): comparison with the SpaceNet literature; no external benchmark is claimed here.

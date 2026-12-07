@@ -26,8 +26,8 @@ INTRO = """# Land / road / building segmentation
 Compare U-Net, DeepLabV3+ and SegFormer on a test tile or upload an RGB aerial image.
 For each model the demo uses the training seed with the highest **validation** mIoU (never a test score).
 Test tiles use a 512 x 512 centre crop. Uploads are processed at their original resolution (no resizing),
-but only the central **{max_px} x {max_px} px** (smaller images are used whole), with overlapping 512 px windows,
-so the three models finish in about ten seconds on a laptop CPU.
+but only the central **{max_px} x {max_px} px** (smaller images are used whole; at most 2 x 2 overlapping 512 px windows),
+so the three models finish in under ten seconds on a laptop CPU.
 Performance outside the Paris training region depends on image resolution and appearance."""
 
 # Test tiles with dense roads and buildings, offered as one-click examples when present in the test split.

@@ -79,8 +79,8 @@ settings because the subset is small, and its numbers are not results.
 
 ## Not certified
 
-- Hp4 (generalization outside Paris) is not tested quantitatively: the five
-  out-of-region images have no labels, so only qualitative figures exist.
+- Hp4 (generalization outside Paris) is qualitatively assessed only (no labels); SegFormer detected more rooftops on 3 of 5 out-of-region images.
+  No performance drop can be measured without labels.
 - The written error analysis (results/final/predictions/error_analysis.csv) is done
   by hand and is not checked by any test.
 - CPU timings are specific to the evaluation laptop (Intel Core i7-1165G7).

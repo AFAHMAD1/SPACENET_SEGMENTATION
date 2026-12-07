@@ -14,7 +14,7 @@ from provenance import verify_files
 from run_selection import select_best_validation
 from segmentation_metrics import cm_of, metrics
 
-MAX_UPLOAD_PX = 1024  # uploads: at most this centre crop per side, so three models stay near 10 s on a laptop CPU
+MAX_UPLOAD_PX = 896  # uploads: at most this centre crop per side (2 x 2 windows of 512 px), so three models stay under 10 s on a laptop CPU
 
 
 def centre_crop(image, max_px=MAX_UPLOAD_PX):

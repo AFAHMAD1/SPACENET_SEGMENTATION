@@ -19,6 +19,27 @@ CLASSES = ("land", "road", "building")
 ABLATIONS = {"scratch": "No ImageNet pretraining (scratch encoder)", "ce_only": "Cross-entropy only (no Dice)",
              "random_split": "Fully random 70/15/15 split (own test set)"}
 
+# Recurring error patterns from the hand-written review of the ten error-analysis tiles
+# (results/final/predictions/error_analysis.csv); tile numbers refer to AOI_3_Paris_img<N>.
+ERROR_PATTERNS = [
+    "**Roads hidden by trees and shadows.** Labelled roads under canopy or in tree shadow are missed or cut off "
+    "(img1845: no model finds the road; img1615: only U-Net finds a short segment; img1474: forest road broken "
+    "where trees cover it).",
+    "**Label definition.** SpaceNet labels parking-lot aisles (img164) and a corridor along a railway line (img69) as "
+    "road. Models are penalised for imagery that does not look like a street; on img164 SegFormer reproduces the "
+    "aisle pattern best.",
+    "**Shadows and off-nadir lean in dense urban areas.** Tall buildings cast shadows that hide streets, and roofs "
+    "lean away from the ground-footprint labels, so building masks are shifted and spill into shadows "
+    "(img1174, img1129). All three models fail in a similar way here.",
+    "**Very bright white roofs missed.** Bright industrial roofs saturate after the 2-98% stretch and lose texture, "
+    "leaving holes in the building masks (img1879; DeepLabV3+ misses most of one roof).",
+    "**False roads on driveways, parking areas and shadows.** Paved surfaces next to roads and dark shadow strips "
+    "are predicted as road (img1315: U-Net and DeepLabV3+ add a false branch, SegFormer is cleanest; img1879, img1174).",
+    "**Per-tile mIoU is unstable on sparse tiles.** With few labelled pixels one missed road decides the score "
+    "(img1845: 0.466 for all three models comes from land alone, road IoU 0; img44: roads on the no-data border and "
+    "an unpaved track). Model rankings should be read from the test-set metrics, not from single tiles.",
+]
+
 
 def table(header, rows):
     out = ["| " + " | ".join(header) + " |", "|" + "|".join("---" for _ in header) + "|"]
@@ -158,6 +179,14 @@ def build(final, external, out):
     hp = (final / "hyperparameters.md").read_text(encoding="utf-8").splitlines()
     L += ["## Table 6. Training hyperparameters", ""] + [l for l in hp if not l.startswith("# ")] + [""]
 
+    # Error analysis summary (only once the hand-written review exists)
+    ea = final / "predictions" / "error_analysis.csv"
+    reviewed_text = ea.exists() and pd.read_csv(ea).error_description.fillna("").str.strip().ne("").any()
+    if reviewed_text:
+        L += ["## Error analysis (ten test tiles)", "",
+              "Recurring patterns from the visual review of the ten selected test tiles (selection and per-tile "
+              "descriptions in Appendix B):", ""] + [f"- {s}" for s in ERROR_PATTERNS] + [""]
+
     # Appendix A: every run
     L += ["## Appendix A. Every run (test set)", ""]
     L += table(["Experiment", "Model", "Seed", "mIoU", "IoU land", "IoU road", "IoU building", "Val mIoU (best)",
@@ -178,6 +207,11 @@ def build(final, external, out):
                    [[r.tile_id, r.selection_reason, f"{r.road_pct:.1f}", f"{r.building_pct:.1f}",
                      *[f"{getattr(r, 'mIoU_' + m):.3f}" for m in MODEL_NAMES], "yes" if r.reviewed else "no"]
                     for r in e.itertuples()]) + [""]
+        if reviewed_text:
+            clean = lambda s: str(s).replace("|", "/").strip() if pd.notna(s) else ""
+            L += ["Hand-written review (error_analysis.csv):", ""]
+            L += table(["Tile", "Error description", "Likely cause"],
+                       [[r.tile_id, clean(r.error_description), clean(r.likely_cause)] for r in e.itertuples()]) + [""]
 
     # Appendix C: external qualitative test
     q = external / "qualitative" / "qualitative.json"
@@ -195,6 +229,16 @@ def build(final, external, out):
         outside = sorted({r.get("location", "?") for r in x["images"] if not r.get("same_city_as_training")})
         L += [f"Out-of-region images: {len(x['images']) - len(same)} ({', '.join(outside)}); the proposal "
               "(Hedef 5) asks for at least 5."]
+        out_rows = [r for r in x["images"] if not r.get("same_city_as_training")]
+        share = lambda r, m: r["predicted_share_pct"][m]["building"]
+        cnn = ("unet", "deeplabv3plus")
+        large = [r for r in out_rows if share(r, "segformer") >= 3 * max(share(r, m) for m in cnn)]
+        higher = [r for r in out_rows if share(r, "segformer") > max(share(r, m) for m in cnn)]
+        if out_rows and "segformer" in out_rows[0]["predicted_share_pct"]:
+            L += [f"Hp4: qualitatively assessed only (no labels); SegFormer detected more rooftops on {len(large)} of "
+                  f"{len(out_rows)} out-of-region images ({', '.join(r['image'] for r in large)}: SegFormer building share "
+                  f"at least three times that of both CNNs). Its building share was higher than both CNNs on "
+                  f"{len(higher)} of {len(out_rows)} images, but without labels this cannot be scored as accuracy."]
         if same:
             L += [f"Extra examples from Paris, the training city (SpaceNet AOI_3_Paris), not counted as out-of-region: "
                   f"{', '.join(same)}; their exact position relative to the training tiles is not documented."]

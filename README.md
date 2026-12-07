@@ -34,7 +34,21 @@ Test set: 81 tiles of the geographical block split. Main runs: mean ± SD over s
 | Hp1: U-Net best on roads; SegFormer similar mIoU with fewer parameters | Partly. No road advantage for U-Net (SegFormer highest; differences not significant). SegFormer has the fewest parameters and the highest mIoU: +0.010 vs U-Net (n.s.), +0.018 vs DeepLabV3+ (significant). |
 | Hp2: random split gives a higher test mIoU | Supported: +0.050 [+0.014, +0.086] (one seed, different test sets). |
 | Hp3: pretraining and CE + Dice help, especially on roads | Partly. Pretraining: road IoU +0.035, significant. Dice: road IoU +0.009, n.s. (mIoU +0.024 and building IoU +0.053 significant). |
-| Hp4: SegFormer generalizes better outside Paris | Not testable: the five out-of-region images (Elazig, Istanbul, Madrid) have no labels; qualitative figures only. |
+| Hp4: SegFormer generalizes better outside Paris | Qualitatively assessed only (no labels); SegFormer detected more rooftops on 3 of 5 out-of-region images (Elazig, Istanbul, Madrid; see REPORT_TABLES.md Appendix C). |
+
+### Error analysis
+
+Ten test tiles were reviewed by eye (figures in results/final/predictions/, descriptions in
+error_analysis.csv, summary in REPORT_TABLES.md). Recurring patterns:
+
+- Roads hidden by trees and shadows are missed or cut off.
+- Label definition: SpaceNet labels parking-lot aisles and a railway corridor as road.
+- In dense urban areas, shadows hide streets and off-nadir lean shifts roofs away from the
+  ground-footprint labels.
+- Very bright white roofs saturate after the stretch and are partly missed.
+- False roads appear on driveways, parking areas and shadow strips.
+- Per-tile mIoU is unstable on sparse tiles (one missed road decides the score), so model
+  rankings come from the test-set metrics, not from single tiles.
 
 The old ~0.725 mIoU scores came from preliminary random-split experiments. They
 are archived in [results/preliminary](results/preliminary) and described in
@@ -239,9 +253,9 @@ CIs excluding zero indicate a difference under this test; otherwise no
 significant difference is established. That does not prove equivalence.
 Pixel accuracy is reported but can be misleading because land dominates.
 
-Ten distinct test images are selected for visual review. Fill in
-results/final/predictions/error_analysis.csv; generated images alone are not a
-completed error analysis. The CPU benchmark measures the actual three-model
+Ten distinct test images are selected for visual review; their error descriptions and
+likely causes are written by hand in results/final/predictions/error_analysis.csv
+(done; summarised above and in REPORT_TABLES.md). The CPU benchmark measures the actual three-model
 callback after warm-up, including reads and overlays but excluding model loading,
 browser rendering and network transfer. The under-ten-second goal must be measured
 on the target machine; it is not guaranteed by the implementation.
@@ -278,8 +292,8 @@ the locations; SPACENET_PORT changes the port (default 7860).
 Dataset/checkpoint provenance must match. The test-tile view uses the evaluation
 centre crop (512 x 512) and offers four example tiles with dense roads and buildings.
 Uploads are processed at their original resolution (no resizing) but only the central
-1024 x 1024 px (src/demo_runtime.py, MAX_UPLOAD_PX), with overlapping 512 px windows,
-so the three models finish in about ten seconds on a laptop CPU; the interface says so.
+896 x 896 px (src/demo_runtime.py, MAX_UPLOAD_PX; at most 2 x 2 overlapping 512 px windows),
+so the three models finish in under ten seconds on a laptop CPU; the interface says so.
 
 ## Checks
 

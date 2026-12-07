@@ -1,11 +1,11 @@
 tile_id,selection_reason,road_pct,building_pct,mIoU_unet,mIoU_deeplabv3plus,mIoU_segformer,reviewed,error_description,likely_cause
-AOI_3_Paris_img1174,largest model disagreement,12.17,25.77,0.4753,0.4671,0.4856,False,,
-AOI_3_Paris_img164,largest model disagreement,32.43,14.99,0.4962,0.5612,0.685,False,,
-AOI_3_Paris_img1315,largest model disagreement,11.71,29.96,0.5874,0.5486,0.6701,False,,
-AOI_3_Paris_img44,lowest mean tile mIoU,7.29,0.39,0.3077,0.3077,0.3879,False,,
-AOI_3_Paris_img69,lowest mean tile mIoU,3.7,0.5,0.4646,0.4487,0.3917,False,,
-AOI_3_Paris_img1845,lowest mean tile mIoU,6.76,0.0,0.4662,0.4662,0.4662,False,,
-AOI_3_Paris_img1129,densest road/building labels,12.35,33.05,0.6231,0.5531,0.5657,False,,
-AOI_3_Paris_img1879,densest road/building labels,0.0,42.62,0.5723,0.452,0.5609,False,,
-AOI_3_Paris_img1615,least dense labelled tile,2.28,0.0,0.6546,0.4886,0.4886,False,,
-AOI_3_Paris_img1474,least dense labelled tile,2.33,0.0,0.7363,0.7082,0.7085,False,,
+AOI_3_Paris_img1174,largest model disagreement,12.17,25.77,0.4753,0.4671,0.4856,False,Roads predicted in wrong places inside dark shadow strips; building masks spill into shadows; all three models fail similarly.,Tall buildings: strong shadows hide the streets and off-nadir view makes buildings lean relative to the ground-footprint labels.
+AOI_3_Paris_img164,largest model disagreement,32.43,14.99,0.4962,0.5612,0.685,False,"Parking-lot aisles are labelled as road; SegFormer reproduces the aisle pattern best, U-Net breaks it into fragments; large retail roof partly missed by CNNs.",SpaceNet road definition includes parking aisles; global context (SegFormer) helps recognise the repeating layout.
+AOI_3_Paris_img1315,largest model disagreement,11.71,29.96,0.5874,0.5486,0.6701,False,Main roads and intersection correct for all models; U-Net and DeepLabV3+ add a false road branch on a driveway/parking area; SegFormer cleanest.,Driveways and paved parking look like road surface; local texture alone is ambiguous.
+AOI_3_Paris_img44,lowest mean tile mIoU,7.29,0.39,0.3077,0.3077,0.3879,False,Both labelled roads largely missed (SegFormer finds part of the left dirt track); U-Net predicts building inside the no-data area (ignored by metrics).,"Right road lies on the image's no-data border and the left one is an unpaved field track, so the road signal is weak."
+AOI_3_Paris_img69,lowest mean tile mIoU,3.7,0.5,0.4646,0.4487,0.3917,False,Labelled road follows the railway corridor and is mostly missed; the house is found by all models.,Label ambiguity: road label along the railway line; rails and road look alike from above.
+AOI_3_Paris_img1845,lowest mean tile mIoU,6.76,0.0,0.4662,0.4662,0.4662,False,No model predicts the labelled road; tile mIoU 0.466 comes from land only (road IoU = 0).,Road completely hidden under tree canopy; label exists but is not visible. Per-tile mIoU is unstable on sparse tiles.
+AOI_3_Paris_img1129,densest road/building labels,12.35,33.05,0.6231,0.5531,0.5657,False,Roads between buildings missed or fragmented (U-Net most complete); building masks follow visible roofs while labels are shifted.,"Shadows between buildings and off-nadir lean: labels mark ground footprints, image shows leaning roofs."
+AOI_3_Paris_img1879,densest road/building labels,0.0,42.62,0.5723,0.452,0.5609,False,Bright white industrial roofs partly missed (holes; DeepLabV3+ misses most of the lower roof); false road blobs in shadows; U-Net best.,Very bright roofs saturate after the 2-98% stretch and lose texture; shadow strips look like roads.
+AOI_3_Paris_img1615,least dense labelled tile,2.28,0.0,0.6546,0.4886,0.4886,False,"Labelled road lies in tree shadows and is barely visible; only U-Net finds a short segment, the other two predict nothing.",Road hidden by shadows/canopy; U-Net skip connections keep faint thin details.
+AOI_3_Paris_img1474,least dense labelled tile,2.33,0.0,0.7363,0.7082,0.7085,False,"Forest road detected well, but the part under the tree canopy is cut off (DeepLabV3+ and SegFormer break up more than U-Net).",Trees covering the road at the right end.

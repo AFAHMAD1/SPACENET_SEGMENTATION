@@ -16,8 +16,8 @@ code does not mean that the corresponding scientific experiment is complete.
 | H4/Hp2: random versus geographical allocation | random_ablation re-splits the block split's tiles fully at random 70/15/15 (seed 42); own stretch, own test set, unpaired bootstrap vs block-split U-Net | Done: seed 42, unpaired bootstrap (Table 4) |
 | H5/Hp1: paired 1,000-sample bootstrap, 95% intervals | segmentation_metrics.py; evaluate.py reports every model-pair/class metric difference | Done: results/final/paired_bootstrap.csv |
 | H5: seed mean +/- sample SD | evaluate.py, three seeds per experiment, ddof=1 | Done for main runs; ablations have one seed (no SD) |
-| H5: error analysis on ten test images | evaluate.py generates ten selections and an editable error-analysis CSV | Ten tiles selected with figures; written error descriptions pending (by hand) |
-| H5/Hp4: >=5 external images | evaluate_external.py: qualitative 4-panel figures for every image in data/external/ (no masks; best-validation seed per model); optional annotated mode reports descriptive mIoU drops | Done: 5 out-of-region images (Elazig x2, Istanbul, Madrid x2) + 2 Paris examples; qualitative only, so Hp4 cannot be tested |
+| H5: error analysis on ten test images | evaluate.py generates ten selections and an editable error-analysis CSV | Done: ten tiles with figures, written descriptions and likely causes (error_analysis.csv; summary in REPORT_TABLES.md) |
+| H5/Hp4: >=5 external images | evaluate_external.py: qualitative 4-panel figures for every image in data/external/ (no masks; best-validation seed per model); optional annotated mode reports descriptive mIoU drops | Done: 5 out-of-region images (Elazig x2, Istanbul, Madrid x2) + 2 Paris examples; Hp4 qualitatively assessed only (no labels); SegFormer detected more rooftops on 3 of 5 out-of-region images |
 | H6: three-model CPU demo under ten seconds | app.py, demo_runtime.py, benchmark_demo.py | Done: mean 2.45 s, max 3.70 s per tile on the evaluation laptop CPU (demo_benchmark.json) |
 | H6: open-source publication | GitHub repository AFAHMAD1/SPACENET_SEGMENTATION, branch main | Done: code and results pushed to main |
 
